@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Loading from "./Loading.jsx";
 import { Fragment } from "react";
 import { FinishLink } from "./FinishPage.jsx";
+import { RaceLink } from "./RacePage.jsx";
 import { supabase, selectAll } from "./supabaseClient";
 import { currentRace, raceStartMs } from "./raceTimes";
 import { Flagged } from "./Flag.jsx";
@@ -337,6 +338,7 @@ export default function TeamsPage({ currentUser }) {
                   fontFamily: FD, fontWeight: 700, fontSize: 22, lineHeight: 1.3,
                   letterSpacing: "0.05em", textTransform: "uppercase", color: g.color,
                 }}>{g.name}</span>
+                {g.key === "championship" && <RaceLink />}
               </div>
               {/* The column heading sits over the column and above P1, because
                   a number this big with no name on it is just a number. */}
