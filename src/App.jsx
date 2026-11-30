@@ -23,6 +23,7 @@ import FinishPage from "./FinishPage.jsx";
 import ViewingAs from "./ViewingAs.jsx";
 import MorePage from "./MorePage.jsx";
 import PowerPage from "./PowerPage.jsx";
+import RacePage from "./RacePage.jsx";
 import ComingSoon from "./ComingSoon.jsx";
 import DashboardPage from "./DashboardPage.jsx";
 import HandsIdeas from "./HandsIdeas.jsx";
@@ -859,6 +860,9 @@ const ROUTES = [
   { path: "/dashboard", page: "dashboard" },
   // The team Power Rankings. Reached from the More page.
   { path: "/power", page: "power" },
+  // The title race: the Championship Division's champ points after every
+  // round of the second half, one line a team. Reached from /teams and More.
+  { path: "/race", page: "race" },
   { path: "/hands/1", page: "hands1" },
   { path: "/hands/2", page: "hands2" },
   { path: "/hands/3", page: "hands3" },
@@ -899,7 +903,7 @@ const PATH_FOR = Object.fromEntries(ROUTES.map(r => [r.page, r.path]));
 // Pages rebuilt on the Vegas look. They set their own ground and their own
 // header, so the light shell's logo bar and background have to get out of the
 // way or a dark page opens under a white block.
-const VEGAS_PAGES = new Set(["hands1", "hands2", "hands3", "hands4", "hands5", "hands6", "hands7", "hands8", "home", "vegas", "dashboard", "power", "schedule", "team-standings", "player-standings", "admin", "league", "finish", "fights"]);
+const VEGAS_PAGES = new Set(["hands1", "hands2", "hands3", "hands4", "hands5", "hands6", "hands7", "hands8", "home", "vegas", "dashboard", "power", "schedule", "team-standings", "player-standings", "admin", "league", "finish", "fights", "race"]);
 
 // A path in, a page and any parameter out.
 function readPath(pathname) {
@@ -1289,6 +1293,7 @@ export default function App() {
         {activePage === "division-trends" && <DivisionTrends currentUser={currentUser} onNavigate={navigateTo} />}
         {activePage === "dashboard" && <DashboardPage currentUser={currentUser} onNavigate={navigateTo} />}
         {activePage === "power" && <PowerPage currentUser={currentUser} />}
+        {activePage === "race" && <RacePage currentUser={currentUser} />}
 
         {activePage === "schedule" && <SchedulePage currentUser={currentUser} />}
         {activePage === "league" && <LeaguePage currentUser={currentUser} />}
