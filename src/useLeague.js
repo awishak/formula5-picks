@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase, selectAll } from "./supabaseClient";
 import { buildTeamTable, rankByAverage, FIRST_H2_ROUND } from "./teamTable";
-import { buildPlayerTable, placesBy } from "./playerTable";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable";
 import { displayOf, shortOf, codeOf } from "./teams";
 import { currentRace } from "./raceTimes";
 import { boxBoxLine, boxBoxSide } from "./pitStop";
@@ -67,7 +67,7 @@ export function useLeague(currentUser, { round = null } = {}) {
         const byPlayer = Object.fromEntries(playerTable.map(r => [r.id, r]));
         // Rank on scoring average across all 48, the same as the player
         // standings, so a rank shown here means what it means there.
-        const playerRank = placesBy(playerTable, r => r.avg);
+        const playerRank = placesBy(playerTable, seasonKey);
         const seasonOf = Object.fromEntries(season.map(r => [r.id, r]));
         const halfOf = Object.fromEntries(half.map(r => [r.id, r]));
         // Places share on level points, the same as the team standings page,

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase, selectAll } from "./supabaseClient";
 import { V, display, numeric, body, label, card, textGlow, VEGAS_CSS } from "./theme.vegas";
 import { buildTeamTable, FIRST_H2_ROUND, ordinal } from "./teamTable";
-import { buildPlayerTable, placesBy } from "./playerTable";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable";
 import { shortOf } from "./teams";
 import { raceTimePT, scheduleRace } from "./raceTimes";
 import { PlayerTap, TeamTap, useMatchup } from "./PlayerCard.jsx";
@@ -122,7 +122,7 @@ export default function SchedulePage({ currentUser }) {
   // The individual game runs all 23 races, so a player's place is not windowed
   // the way the round table above is.
   const pRows = buildPlayerTable(s.db);
-  const pPlace = placesBy(pRows, r => r.avg);
+  const pPlace = placesBy(pRows, seasonKey);
 
   const guessOf = {}, autoOf = {};
   s.picks.filter(p => p.race_id === race.id)

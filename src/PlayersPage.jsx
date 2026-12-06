@@ -7,7 +7,7 @@ import { flipRows } from "./motion.js";
 import { supabase, selectAll } from "./supabaseClient";
 import Flag, { Flagged } from "./Flag.jsx";
 import { V, FM, FD, FB, display, numeric, label, body, card, textGlow, edgeGlow, titleFit, titleBox } from "./theme.vegas";
-import { buildPlayerTable, placesBy } from "./playerTable";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable";
 import { ordinal } from "./teamTable";
 import FernoloSeal from "./FernoloSeal";
 import { usePlayerCard, TeamTap } from "./PlayerCard.jsx";
@@ -347,7 +347,7 @@ export default function PlayersPage({ currentUser }) {
         ]).then(rs => rs.map(r => r.data || []));
 
         const rows = buildPlayerTable({ players, teams, races, scores });
-        const place = placesBy(rows, r => r.avg);
+        const place = placesBy(rows, seasonKey);
 
         // Where everyone stood before the last scored race, so the row can say
         // what that race moved. The same table built without it: two orders out
@@ -371,7 +371,7 @@ export default function PlayersPage({ currentUser }) {
           const lastId = scoredIds[scoredIds.length - 1];
           const wasPlace = placesBy(
             buildPlayerTable({ players, teams, races, scores: scores.filter(s => s.race_id !== lastId) }),
-            r => r.avg);
+            seasonKey);
           rows.forEach(r => { move[r.id] = (wasPlace[r.id] || place[r.id]) - place[r.id]; });
         }
         setState({ loading: false, rows, place, move, sealed });
@@ -394,9 +394,12 @@ export default function PlayersPage({ currentUser }) {
   // Trophies keeps the PPR order and the PPR places on purpose. Every other
   // mode re-sorts on what it is showing, and P1 is whoever leads that column.
   const shown = mode.sort
-    ? [...rows].sort((a, b) => mode.sort(b) - mode.sort(a) || a.name.localeCompare(b.name))
+    ? [...rows].sort((a, b) => mode.sort(b) - mode.sort(a))
     : rows;
-  const shownPlace = mode.sort ? placesBy(shown, mode.sort) : place;
+  // The sort is stable and rows arrive in season order, so anybody level on
+  // the column stays as the Season Tiebreaker left them. PPR and Overall are
+  // the season standings and take the season place; only Last race shares.
+  const shownPlace = mode.id === "last" ? placesBy(shown, mode.sort) : place;
 
   return (
     <div style={{ background: V.bg, minHeight: "100vh" }}>

@@ -228,7 +228,12 @@ function Row({ row, pos, mine, record, rank, nextOpp, nextOppRank, soon }) {
       </div>
       {/* Right aligned against the edge of the row. A centred number in a fixed
           box leaves dead space on its right that the name cannot use. */}
-      <div style={numeric("stat", { fontSize: 28, color: V.text, flexShrink: 0, minWidth: 30, textAlign: "right", ...textGlow(V.blue, 0.7) })}>{row.pts}</div>
+      {/* The scoring average sits under the points because it is what parts two
+          teams level on them: the table's own average, this half's, unrounded. */}
+      <div style={{ flexShrink: 0, minWidth: 30, textAlign: "right" }}>
+        <div style={numeric("stat", { fontSize: 28, color: V.text, ...textGlow(V.blue, 0.7) })}>{row.pts}</div>
+        <div style={numeric("chip", { fontSize: 13, color: V.text, marginTop: 2 })}>{(row.avgRaw != null ? row.avgRaw : row.avg || 0).toFixed(2)}</div>
+      </div>
     </div>
   );
 }
@@ -296,13 +301,15 @@ export default function TeamsPage({ currentUser }) {
   const byId = Object.fromEntries(rows.map(r => [r.id, r]));
   const mine = rows.find(r => r.id === myTeamId);
 
-  // Positions share on level points, worked out once so the personal box and
+  // Positions share only when points, scoring average and wins are all level,
+  // the Season Tiebreaker in order, worked out once so the personal box and
   // the table cannot disagree. Everybody on nought is everybody in first.
+  const level = (a, b) => a.pts === b.pts && a.avgRaw === b.avgRaw && a.w === b.w;
   const posOf = {};
   ["championship", "second"].forEach(div => {
     const list = rows.filter(r => r.division === div);
     list.forEach((r, i) => {
-      posOf[r.id] = (i > 0 && list[i - 1].pts === r.pts) ? posOf[list[i - 1].id] : i + 1;
+      posOf[r.id] = (i > 0 && level(list[i - 1], r)) ? posOf[list[i - 1].id] : i + 1;
     });
   });
 
@@ -342,9 +349,10 @@ export default function TeamsPage({ currentUser }) {
               </div>
               {/* The column heading sits over the column and above P1, because
                   a number this big with no name on it is just a number. */}
-              <div style={{ display: "flex", justifyContent: "flex-end",
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end",
                 padding: "0 10px 4px" }}>
                 <span style={{ ...label({ fontSize: 10, color: V.blue }) }}>CHAMP PTS</span>
+                <span style={{ ...label({ fontSize: 10, color: V.text }) }}>SCORING AVG</span>
               </div>
               <div className="v-land">{list.map((r, i) => {
                 const oppId = fixtures.opponentOf[r.id];

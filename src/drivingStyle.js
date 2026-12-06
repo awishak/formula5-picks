@@ -18,7 +18,7 @@
 // half daring by construction. Twelve types, named in STYLE_NAMES. The other
 // side of each axis has its own name (Andrew, 2026-10-03): not selfless is
 // independent, not daring is conservative.
-import { buildPlayerTable, placesBy } from "./playerTable.js";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable.js";
 
 export const BANDS = [
   { id: "top", label: "Top 10", test: p => p <= 10 },
@@ -64,7 +64,7 @@ const num = x => (x == null || x === "" ? null : Number(x));
 export function buildDrivingStyles(db) {
   const players = db.players || [], picks = db.picks || [];
   const rows = buildPlayerTable(db);
-  const place = placesBy(rows, r => r.avg);
+  const place = placesBy(rows, seasonKey);
 
   // Picks grouped by race, only races where enough of the field picked for a
   // median or a popularity to mean anything.

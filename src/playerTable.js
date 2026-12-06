@@ -129,9 +129,25 @@ export function buildPlayerTable(db) {
   // Ranked on scoring average, because that is the number the page leads with.
   // Everyone has played every race so far, so this is the same order as total
   // points; it stops being the same the first time somebody misses one.
-  rows.sort((a, b) => b.avg - a.avg || b.pts - a.pts || a.name.localeCompare(b.name));
+  //
+  // Level on both, the rules page's Season Tiebreaker decides: most race wins,
+  // then most podiums, then most top 10 weekly finishes. It fell to the name
+  // until 2026-12-06, when Andrew and Moses Abdelshaid finished level on 932 at
+  // the top 12 line. The Bot's wins count like anybody's, Andrew the same day.
+  rows.sort((a, b) => b.avg - a.avg || b.pts - a.pts ||
+    b.p1 - a.p1 || podiums(b) - podiums(a) || topTens(b) - topTens(a) ||
+    a.name.localeCompare(b.name));
   return rows;
 }
+
+// top10 on a row leaves the podiums out, so the trophy marks count nothing
+// twice. The tiebreak wants every top ten.
+const podiums = r => r.p1 + r.p2 + r.p3;
+const topTens = r => podiums(r) + r.top10;
+
+// What a season place is decided on, as one value for placesBy: two players
+// share a place only when the whole chain above leaves them level.
+export const seasonKey = r => [r.avg, r.pts, r.p1, podiums(r), topTens(r)].join("|");
 
 // Standard competition ranking: level players share a place and the next one
 // skips. Everybody on nought is everybody in first.

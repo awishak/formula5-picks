@@ -155,7 +155,7 @@ export function project(divisions, { scored, pairsFor, sims = 20000, season = nu
         losers.sort((a, b) => st[b].s - st[a].s).forEach((i, p) => { st[i].pts += LOSE[p]; });
         st.forEach(x => { x.sum += x.s; x.n++; x.add += x.s; });
         order = st.map((_, i) => i).sort((a, b) =>
-          st[b].pts - st[a].pts || st[b].w - st[a].w || st[b].sum / st[b].n - st[a].sum / st[a].n);
+          st[b].pts - st[a].pts || st[b].sum / st[b].n - st[a].sum / st[a].n || st[b].w - st[a].w);
       }
       final[k] = order.map(i => st[i]);
       final[k].forEach((x, p) => { out[x.id].dist[p]++; out[x.id].exp += p + 1;

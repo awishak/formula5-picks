@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase, selectAll } from "./supabaseClient";
 import { V, FD, FN, FB, display, numeric, label, body, card, textGlow, edgeGlow } from "./theme.vegas";
 import { buildTeamTable, rankByAverage, nextFixtures, ordinal, FIRST_H2_ROUND } from "./teamTable";
-import { buildPlayerTable, placesBy } from "./playerTable";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable";
 import { displayOf, shortOf } from "./teams";
 import { shortName } from "./names";
 import { canonicalName } from "./drivers";
@@ -940,7 +940,7 @@ export default function DashboardPage({ currentUser, onNavigate }) {
           loading: false, half, season, avgRank, fixtures,
           byId: Object.fromEntries(half.map(r => [r.id, r])),
           myTeamId: myTeam ? myTeam.id : null,
-          players: pt, place: placesBy(pt, r => r.avg), meId: me ? me.id : null, pickState,
+          players: pt, place: placesBy(pt, seasonKey), meId: me ? me.id : null, pickState,
           drivers, luck, podiums, drivers2, power, edges, edgeSummary,
           playerEdges, playerEdgeSummary,
           week: {

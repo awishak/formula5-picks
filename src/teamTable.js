@@ -200,9 +200,12 @@ export function buildTeamTable(db, { fromRound = 1, toRound = 99, seed = null } 
   // above it is level. Before the first race of a half that is every team, and
   // without it the table falls through to alphabetical order, which reads as a
   // ranking nobody earned. The second half seeds on first-half scoring average.
+  // Level on points: the higher average Matchup Score, then more matchup wins,
+  // the rules page's Season Tiebreaker. It ran wins first until 2026-12-06,
+  // which put Cal Aggie above TNT Roku on 141; Andrew: average then wins.
   const seedOf = id => (seed && seed[id] != null ? seed[id] : 0);
   rows.sort((a, b) =>
-    b.pts - a.pts || b.w - a.w || b.avg - a.avg ||
+    b.pts - a.pts || b.avgRaw - a.avgRaw || b.w - a.w ||
     seedOf(b.id) - seedOf(a.id) || a.name.localeCompare(b.name));
   return rows;
 }

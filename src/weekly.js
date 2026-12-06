@@ -27,7 +27,7 @@ import { canonicalName } from "./drivers.js";
 // Flags come from the row, falling back to the static map and then the default,
 // so a player who has picked one wins over anything hardcoded.
 import { nationOf as staticNationOf, teamNationOf as staticTeamNationOf } from "./nations.js";
-import { buildPlayerTable, placesBy } from "./playerTable.js";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable.js";
 import { careerOf } from "./history.js";
 
 // The pit guess input runs 1.5 to 4.5. Card 5 asks what the best legal guess
@@ -286,12 +286,11 @@ export function buildWeekly(db, playerName, round = null) {
       const r = races.find(x => x.id === sc.race_id);
       return r && r.round <= cutoff;
     });
-    return buildPlayerTable({ players, teams, races, scores: upTo })
-      .sort((a, b) => (b.avg - a.avg) || (b.pts - a.pts) || a.name.localeCompare(b.name));
+    return buildPlayerTable({ players, teams, races, scores: upTo });
   };
   const seasonPlaceAt = cutoff => {
     const rows = seasonRows(cutoff);
-    const place = placesBy(rows, r => r.avg);
+    const place = placesBy(rows, seasonKey);
     const row = rows.find(r => r.id === me.id);
     return row ? { place: place[me.id], pts: row.pts, avg: row.avg, of: rows.length } : null;
   };
@@ -302,7 +301,7 @@ export function buildWeekly(db, playerName, round = null) {
   // its own movement rather than only the reader's.
   const placesBefore = race.round <= 1 ? {} : (() => {
     const rows = seasonRows(race.round - 1);
-    return placesBy(rows, r => r.avg);
+    return placesBy(rows, seasonKey);
   })();
 
   const card1 = {
@@ -1147,7 +1146,7 @@ export function buildWeekly(db, playerName, round = null) {
     const rows = powerAt(race.round);
     const before = race.round > 1 ? powerAt(race.round - 1) : [];
     const wasAt = {}; before.forEach(r => { wasAt[r.id] = r.place; });
-    const standing = placesBy(seasonRows(race.round), r => r.avg);
+    const standing = placesBy(seasonRows(race.round), seasonKey);
 
     rows.forEach(r => {
       r.was = wasAt[r.id] || null;
@@ -1193,7 +1192,7 @@ export function buildWeekly(db, playerName, round = null) {
   const teamPlace = myRow ? inDivision.findIndex(r => r.id === myRow.id) + 1 : null;
 
   const sortedPlayers = seasonRows(race.round);
-  const indPlaces = placesBy(sortedPlayers, r => r.avg);
+  const indPlaces = placesBy(sortedPlayers, seasonKey);
   const indPlace = indPlaces[me.id];
   const myPlayerRow = sortedPlayers.find(r => r.id === me.id) || null;
 

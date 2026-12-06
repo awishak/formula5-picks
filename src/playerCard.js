@@ -1,7 +1,7 @@
 // One player's card, computed. Pure, no React and no Supabase, the same shape
 // as playerTable.js and weekly.js: the modal renders what this returns and
 // scripts/smoke-card.jsx renders it without a network.
-import { buildPlayerTable, placesBy } from "./playerTable.js";
+import { buildPlayerTable, placesBy, seasonKey } from "./playerTable.js";
 import { buildDrivingStyles } from "./drivingStyle.js";
 import { careerOf, yearDescriptor, LEAGUE_PPR, gpName } from "./history.js";
 import { sloganOf } from "./slogans.js";
@@ -15,7 +15,7 @@ export function buildPlayerCard(db, name) {
   const rows = buildPlayerTable(db);
   const row = rows.find(r => r.name === name);
   if (!row) return null;
-  const place = placesBy(rows, r => r.avg)[row.id];
+  const place = placesBy(rows, seasonKey)[row.id];
   const styles = buildDrivingStyles(db);
   const style = styles.byId[row.id];
 
