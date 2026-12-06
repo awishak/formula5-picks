@@ -113,6 +113,15 @@ const P_NO_STOP = 0.02;
 /* ------------------------------------------------------------ the league */
 const h2 = buildTeamTable(db, { fromRound: FIRST_H2_ROUND });
 const playerRows = buildPlayerTable(db);
+// Champ points after each second-half race, for the line charts: the table
+// built again for every round it has, so the lines are the table's own sums.
+const RUN_ROUNDS = [...new Set(scores.map(s => roundOf[s.race_id]))].filter(r => r >= FIRST_H2_ROUND && r < ROUND).sort((a, b) => a - b);
+const runOf = Object.fromEntries(h2.map(r => [r.id, []]));
+for (const R of RUN_ROUNDS) {
+  const at = buildTeamTable(db, { fromRound: FIRST_H2_ROUND, toRound: R });
+  for (const r of at) runOf[r.id].push(r.pts);
+}
+for (const r of h2) if (runOf[r.id][runOf[r.id].length - 1] !== r.pts) throw new Error(`${r.name}: points by week end on ${runOf[r.id].slice(-1)} and the table says ${r.pts}`);
 const fixtures = schedule.filter(m => m.race_id === race.id);
 if (fixtures.length !== 12) throw new Error(`round ${ROUND} has ${fixtures.length} matchups drawn`);
 const pickOf = Object.fromEntries(picks.filter(p => p.race_id === race.id).map(p => [p.player_id, p]));
@@ -287,7 +296,7 @@ const teamOut = h2.map((r, t) => {
   return {
     id: r.id, code: r.code, name: r.name, short: r.short, logo: r.logo, division: r.division,
     place: h2.filter(x => x.division === r.division).findIndex(x => x.id === r.id) + 1,
-    pts: r.pts, w: r.w, l: r.l, d: r.d, avg: r2(r.avgRaw),
+    pts: r.pts, w: r.w, l: r.l, d: r.d, avg: r2(r.avgRaw), run: runOf[r.id],
     opp: h2[opp].code, over: m.over === t,
     line: known ? boxBoxLine(four.map(p => hand[p].pit)) : null,
     pWin: frac(out.win[t]), pDraw: frac(out.draw[t]), pBox: frac(out.box[t]), pBoxLose: frac(out.boxLose[t]),
@@ -479,7 +488,7 @@ const harold = {
 };
 
 const json = {
-  built: new Date().toISOString(), round: ROUND, race: race.race_name, sims: SIMS,
+  built: new Date().toISOString(), rounds: RUN_ROUNDS, round: ROUND, race: race.race_name, sims: SIMS,
   question: race.pit_stop_question,
   model: { a: r2(A), b: r2(B), sigma: r2(SIGMA), pOut: r3(P_OUT), races: fitRounds.length },
   stops: STOPS, noPick,

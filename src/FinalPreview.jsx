@@ -108,6 +108,62 @@ function DFace({ name, size = 46, ring = null, dim = false, grid = true, count =
 
 // Rows with a bar: a picture, a name, a line under the name, the bar and the
 // chance. `cut` draws a dashed line under that many rows.
+// Champ points after each race of the second half, one line a team. The
+// reader's team is green; the legend under the chart is in table order and
+// carries the points now, so no label has to sit on a line.
+const LINE_COLORS = [V.blue, V.pink, V.gold, V.purple, V.bronze, V.silver];
+function Lines({ teams, mine }) {
+  const rounds = DATA.rounds || [];
+  if (!rounds.length || !teams.length || !teams[0].run) return null;
+  const W = 320, H = 200, L = 36, R = 10, T = 10, B = 28;
+  const top = Math.max(25, Math.ceil(Math.max(...teams.map(t => t.pts)) / 25) * 25);
+  const step = top > 120 ? 50 : 25;
+  const n = rounds.length;
+  const px = i => L + (i / n) * (W - L - R), py = v => T + (1 - v / top) * (H - T - B);
+  let k = 0;
+  const drawn = teams.map(t => ({ t, c: t.code === mine ? V.green : LINE_COLORS[k++ % LINE_COLORS.length] }));
+  const num = { fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: 15 };
+  const ticks = [];
+  for (let v = 0; v <= top; v += step) ticks.push(v);
+  return (
+    <Panel pad="12px 10px 10px">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
+        {ticks.map(v => (
+          <g key={v}>
+            <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke={V.bg4} strokeWidth="1" />
+            <text x={L - 6} y={py(v) + 5} textAnchor="end" fill={V.text} style={num}>{v}</text>
+          </g>
+        ))}
+        {/* The reader's own line is drawn last, so it sits on top. */}
+        {drawn.slice().sort((a, b) => (a.t.code === mine) - (b.t.code === mine)).map(({ t, c }) => (
+          <g key={t.code}>
+            <polyline fill="none" stroke={c} strokeWidth={t.code === mine ? 3.5 : 2.5} strokeLinejoin="round" strokeLinecap="round"
+              points={[`${px(0)},${py(0)}`, ...t.run.map((v, i) => `${px(i + 1)},${py(v)}`)].join(" ")}
+              style={{ filter: `drop-shadow(0 0 4px ${c})` }} />
+            <circle cx={px(n)} cy={py(t.pts)} r="4.5" fill={c} />
+          </g>
+        ))}
+        <text x={px(1)} y={H - 6} textAnchor="middle" fill={V.text} style={num}>Race {rounds[0]}</text>
+        <text x={W - R} y={H - 6} textAnchor="end" fill={V.text} style={num}>Race {rounds[n - 1]}</text>
+      </svg>
+      <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
+        {drawn.map(({ t, c }) => (
+          <TeamTap key={t.code} id={t.id} style={{ display: "grid", gridTemplateColumns: "22px 26px minmax(0, 1fr) auto", alignItems: "center", gap: 8 }}>
+            <span style={{ height: 5, borderRadius: 3, background: c, boxShadow: `0 0 8px ${c}` }} />
+            <Logo t={t} size={26} />
+            <span style={{ ...display("chip", { fontSize: 17, color: t.code === mine ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.1 }}>{t.short}</span>
+            <span style={{ ...numeric("stat", { fontSize: 20, color: V.text }) }}>{t.pts} pts</span>
+          </TeamTap>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+// The sentence under a chart: how far the team on the line is ahead of the
+// one behind, or that the two are level.
+const gapSay = (a, b) => (a.pts === b.pts ? `${a.short} and ${b.short} are level on ${a.pts} points.`
+  : `${a.short} is ${a.pts - b.pts} ${a.pts - b.pts === 1 ? "point" : "points"} ahead of ${b.short}.`);
+
 function Rows({ items, color = V.blue, cut = null, cutLabel = "" }) {
   const out = [];
   items.forEach((x, i) => {
@@ -263,6 +319,10 @@ function titleCards(mine) {
   const codes = DATA.title.teams, three = codes.map(team);
   const byOdds = three.slice().sort((a, b) => b.title - a.title), fav = byOdds[0];
   const when = raceTimePT(DATA.round);
+  // Which of the three was first after the most races; a tie for first on the
+  // day counts for nobody.
+  const ledMost = (DATA.rounds || []).length && three.every(t => t.run) ? three.map(t => ({ t,
+    n: DATA.rounds.filter((_, i) => three.every(o => o === t || o.run[i] < t.run[i])).length })).sort((a, b) => b.n - a.n)[0] : null;
   const hands = three.map(t => t.players[0].order || []);
   const common = (hands[0] || []).filter(d => hands.every(h => h.includes(d)));
   const sameMates = three.every(t => t.players.every(p => p.order) && new Set([...t.players[0].order, ...t.players[1].order]).size === 5);
@@ -299,6 +359,12 @@ function titleCards(mine) {
       <Rows color={V.gold} items={byOdds.map(t => teamRow(t, mine, { v: t.title }))} />
       <Say>{fav.short} {fav.place === 1 ? "leads the table and has" : `is ${ordinal(fav.place)} in the table and has`} the best chance.</Say>
       <Say>These chances come from {DATA.sims.toLocaleString()} runs of tomorrow's race, drawn from the qualifying order, with every pick scored.</Say>
+    </> },
+    { key: "run", body: <>
+      <Sign>Points after each race</Sign>
+      <What>Championship points, second half of the season</What>
+      <Lines teams={three.slice().sort((a, b) => a.place - b.place)} mine={mine} />
+      {ledMost && <Say>{ledMost.t.short} was first of the three after {ledMost.n} of the {DATA.rounds.length} races.</Say>}
     </> },
     { key: "picks", body: <>
       <Sign>The picks</Sign>
@@ -496,6 +562,13 @@ function upDownCards(mine) {
       {nearUp.length > 0 && <Say>{listed(nearUp.map(t => t.short))} can still finish 5th, so {nearUp.length > 1 ? "neither is" : "the team is not"} promoted yet. {nearUp.length > 1 ? "Each has" : "The team has"} a chance over 99%.</Say>}
       {nearDown.length > 0 && <Say>{listed(nearDown.map(t => t.short))} can still stay up. The chance of going down is over 99%.</Say>}
     </>, scrolls: true },
+    { key: "uprun", body: <>
+      <Kicker color={V.green}>{DIV.second}</Kicker>
+      <Sign color={V.green}>Points after each race</Sign>
+      <What>2nd to 6th. The top four go up.</What>
+      <Lines teams={second.slice(1, 6)} mine={mine} />
+      {second[3] && second[4] && <Say>{gapSay(second[3], second[4])}</Say>}
+    </>, scrolls: true },
     { key: "up", body: <>
       <Kicker color={V.green}>{DIV.second}</Kicker>
       <Sign color={V.green}>Race for Promotion</Sign>
@@ -512,6 +585,13 @@ function upDownCards(mine) {
           ["Chance of going up after a loss", t.staysIfLose == null ? "<1%" : pct(t.staysIfLose), V.pink],
         ]} />))}
       {noPicks(upFight.filter(t => t.stays >= 0.02))}
+    </>, scrolls: true },
+    { key: "downrun", body: <>
+      <Kicker color={V.pink}>{DIV.championship}</Kicker>
+      <Sign color={V.pink}>Points after each race</Sign>
+      <What>5th to 9th. The bottom four go down.</What>
+      <Lines teams={champ.slice(4, 9)} mine={mine} />
+      {champ[7] && champ[8] && <Say>{gapSay(champ[7], champ[8])}</Say>}
     </>, scrolls: true },
     { key: "down", body: <>
       <Kicker color={V.pink}>{DIV.championship}</Kicker>
