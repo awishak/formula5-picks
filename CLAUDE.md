@@ -433,6 +433,10 @@ Run over the first half it leaves promotion untouched, moves the Second Division
 
 Set by Andrew 2026-12-06, after round 23, and they follow the rules page. **Teams** level on championship points go on the higher average Matchup Score (this half's, unrounded), then more matchup wins; the code ran wins first until then, which had Cal Aggie above TNT Roku on 141. The sort is at the foot of `buildTeamTable`, matched in `finishRange.js`, and /teams prints the average under the points and shares a place only when all three are level. **Players** level on average and points go on most race wins, then most podiums, then most top 10 weekly finishes, podiums included; it fell to the name before, with Andrew and Moses Abdelshaid level on 932 at the top 12 line. The Bot's wins count like anybody's. The sort is at the foot of `buildPlayerTable`, and `seasonKey` is what every page hands `placesBy` for a season place, so two players share one only when the whole chain is level. /players keeps that order and place in PPR and Overall.
 
+### End of season tags
+
+Andrew, 2026-12-06. src/Tags.jsx holds them and they appear only once round 23 is scored (`seasonOver`). `FoilTag` is the player card's foil pill (v-foil), now one copy: **World Champion** on the first player's row on /players (a line of its own across the foot of the row, because it is wider than the name column) and as "2026 World Champion" on their card through `champion` on the 2026 season in playerCard.js; **Top 12** in foil on places 2 to 12, rows only. On /teams the division winners get foil, "World Champion" for the Championship and "Division Champion" for the Second (the card says "2026 Second Division Champion" through `title` in teamCard.js; that wording is Claude's and the whole title does not fit a row), the Second Division's top four get a green **Promoted** tag and the Championship's bottom four a **Relegated** tag with no glow, muted at his ask. Places come from table order, so the season tiebreak decides them.
+
 ## League structure
 
 48 players, 24 two-player teams, two divisions (Championship and Second Division).

@@ -1,6 +1,7 @@
 // One player's card, computed. Pure, no React and no Supabase, the same shape
 // as playerTable.js and weekly.js: the modal renders what this returns and
 // scripts/smoke-card.jsx renders it without a network.
+import { LAST_ROUND } from "./finishRange.js";
 import { buildPlayerTable, placesBy, seasonKey } from "./playerTable.js";
 import { buildDrivingStyles } from "./drivingStyle.js";
 import { careerOf, yearDescriptor, LEAGUE_PPR, gpName } from "./history.js";
@@ -53,8 +54,9 @@ export function buildPlayerCard(db, name) {
   const now = {
     year: 2026, pts: row.pts, place, wins: row.p1, podiums: finishes.length,
     races: row.races, ppr: row.avg, pprAdj: row.avg, adjusted: false,
-    // Nobody is champion of a season still running.
-    champion: false,
+    // Nobody is champion of a season still running. First once round 23 is
+    // scored is the 2026 World Champion (Andrew, 2026-12-06).
+    champion: place === 1 && row.lastRound != null && row.lastRound >= LAST_ROUND,
     finishes, extras: [], topTens: row.top10, live: true, shared: false,
   };
   const seasons = [...prior, now];

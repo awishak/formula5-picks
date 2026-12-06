@@ -8,6 +8,8 @@ import { buildTeamTable, rankByAverage, FIRST_H2_ROUND } from "./teamTable.js";
 import { codeOf, displayOf, shortOf } from "./teams.js";
 import { TEAM_LORE } from "./teamLore.js";
 
+import { LAST_ROUND } from "./finishRange.js";
+export const TEAM_TITLE = { championship: "World Champion", second: "Second Division Champion" };
 export const DIV_NAME = { championship: "Championship", second: "Second Division" };
 
 const recordOf = (w, l, d) => (d > 0 ? `${w}-${l}-${d}` : `${w}-${l}`);
@@ -19,7 +21,9 @@ function placesIn(rows) {
   ["championship", "second"].forEach(div => {
     const list = rows.filter(r => r.division === div);
     list.forEach((r, i) => {
-      out[r.id] = (i > 0 && list[i - 1].pts === r.pts) ? out[list[i - 1].id] : i + 1;
+      const up = list[i - 1];
+      // Level only when the Season Tiebreaker cannot part them either.
+      out[r.id] = (i > 0 && up.pts === r.pts && up.avgRaw === r.avgRaw && up.w === r.w) ? out[up.id] : i + 1;
     });
   });
   return out;
@@ -126,6 +130,9 @@ export function buildTeamCard(db, teamId) {
       record: recordOf(h.w, h.l, h.d), pts: h.pts, place: placesIn(half)[teamId] || null,
     } : null,
     games,
+    // Won its division, once round 23 is scored (Andrew, 2026-12-06).
+    title: h && h.weeks.some(w => w.round >= LAST_ROUND) && half.filter(r => r.division === divNow)[0]?.id === teamId
+      ? `2026 ${TEAM_TITLE[divNow]}` : null,
     history: {
       lore: TEAM_LORE[code] || null,
       firstHalf: f && f.played ? {

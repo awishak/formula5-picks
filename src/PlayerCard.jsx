@@ -25,6 +25,7 @@ import { TeamCardBody } from "./TeamCard.jsx";
 import { MARK } from "./history.js";
 import { codeOf as teamCodeOf, displayOf as teamDisplayOf, shortOf as teamShortOf } from "./teams.js";
 import { HelmetRequestBox } from "./HelmetRequest.jsx";
+import { FoilTag } from "./Tags.jsx";
 
 // The box score is the home page's own three pieces, so it lives in
 // VegasHome.jsx. That file imports PlayerTap from this one, so this one reaches
@@ -334,13 +335,7 @@ export function PlayerCardBody({ data, onClose, openPodiums = false, self = fals
           World Champion (Andrew, 2026-10-02). */}
       {career.titles.length > 0 && (
         <div style={{ textAlign: "center", marginTop: 7 }}>
-          <span className="v-foil" style={{
-            ...label({ fontSize: 14, letterSpacing: "0.12em" }), ...textGlow(V.gold, 0.7),
-            padding: "5px 12px", borderRadius: 999, border: `1px solid ${V.gold}88`,
-            background: `${V.gold}14`, display: "inline-block",
-          }}>
-            {career.titles.join(", ")} World Champion
-          </span>
+          <FoilTag size={14}>{career.titles.join(", ")} World Champion</FoilTag>
         </div>
       )}
 

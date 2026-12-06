@@ -11,6 +11,7 @@ import { V, FM, FD, FN, FB, display, numeric, label, body, card, textGlow, edgeG
 import { buildTeamTable, rankByAverage, nextFixtures, ordinal, FIRST_H2_ROUND } from "./teamTable";
 import { av } from "./theme";
 import { useTeamCard } from "./PlayerCard.jsx";
+import { FoilTag, PromotedTag, RelegatedTag, TagLine, seasonOver, teamHonours, TEAM_TITLE } from "./Tags.jsx";
 
 // The team standings, second half. Deliberately thin: position, who you are,
 // your record, who you play next, and the number the title is won on.
@@ -160,7 +161,7 @@ const rec = s => (s.d > 0 ? `${s.w}-${s.l}-${s.d}` : `${s.w}-${s.l}`);
 // The last matchup played, beside the points it paid. Won is green, lost is
 // pink, drawn is grey, and the two totals sit under the letter in the order
 // they belong to: this team first, then whoever they played.
-function Row({ row, pos, mine, record, rank, nextOpp, nextOppRank, soon }) {
+function Row({ row, pos, mine, record, rank, nextOpp, nextOppRank, soon, honours }) {
   const last = row.weeks[row.weeks.length - 1] || null;
   const lastLetter = !last ? "" : last.won === true ? "W" : last.won === false ? "L" : "D";
   const lastColor = !last ? V.text2
@@ -225,6 +226,16 @@ function Row({ row, pos, mine, record, rank, nextOpp, nextOppRank, soon }) {
             )
           )}
         </div>
+        {/* What the season came to, once round 23 is scored. */}
+        {honours && (honours.champion || honours.promoted || honours.relegated) && (
+          <TagLine>
+            {/* The section heading already names the division, and the whole title
+                does not fit beside the points on a phone. The card carries it. */}
+            {honours.champion && <FoilTag>{row.division === "second" ? "Division Champion" : TEAM_TITLE[row.division]}</FoilTag>}
+            {honours.promoted && <PromotedTag />}
+            {honours.relegated && <RelegatedTag />}
+          </TagLine>
+        )}
       </div>
       {/* Right aligned against the edge of the row. A centred number in a fixed
           box leaves dead space on its right that the name cannot use. */}
@@ -361,6 +372,7 @@ export default function TeamsPage({ currentUser }) {
                   <Fragment key={r.id}>
                   <Row
                     row={r} pos={posOf[r.id]} mine={r.id === myTeamId}
+                    honours={teamHonours(g.key, i, seasonOver(Math.max(0, ...r.weeks.map(w => w.round))))}
                     record={rec(seasonOf[r.id])}
                     rank={avgRankOf[r.id]}
                     nextOpp={opp ? opp.code : null}

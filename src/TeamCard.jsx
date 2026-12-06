@@ -11,6 +11,7 @@
 import { Flagged } from "./Flag.jsx";
 import { V, FD, display, numeric, label, body, textGlow } from "./theme.vegas";
 import { DIV_NAME } from "./teamCard.js";
+import { FoilTag } from "./Tags.jsx";
 
 // The player card's photo treatment, half the width: no circle, faded out at
 // the bottom and the sides into whatever the card is drawn on.
@@ -136,6 +137,7 @@ export function TeamCardBody({ data, onClose, onPlayer, onMatchup }) {
         </div>
         <div style={{ ...display("h2", { fontSize: "clamp(24px, 7.6vw, 30px)", lineHeight: 1.1, color: V.text }),
           marginTop: 10 }}>{name}</div>
+        {data.title && <div style={{ marginTop: 8 }}><FoilTag size={14}>{data.title}</FoilTag></div>}
         {/* Where they stand, the headline: the place in their division and
             the championship points that put them there (Andrew, 2026-10-05:
             prominent). Second half only, the way /teams counts them. */}
