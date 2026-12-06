@@ -231,7 +231,7 @@ function Row({ row, pos, mine, record, rank, nextOpp, nextOppRank, soon, honours
           <TagLine>
             {/* The section heading already names the division, and the whole title
                 does not fit beside the points on a phone. The card carries it. */}
-            {honours.champion && <FoilTag>{row.division === "second" ? "Division Champion" : TEAM_TITLE[row.division]}</FoilTag>}
+            {honours.champion && <FoilTag tight>{row.division === "second" ? "Division Champion" : TEAM_TITLE[row.division]}</FoilTag>}
             {honours.promoted && <PromotedTag />}
             {honours.relegated && <RelegatedTag />}
           </TagLine>

@@ -9,7 +9,7 @@ import { codeOf, displayOf, shortOf } from "./teams.js";
 import { TEAM_LORE } from "./teamLore.js";
 
 import { LAST_ROUND } from "./finishRange.js";
-export const TEAM_TITLE = { championship: "World Champion", second: "Second Division Champion" };
+export const TEAM_TITLE = { championship: "World Team Champion", second: "Second Division Champion" };
 export const DIV_NAME = { championship: "Championship", second: "Second Division" };
 
 const recordOf = (w, l, d) => (d > 0 ? `${w}-${l}-${d}` : `${w}-${l}`);

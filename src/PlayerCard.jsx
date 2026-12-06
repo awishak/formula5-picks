@@ -335,7 +335,7 @@ export function PlayerCardBody({ data, onClose, openPodiums = false, self = fals
           World Champion (Andrew, 2026-10-02). */}
       {career.titles.length > 0 && (
         <div style={{ textAlign: "center", marginTop: 7 }}>
-          <FoilTag size={14}>{career.titles.join(", ")} World Champion</FoilTag>
+          <FoilTag size={14}>{career.titles.join(", ")} World Driver Champion</FoilTag>
         </div>
       )}
 

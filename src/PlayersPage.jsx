@@ -271,7 +271,7 @@ function Row({ row, place, mine, move, mode, sealed = false, honour = null }) {
         {/* The season's mark, once round 23 is scored: the title in foil, and
             a foil Top 12 for the eleven behind it. Off the season place, so it
             stays on the same player whichever column the table is sorted on. */}
-        {honour === "champion" && <TagLine><FoilTag tight>World Champion</FoilTag></TagLine>}
+        {honour === "champion" && <TagLine><FoilTag tight>World Driver Champion</FoilTag></TagLine>}
         {honour === "top12" && <TagLine><FoilTag>Top 12</FoilTag></TagLine>}
       </div>
 
