@@ -1,5 +1,5 @@
 {
- "built": "2026-12-06T06:37:30.332Z",
+ "built": "2026-12-06T06:43:43.606Z",
  "round": 23,
  "race": "Abu Dhabi Grand Prix",
  "sims": 40000,
@@ -79,8 +79,8 @@
    "pOut": 0.155,
    "expPts": 13.1,
    "expPlace": 3.3,
-   "heldBy": 12,
-   "topBy": 12
+   "heldBy": 11,
+   "topBy": 11
   },
   {
    "name": "Max Verstappen",
@@ -94,8 +94,8 @@
    "pOut": 0.121,
    "expPts": 10.9,
    "expPlace": 4.4,
-   "heldBy": 34,
-   "topBy": 34
+   "heldBy": 35,
+   "topBy": 35
   },
   {
    "name": "Oscar Piastri",
@@ -169,7 +169,7 @@
    "pOut": 0.222,
    "expPts": 2.7,
    "expPlace": 8.9,
-   "heldBy": 18,
+   "heldBy": 17,
    "topBy": 0
   },
   {
@@ -199,7 +199,7 @@
    "pOut": 0.157,
    "expPts": 2.5,
    "expPlace": 9.4,
-   "heldBy": 23,
+   "heldBy": 24,
    "topBy": 0
   },
   {
@@ -390,7 +390,7 @@
    "pBox": 0.638,
    "pBoxLose": 0.337,
    "expScore": 89.8,
-   "expPts": 12,
+   "expPts": 11.8,
    "dist": [
     1,
     0,
@@ -690,12 +690,12 @@
    "pBox": 0.616,
    "pBoxLose": 0.359,
    "expScore": 91.5,
-   "expPts": 13.1,
+   "expPts": 14.4,
    "dist": [
     0,
-    0.574,
-    0.37,
-    0.056,
+    0.579,
+    0.336,
+    0.085,
     0,
     0,
     0,
@@ -768,10 +768,10 @@
    "expPts": 8.8,
    "dist": [
     0,
-    0.414,
-    0.43,
-    0.156,
-    0.001,
+    0.415,
+    0.543,
+    0.042,
+    0,
     0,
     0,
     0,
@@ -783,7 +783,7 @@
    "title": 0,
    "stays": 1,
    "staysIfWin": 1,
-   "staysIfLose": 0.998,
+   "staysIfLose": 0.999,
    "players": [
     {
      "name": "Jack Civitts",
@@ -835,19 +835,19 @@
    "opp": "SHO",
    "over": true,
    "line": 2.45,
-   "pWin": 0.946,
-   "pDraw": 0.009,
+   "pWin": 0.779,
+   "pDraw": 0.018,
    "pBox": 0.832,
    "pBoxLose": 0.148,
-   "expScore": 93.5,
-   "expPts": 16.1,
+   "expScore": 90.6,
+   "expPts": 12.9,
    "dist": [
     0,
-    0.011,
-    0.174,
-    0.452,
-    0.27,
+    0.004,
     0.094,
+    0.44,
+    0.399,
+    0.063,
     0,
     0,
     0,
@@ -856,9 +856,9 @@
     0
    ],
    "title": 0,
-   "stays": 0.641,
-   "staysIfWin": 0.658,
-   "staysIfLose": 0.367,
+   "stays": 0.55,
+   "staysIfWin": 0.633,
+   "staysIfLose": 0.251,
    "players": [
     {
      "name": "TJ Donato",
@@ -880,14 +880,14 @@
      "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/857170ed-6313-40de-9b7e-9d41b339e690.jpg?t=1790991204231",
      "picked": true,
      "order": [
-      "Isack Hadjar",
-      "George Russell",
-      "Oscar Piastri",
+      "Max Verstappen",
       "Charles Leclerc",
-      "Arvid Lindblad"
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
      ],
-     "top": "George Russell",
-     "best": 1,
+     "top": "Max Verstappen",
+     "best": 2,
      "pit": 1.5
     }
    ],
@@ -990,15 +990,15 @@
    "pBox": 0.826,
    "pBoxLose": 0.152,
    "expScore": 89.1,
-   "expPts": 13,
+   "expPts": 12.9,
    "dist": [
     0,
     0.002,
-    0.026,
-    0.276,
-    0.638,
-    0.053,
-    0.005,
+    0.027,
+    0.366,
+    0.529,
+    0.07,
+    0.006,
     0,
     0,
     0,
@@ -1006,9 +1006,9 @@
     0
    ],
    "title": 0,
-   "stays": 0.304,
-   "staysIfWin": 0.343,
-   "staysIfLose": 0.009,
+   "stays": 0.395,
+   "staysIfWin": 0.44,
+   "staysIfLose": 0.042,
    "players": [
     {
      "name": "Evie Ishak",
@@ -1065,24 +1065,24 @@
    "pBox": 0.483,
    "pBoxLose": 0.49,
    "expScore": 86.8,
-   "expPts": 10.2,
+   "expPts": 10.1,
    "dist": [
     0,
     0,
     0,
-    0.06,
-    0.072,
-    0.8,
-    0.063,
-    0.005,
+    0.052,
+    0.056,
+    0.807,
+    0.078,
+    0.007,
     0,
     0,
     0,
     0
    ],
    "title": 0,
-   "stays": 0.071,
-   "staysIfWin": 0.092,
+   "stays": 0.055,
+   "staysIfWin": 0.072,
    "staysIfLose": 0,
    "players": [
     {
@@ -1233,7 +1233,7 @@
    "title": 0,
    "stays": 0.984,
    "staysIfWin": 1,
-   "staysIfLose": 0.921,
+   "staysIfLose": 0.92,
    "players": [
     {
      "name": "Krista Nabil",
@@ -1308,7 +1308,7 @@
    "title": 0,
    "stays": 0.934,
    "staysIfWin": 1,
-   "staysIfLose": 0.916,
+   "staysIfLose": 0.917,
    "players": [
     {
      "name": "George Fahmy",
@@ -1381,7 +1381,7 @@
     0
    ],
    "title": 0,
-   "stays": 0.976,
+   "stays": 0.977,
    "staysIfWin": 1,
    "staysIfLose": 0.962,
    "players": [
@@ -1440,24 +1440,24 @@
    "pBox": 0.49,
    "pBoxLose": 0.483,
    "expScore": 71.7,
-   "expPts": 3.4,
+   "expPts": 3.6,
    "dist": [
     0,
     0,
     0,
-    0,
-    0.002,
-    0.032,
-    0.687,
-    0.277,
-    0.001,
+    0.004,
+    0.004,
+    0.041,
+    0.649,
+    0.298,
+    0.004,
     0,
     0,
     0
    ],
    "title": 0,
-   "stays": 0,
-   "staysIfWin": 0,
+   "stays": 0.004,
+   "staysIfWin": 0.019,
    "staysIfLose": 0,
    "players": [
     {
@@ -1515,24 +1515,24 @@
    "pBox": 0.152,
    "pBoxLose": 0.826,
    "expScore": 60.2,
-   "expPts": 2.4,
+   "expPts": 2.5,
    "dist": [
     0,
     0,
     0,
-    0,
-    0.018,
+    0.011,
+    0.012,
     0.02,
-    0.239,
-    0.697,
-    0.02,
-    0.006,
+    0.234,
+    0.604,
+    0.103,
+    0.017,
     0,
     0
    ],
    "title": 0,
-   "stays": 0,
-   "staysIfWin": 0.003,
+   "stays": 0.011,
+   "staysIfWin": 0.101,
    "staysIfLose": 0,
    "players": [
     {
@@ -1735,12 +1735,12 @@
    "opp": "TJP",
    "over": false,
    "line": 2.45,
-   "pWin": 0.045,
-   "pDraw": 0.009,
+   "pWin": 0.204,
+   "pDraw": 0.018,
    "pBox": 0.148,
    "pBoxLose": 0.832,
    "expScore": 75.9,
-   "expPts": 3.3,
+   "expPts": 5,
    "dist": [
     0,
     0,
@@ -1748,11 +1748,11 @@
     0,
     0,
     0,
-    0.006,
-    0.013,
-    0.673,
-    0.302,
-    0.006,
+    0.033,
+    0.086,
+    0.584,
+    0.289,
+    0.009,
     0
    ],
    "title": 0,
@@ -1815,7 +1815,7 @@
    "pBox": 0.142,
    "pBoxLose": 0.838,
    "expScore": 66.4,
-   "expPts": 3.7,
+   "expPts": 3.8,
    "dist": [
     0,
     0,
@@ -1824,11 +1824,11 @@
     0,
     0,
     0,
-    0.008,
-    0.04,
-    0.139,
-    0.364,
-    0.449
+    0.005,
+    0.037,
+    0.143,
+    0.36,
+    0.453
    ],
    "title": 0,
    "stays": 0,
@@ -1890,7 +1890,7 @@
    "pBox": 0.359,
    "pBoxLose": 0.616,
    "expScore": 88.1,
-   "expPts": 8.9,
+   "expPts": 8.8,
    "dist": [
     0,
     0,
@@ -1900,10 +1900,10 @@
     0,
     0,
     0,
-    0.192,
-    0.364,
+    0.179,
+    0.378,
     0.28,
-    0.164
+    0.163
    ],
    "title": 0,
    "stays": 0,
@@ -1965,7 +1965,7 @@
    "pBox": 0.337,
    "pBoxLose": 0.638,
    "expScore": 79.2,
-   "expPts": 6,
+   "expPts": 6.4,
    "dist": [
     0,
     0,
@@ -1975,10 +1975,10 @@
     0,
     0,
     0,
-    0.074,
-    0.189,
-    0.35,
-    0.387
+    0.093,
+    0.173,
+    0.351,
+    0.384
    ],
    "title": 0,
    "stays": 0,
@@ -2907,107 +2907,119 @@
  "upCheer": {
   "TJP": [
    {
-    "driver": "George Russell",
-    "lift": 0.505
+    "driver": "Pierre Gasly",
+    "lift": 0.337
    },
    {
-    "driver": "Arvid Lindblad",
-    "lift": 0.164
+    "driver": "Andrea Kimi Antonelli",
+    "lift": 0.112
    },
    {
     "driver": "Isack Hadjar",
-    "lift": 0.035
+    "lift": 0.069
+   },
+   {
+    "driver": "Sergio Perez",
+    "lift": 0.034
+   },
+   {
+    "driver": "George Russell",
+    "lift": -0.05
    },
    {
     "driver": "Oscar Piastri",
-    "lift": -0.053
+    "lift": -0.106
    },
    {
     "driver": "Franco Colapinto",
-    "lift": -0.08
+    "lift": -0.118
    },
    {
     "driver": "Charles Leclerc",
-    "lift": -0.089
-   },
-   {
-    "driver": "Max Verstappen",
-    "lift": -0.458
+    "lift": -0.13
    }
   ],
   "PRS": [
    {
-    "driver": "Max Verstappen",
-    "lift": 0.377
+    "driver": "Charles Leclerc",
+    "lift": 0.174
    },
    {
     "driver": "Franco Colapinto",
-    "lift": 0.125
+    "lift": 0.157
    },
    {
-    "driver": "Charles Leclerc",
-    "lift": 0.101
-   },
-   {
-    "driver": "Oliver Bearman",
-    "lift": -0.056
-   },
-   {
-    "driver": "Arvid Lindblad",
-    "lift": -0.116
+    "driver": "Oscar Piastri",
+    "lift": 0.092
    },
    {
     "driver": "George Russell",
-    "lift": -0.426
+    "lift": 0.062
+   },
+   {
+    "driver": "Isack Hadjar",
+    "lift": -0.038
+   },
+   {
+    "driver": "Oliver Bearman",
+    "lift": -0.063
+   },
+   {
+    "driver": "Lewis Hamilton",
+    "lift": -0.075
+   },
+   {
+    "driver": "Andrea Kimi Antonelli",
+    "lift": -0.102
    }
   ],
   "GAR": [
    {
     "driver": "Max Verstappen",
-    "lift": 0.107
+    "lift": 0.064
    },
    {
     "driver": "Oliver Bearman",
-    "lift": 0.053
+    "lift": 0.047
    },
    {
     "driver": "Franco Colapinto",
-    "lift": -0.038
-   },
-   {
-    "driver": "Arvid Lindblad",
-    "lift": -0.059
+    "lift": -0.037
    },
    {
     "driver": "George Russell",
-    "lift": -0.095
+    "lift": -0.043
+   },
+   {
+    "driver": "Pierre Gasly",
+    "lift": -0.048
    }
   ],
   "XRT": [],
   "JSV": [
    {
     "driver": "Arvid Lindblad",
-    "lift": 0.066
+    "lift": 0.065
    },
    {
     "driver": "Lewis Hamilton",
-    "lift": 0.054
+    "lift": 0.06
    },
    {
-    "driver": "Pierre Gasly",
-    "lift": 0.034
+    "driver": "Andrea Kimi Antonelli",
+    "lift": 0.03
    },
    {
     "driver": "Oliver Bearman",
-    "lift": -0.048
+    "lift": -0.047
    },
    {
     "driver": "Max Verstappen",
-    "lift": -0.05
+    "lift": -0.052
    },
    {
     "driver": "Isack Hadjar",
-    "lift": -0.064
+    "lift": -0.063
    }
   ],
   "COU": [
@@ -3016,6 +3028,7 @@
     "lift": -0.033
    }
   ],
+  "BRO": [],
   "PEL": [
    {
     "driver": "Oliver Bearman",
@@ -3074,10 +3087,10 @@
    "avg": 41.9,
    "behind": 61,
    "pFirst": 0,
-   "pTop3": 0.847,
+   "pTop3": 0.843,
    "pTop12": 1,
    "pWeek": 0.025,
-   "expWeek": 45.9
+   "expWeek": 46
   },
   {
    "id": "8f01fd36-f1ec-4add-887e-c092a70c11a6",
@@ -3091,10 +3104,10 @@
    "avg": 41.5,
    "behind": 68,
    "pFirst": 0,
-   "pTop3": 0.075,
+   "pTop3": 0.077,
    "pTop12": 1,
-   "pWeek": 0.032,
-   "expWeek": 46.7
+   "pWeek": 0.033,
+   "expWeek": 46.8
   },
   {
    "id": "0f599d2b-a7e8-4407-8a48-7bb08e1bd446",
@@ -3125,10 +3138,10 @@
    "avg": 40.3,
    "behind": 95,
    "pFirst": 0,
-   "pTop3": 0.026,
+   "pTop3": 0.027,
    "pTop12": 0.914,
    "pWeek": 0.004,
-   "expWeek": 48.2
+   "expWeek": 48.4
   },
   {
    "id": "4d59c809-651e-4031-969b-ccedca7c91cc",
@@ -3145,7 +3158,7 @@
    "pTop3": 0,
    "pTop12": 1,
    "pWeek": 0.016,
-   "expWeek": 45.7
+   "expWeek": 45.8
   },
   {
    "id": "9ff55d39-139e-4b44-b305-e48ddd44e913",
@@ -3160,9 +3173,9 @@
    "behind": 99,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.984,
+   "pTop12": 0.993,
    "pWeek": 0.004,
-   "expWeek": 45.4
+   "expWeek": 45.5
   },
   {
    "id": "40d29a8a-3349-4d7a-87b9-e74cedda7c19",
@@ -3177,7 +3190,7 @@
    "behind": 100,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.882,
+   "pTop12": 0.887,
    "pWeek": 0.013,
    "expWeek": 44.8
   },
@@ -3194,9 +3207,9 @@
    "behind": 100,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.807,
+   "pTop12": 0.808,
    "pWeek": 0,
-   "expWeek": 48
+   "expWeek": 48.3
   },
   {
    "id": "33d73ea9-a9e8-4050-9ffb-97cccab68487",
@@ -3212,8 +3225,8 @@
    "pFirst": 0,
    "pTop3": 0.001,
    "pTop12": 0.625,
-   "pWeek": 0.038,
-   "expWeek": 48.9
+   "pWeek": 0.09,
+   "expWeek": 49.1
   },
   {
    "id": "5e8e105d-b2bb-4495-9f45-04bfce6e4587",
@@ -3228,7 +3241,7 @@
    "behind": 101,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.748,
+   "pTop12": 0.749,
    "pWeek": 0.01,
    "expWeek": 44.7
   },
@@ -3245,9 +3258,9 @@
    "behind": 103,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.586,
+   "pTop12": 0.587,
    "pWeek": 0.006,
-   "expWeek": 45.6
+   "expWeek": 45.7
   },
   {
    "id": "48b723a2-5ec3-417d-930c-178789a46e81",
@@ -3330,9 +3343,9 @@
    "behind": 124,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.14,
-   "pWeek": 0.064,
-   "expWeek": 49.5
+   "pTop12": 0.151,
+   "pWeek": 0.072,
+   "expWeek": 49.7
   },
   {
    "id": "c55c6192-2f81-4188-8e00-705b8a5744e4",
@@ -3349,7 +3362,7 @@
    "pTop3": 0,
    "pTop12": 0.023,
    "pWeek": 0.009,
-   "expWeek": 45.8
+   "expWeek": 45.9
   },
   {
    "id": "34ed0f7d-81ed-4a72-b018-f25941106902",
@@ -3365,7 +3378,7 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0.01,
-   "pWeek": 0.017,
+   "pWeek": 0.019,
    "expWeek": 45.1
   },
   {
@@ -3381,9 +3394,9 @@
    "behind": 137,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.032,
-   "pWeek": 0.152,
-   "expWeek": 49.5
+   "pTop12": 0,
+   "pWeek": 0,
+   "expWeek": 43.5
   },
   {
    "id": "ff73dde2-1a9a-40ce-993d-77d055846c18",
@@ -3398,9 +3411,9 @@
    "behind": 143,
    "pFirst": 0,
    "pTop3": 0,
-   "pTop12": 0.005,
-   "pWeek": 0.063,
-   "expWeek": 50.5
+   "pTop12": 0.008,
+   "pWeek": 0.093,
+   "expWeek": 50.7
   },
   {
    "id": "0f1d7bf4-4260-46b9-85b1-bb54376f76c5",
@@ -3416,8 +3429,8 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.142,
-   "expWeek": 50.7
+   "pWeek": 0.178,
+   "expWeek": 50.9
   },
   {
    "id": "110f6a66-8220-42e4-8045-de39f116d37f",
@@ -3433,7 +3446,7 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.047,
+   "pWeek": 0.048,
    "expWeek": 34.4
   },
   {
@@ -3536,7 +3549,7 @@
    "pTop3": 0,
    "pTop12": 0,
    "pWeek": 0.019,
-   "expWeek": 44.7
+   "expWeek": 44.8
   },
   {
    "id": "719da11a-6cd8-42f4-aba5-a3bd95742a1a",
@@ -3553,7 +3566,7 @@
    "pTop3": 0,
    "pTop12": 0,
    "pWeek": 0,
-   "expWeek": 47.7
+   "expWeek": 47.9
   },
   {
    "id": "2074a773-5b33-4aac-83bf-7682ead3d638",
@@ -3569,7 +3582,7 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.017,
+   "pWeek": 0.019,
    "expWeek": 43.1
   },
   {
@@ -3603,7 +3616,7 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.028,
+   "pWeek": 0.029,
    "expWeek": 46.2
   },
   {
@@ -3620,7 +3633,7 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.05,
+   "pWeek": 0.051,
    "expWeek": 35
   },
   {
@@ -3654,8 +3667,8 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.009,
-   "expWeek": 34.4
+   "pWeek": 0.01,
+   "expWeek": 34.5
   },
   {
    "id": "d68bc062-2314-4441-85cb-81cd1f4f5f6b",
@@ -3671,8 +3684,8 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.01,
-   "expWeek": 44.4
+   "pWeek": 0.012,
+   "expWeek": 44.5
   },
   {
    "id": "c1556ac7-59ca-4c09-b0dd-9b84c25f90f1",
@@ -3688,8 +3701,8 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.023,
-   "expWeek": 45.6
+   "pWeek": 0.026,
+   "expWeek": 45.7
   },
   {
    "id": "d38f9195-6919-4e24-83df-805a09a91794",
@@ -3740,7 +3753,7 @@
    "pTop3": 0,
    "pTop12": 0,
    "pWeek": 0.035,
-   "expWeek": 46.3
+   "expWeek": 46.4
   },
   {
    "id": "ec2b19a8-486b-4326-9173-de4d2e31d427",
@@ -3756,7 +3769,7 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.023,
+   "pWeek": 0.024,
    "expWeek": 43.3
   },
   {
@@ -3790,8 +3803,8 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.008,
-   "expWeek": 35.5
+   "pWeek": 0.014,
+   "expWeek": 35.7
   },
   {
    "id": "3bc29336-c21d-4afa-a985-2917f9b681a9",
@@ -3825,7 +3838,7 @@
    "pTop3": 0,
    "pTop12": 0,
    "pWeek": 0,
-   "expWeek": 35.3
+   "expWeek": 35.5
   },
   {
    "id": "fde25878-810c-4b3b-9e09-3c9e1a7ff096",
@@ -3841,8 +3854,8 @@
    "pFirst": 0,
    "pTop3": 0,
    "pTop12": 0,
-   "pWeek": 0.017,
-   "expWeek": 37
+   "pWeek": 0.022,
+   "expWeek": 37.1
   }
  ],
  "harold": {
