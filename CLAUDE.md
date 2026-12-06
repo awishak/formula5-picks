@@ -429,6 +429,10 @@ Nobody shares a place. Drawn matchups used to split the points between teams lev
 
 Run over the first half it leaves promotion untouched, moves the Second Division title from Meatballs to HomeworkTubes, and puts El Camino one point above East Bay, the reverse of the relegation that was played. **The first half stands as played and nothing was written to the database.**
 
+### Season tiebreaks
+
+Set by Andrew 2026-12-06, after round 23, and they follow the rules page. **Teams** level on championship points go on the higher average Matchup Score (this half's, unrounded), then more matchup wins; the code ran wins first until then, which had Cal Aggie above TNT Roku on 141. The sort is at the foot of `buildTeamTable`, matched in `finishRange.js`, and /teams prints the average under the points and shares a place only when all three are level. **Players** level on average and points go on most race wins, then most podiums, then most top 10 weekly finishes, podiums included; it fell to the name before, with Andrew and Moses Abdelshaid level on 932 at the top 12 line. The Bot's wins count like anybody's. The sort is at the foot of `buildPlayerTable`, and `seasonKey` is what every page hands `placesBy` for a season place, so two players share one only when the whole chain is level. /players keeps that order and place in PPR and Overall.
+
 ## League structure
 
 48 players, 24 two-player teams, two divisions (Championship and Second Division).
