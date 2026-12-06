@@ -12,10 +12,15 @@ const pill = (size, extra) => ({
   display: "inline-block", whiteSpace: "nowrap", lineHeight: 1.25, ...extra,
 });
 
-export function FoilTag({ children, size = 13 }) {
+// tight: for a tag that has to fit a narrow column, the name column of a
+// /players row. Closer tracking and padding, and it may break onto a second
+// line before it runs under the number beside it.
+export function FoilTag({ children, size = 13, tight = false }) {
   return (
     <span className="v-foil" style={pill(size, {
       ...textGlow(V.gold, 0.7), border: `1px solid ${V.gold}88`, background: `${V.gold}14`,
+      ...(tight ? { letterSpacing: "0.03em", padding: "3px 8px", whiteSpace: "normal",
+        maxWidth: "100%", borderRadius: 12, textAlign: "center" } : null),
     })}>{children}</span>
   );
 }

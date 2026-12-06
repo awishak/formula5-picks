@@ -243,7 +243,7 @@ function Row({ row, place, mine, move, mode, sealed = false, honour = null }) {
     <div role="button" tabIndex={0} onClick={() => openCard(row.name)}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(row.name); } }}
       style={{
-      display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, cursor: "pointer",
+      display: "flex", alignItems: "center", gap: 8, cursor: "pointer",
       padding: "14px 10px", borderRadius: 14, marginBottom: 6,
       background: mine ? "rgba(0,217,255,0.07)" : V.bg2,
       border: `1px solid ${mine ? V.blue : V.border}`,
@@ -271,6 +271,7 @@ function Row({ row, place, mine, move, mode, sealed = false, honour = null }) {
         {/* The season's mark, once round 23 is scored: the title in foil, and
             a foil Top 12 for the eleven behind it. Off the season place, so it
             stays on the same player whichever column the table is sorted on. */}
+        {honour === "champion" && <TagLine><FoilTag tight>World Champion</FoilTag></TagLine>}
         {honour === "top12" && <TagLine><FoilTag>Top 12</FoilTag></TagLine>}
       </div>
 
@@ -296,13 +297,6 @@ function Row({ row, place, mine, move, mode, sealed = false, honour = null }) {
         </div>
       </div>
 
-      {/* World Champion is wider than the name column on a phone, so it takes
-          a line of its own across the foot of the row. */}
-      {honour === "champion" && (
-        <div style={{ flexBasis: "100%", textAlign: "center", marginTop: 2 }}>
-          <FoilTag size={14}>World Champion</FoilTag>
-        </div>
-      )}
     </div>
   );
 }
