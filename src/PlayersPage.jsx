@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Loading from "./Loading.jsx";
-import { FinishLink } from "./FinishPage.jsx";
+// The last-race previews took the place of The last two weeks here for
+// round 23 (Andrew, 2026-12-05). /finish is still routed.
+import FinalLink from "./FinalLink.jsx";
 import { flipRows } from "./motion.js";
 import { supabase, selectAll } from "./supabaseClient";
 import Flag, { Flagged } from "./Flag.jsx";
@@ -401,7 +403,7 @@ export default function PlayersPage({ currentUser }) {
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');`}</style>
       <div style={WRAP}>
         <Title />
-        <FinishLink />
+        <FinalLink />
         <YouAre row={me} place={me ? place[me.id] : 0} total={rows.length}
           above={me ? rows[rows.indexOf(me) - 1] : null} below={me ? rows[rows.indexOf(me) + 1] : null} />
 

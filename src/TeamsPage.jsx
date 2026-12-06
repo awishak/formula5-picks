@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import Loading from "./Loading.jsx";
 import { Fragment } from "react";
-import { FinishLink } from "./FinishPage.jsx";
+// The last-race previews took the place of The last two weeks here for
+// round 23 (Andrew, 2026-12-05). /finish is still routed.
+import FinalLink from "./FinalLink.jsx";
 import { supabase, selectAll } from "./supabaseClient";
 import { currentRace, raceStartMs } from "./raceTimes";
 import { Flagged } from "./Flag.jsx";
@@ -316,7 +318,7 @@ export default function TeamsPage({ currentUser }) {
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');`}</style>
       <div style={WRAP}>
         <Title />
-        <FinishLink />
+        <FinalLink />
 
         <YourTeam
           row={mine}
