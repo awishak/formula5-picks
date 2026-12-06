@@ -7,6 +7,7 @@ import { shortOf } from "./teams";
 import { raceTimePT, scheduleRace } from "./raceTimes";
 import { PlayerTap, TeamTap, useMatchup } from "./PlayerCard.jsx";
 import Loading from "./Loading.jsx";
+import FinalLink, { FINAL_ROUND } from "./FinalLink.jsx";
 
 // The round, every matchup in it.
 //
@@ -235,6 +236,8 @@ export default function SchedulePage({ currentUser }) {
       <style>{VEGAS_CSS}</style>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');`}</style>
       <div style={wrap}>
+        {/* The last-race previews, on the last round until it is scored. */}
+        <FinalLink show={round === FINAL_ROUND && !isScored} />
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
           <Arrow dir="left" on={idx > 0} onClick={() => go(-1)} />
           <div style={{ flex: 1, textAlign: "center", minWidth: 0 }}>

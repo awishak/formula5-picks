@@ -1,0 +1,4443 @@
+{
+ "built": "2026-12-06T06:37:30.332Z",
+ "round": 23,
+ "race": "Abu Dhabi Grand Prix",
+ "sims": 40000,
+ "question": "Audi's first pit stop",
+ "model": {
+  "a": 0.32,
+  "b": 0.51,
+  "sigma": 2.65,
+  "pOut": 0.181,
+  "races": 10
+ },
+ "stops": [
+  2.2,
+  2.2,
+  2.31,
+  2.55,
+  2.58,
+  2.7,
+  2.8,
+  2.8,
+  2.94,
+  3,
+  3.05,
+  3.1,
+  3.42,
+  3.5,
+  3.78,
+  4.7,
+  4.8,
+  9.68,
+  10,
+  11
+ ],
+ "noPick": [],
+ "pRusAhead": 0.572,
+ "pVerAhead": 0.41,
+ "drivers": [
+  {
+   "name": "Isack Hadjar",
+   "grid": 1,
+   "team": "Red Bull",
+   "lap": 83.956,
+   "pool": "mid",
+   "pWin": 0.117,
+   "pPodium": 0.376,
+   "pTop10": 0.857,
+   "pOut": 0.129,
+   "expPts": 11,
+   "expPlace": 4.3,
+   "heldBy": 43,
+   "topBy": 0
+  },
+  {
+   "name": "Andrea Kimi Antonelli",
+   "grid": 2,
+   "team": "Mercedes",
+   "lap": 84.073,
+   "pool": null,
+   "pWin": 0.274,
+   "pPodium": 0.594,
+   "pTop10": 0.875,
+   "pOut": 0.122,
+   "expPts": 14.6,
+   "expPlace": 3,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "George Russell",
+   "grid": 3,
+   "team": "Mercedes",
+   "lap": 84.16,
+   "pool": "top",
+   "pWin": 0.217,
+   "pPodium": 0.513,
+   "pTop10": 0.841,
+   "pOut": 0.155,
+   "expPts": 13.1,
+   "expPlace": 3.3,
+   "heldBy": 12,
+   "topBy": 12
+  },
+  {
+   "name": "Max Verstappen",
+   "grid": 4,
+   "team": "Red Bull",
+   "lap": 84.164,
+   "pool": "top",
+   "pWin": 0.111,
+   "pPodium": 0.368,
+   "pTop10": 0.865,
+   "pOut": 0.121,
+   "expPts": 10.9,
+   "expPlace": 4.4,
+   "heldBy": 34,
+   "topBy": 34
+  },
+  {
+   "name": "Oscar Piastri",
+   "grid": 5,
+   "team": "McLaren",
+   "lap": 84.222,
+   "pool": "mid",
+   "pWin": 0.065,
+   "pPodium": 0.26,
+   "pTop10": 0.855,
+   "pOut": 0.117,
+   "expPts": 9.2,
+   "expPlace": 5.2,
+   "heldBy": 47,
+   "topBy": 0
+  },
+  {
+   "name": "Lewis Hamilton",
+   "grid": 6,
+   "team": "Ferrari",
+   "lap": 84.225,
+   "pool": "top",
+   "pWin": 0.079,
+   "pPodium": 0.29,
+   "pTop10": 0.823,
+   "pOut": 0.155,
+   "expPts": 9.5,
+   "expPlace": 4.9,
+   "heldBy": 2,
+   "topBy": 2
+  },
+  {
+   "name": "Lando Norris",
+   "grid": 7,
+   "team": "McLaren",
+   "lap": 84.309,
+   "pool": null,
+   "pWin": 0.07,
+   "pPodium": 0.271,
+   "pTop10": 0.822,
+   "pOut": 0.153,
+   "expPts": 9.1,
+   "expPlace": 5,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Charles Leclerc",
+   "grid": 8,
+   "team": "Ferrari",
+   "lap": 84.39,
+   "pool": "mid",
+   "pWin": 0.057,
+   "pPodium": 0.236,
+   "pTop10": 0.814,
+   "pOut": 0.154,
+   "expPts": 8.5,
+   "expPlace": 5.4,
+   "heldBy": 43,
+   "topBy": 0
+  },
+  {
+   "name": "Arvid Lindblad",
+   "grid": 9,
+   "team": "Racing Bulls",
+   "lap": 84.966,
+   "pool": "mid",
+   "pWin": 0.003,
+   "pPodium": 0.027,
+   "pTop10": 0.557,
+   "pOut": 0.222,
+   "expPts": 2.7,
+   "expPlace": 8.9,
+   "heldBy": 18,
+   "topBy": 0
+  },
+  {
+   "name": "Liam Lawson",
+   "grid": 10,
+   "team": "Racing Bulls",
+   "lap": 85.219,
+   "pool": null,
+   "pWin": 0.004,
+   "pPodium": 0.03,
+   "pTop10": 0.631,
+   "pOut": 0.124,
+   "expPts": 3.2,
+   "expPlace": 8.9,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Pierre Gasly",
+   "grid": 11,
+   "team": "Alpine",
+   "lap": 85.169,
+   "pool": "mid",
+   "pWin": 0.003,
+   "pPodium": 0.021,
+   "pTop10": 0.556,
+   "pOut": 0.157,
+   "expPts": 2.5,
+   "expPlace": 9.4,
+   "heldBy": 23,
+   "topBy": 0
+  },
+  {
+   "name": "Nico Hulkenberg",
+   "grid": 12,
+   "team": "Audi",
+   "lap": 85.21,
+   "pool": null,
+   "pWin": 0.001,
+   "pPodium": 0.008,
+   "pTop10": 0.434,
+   "pOut": 0.121,
+   "expPts": 1.6,
+   "expPlace": 10.6,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Franco Colapinto",
+   "grid": 13,
+   "team": "Alpine",
+   "lap": 85.32,
+   "pool": "mid",
+   "pWin": 0,
+   "pPodium": 0.003,
+   "pTop10": 0.294,
+   "pOut": 0.221,
+   "expPts": 0.8,
+   "expPlace": 11.4,
+   "heldBy": 5,
+   "topBy": 0
+  },
+  {
+   "name": "Oliver Bearman",
+   "grid": 14,
+   "team": "Haas",
+   "lap": 85.548,
+   "pool": "mid",
+   "pWin": 0,
+   "pPodium": 0.001,
+   "pTop10": 0.211,
+   "pOut": 0.2,
+   "expPts": 0.4,
+   "expPlace": 12.3,
+   "heldBy": 13,
+   "topBy": 0
+  },
+  {
+   "name": "Carlos Sainz",
+   "grid": 15,
+   "team": "Williams",
+   "lap": 85.801,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0.001,
+   "pTop10": 0.159,
+   "pOut": 0.152,
+   "expPts": 0.3,
+   "expPlace": 13.1,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Gabriel Bortoleto",
+   "grid": 16,
+   "team": "Audi",
+   "lap": 85.476,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0.001,
+   "pTop10": 0.205,
+   "pOut": 0.155,
+   "expPts": 0.5,
+   "expPlace": 12.5,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Alex Albon",
+   "grid": 17,
+   "team": "Williams",
+   "lap": 86.102,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0,
+   "pTop10": 0.073,
+   "pOut": 0.22,
+   "expPts": 0,
+   "expPlace": 14.3,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Rafael Camara",
+   "grid": 18,
+   "team": "Haas F1 Team",
+   "lap": 86.458,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0,
+   "pTop10": 0.082,
+   "pOut": 0.286,
+   "expPts": -0.1,
+   "expPlace": 13.9,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Fernando Alonso",
+   "grid": 19,
+   "team": "Aston Martin",
+   "lap": 86.513,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0,
+   "pTop10": 0.026,
+   "pOut": 0.258,
+   "expPts": -0.2,
+   "expPlace": 15.5,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Lance Stroll",
+   "grid": 20,
+   "team": "Aston Martin",
+   "lap": 86.81,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0,
+   "pTop10": 0.009,
+   "pOut": 0.331,
+   "expPts": -0.3,
+   "expPlace": 16.5,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Valtteri Bottas",
+   "grid": 21,
+   "team": "Cadillac",
+   "lap": 86.851,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0,
+   "pTop10": 0.007,
+   "pOut": 0.251,
+   "expPts": -0.2,
+   "expPlace": 16.7,
+   "heldBy": 0,
+   "topBy": 0
+  },
+  {
+   "name": "Sergio Perez",
+   "grid": 22,
+   "team": "Cadillac",
+   "lap": 86.994,
+   "pool": null,
+   "pWin": 0,
+   "pPodium": 0,
+   "pTop10": 0.006,
+   "pOut": 0.185,
+   "expPts": -0.2,
+   "expPlace": 16.8,
+   "heldBy": 0,
+   "topBy": 0
+  }
+ ],
+ "teams": [
+  {
+   "id": "a602540b-92f4-48f0-bff2-67e74fba1e67",
+   "code": "ECR",
+   "name": "El Camino Rapido",
+   "short": "El Camino",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/a602540b-92f4-48f0-bff2-67e74fba1e67.png?t=1772524618249",
+   "division": "second",
+   "place": 1,
+   "pts": 173,
+   "w": 8,
+   "l": 3,
+   "d": 0,
+   "avg": 79,
+   "opp": "LUX",
+   "over": true,
+   "line": 2.8,
+   "pWin": 0.717,
+   "pDraw": 0.021,
+   "pBox": 0.638,
+   "pBoxLose": 0.337,
+   "expScore": 89.8,
+   "expPts": 12,
+   "dist": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 1,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 1,
+   "players": [
+    {
+     "name": "Harold Gutmann",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/2a1d8e8a-bc94-4105-abc9-5445bc58befa.jpg?t=1791315798000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.2
+    },
+    {
+     "name": "Paul Kohli",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/e44c9473-d593-4339-ba0e-64f1ea081865.png?t=1791758217661",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 3
+    }
+   ],
+   "best": 1,
+   "worst": 1
+  },
+  {
+   "id": "9a1eeebb-53f4-4435-842a-835fcb9c416f",
+   "code": "TNT",
+   "name": "TNT Roku F5 Team",
+   "short": "TNT Roku",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/9a1eeebb-53f4-4435-842a-835fcb9c416f.png?t=1772678148341",
+   "division": "championship",
+   "place": 1,
+   "pts": 141,
+   "w": 6,
+   "l": 5,
+   "d": 0,
+   "avg": 79.82,
+   "opp": "VAN",
+   "over": true,
+   "line": 2.35,
+   "pWin": 0.609,
+   "pDraw": 0.005,
+   "pBox": 0.847,
+   "pBoxLose": 0.132,
+   "expScore": 95.5,
+   "expPts": 12.7,
+   "dist": [
+    0.314,
+    0.495,
+    0.192,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0.314,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 1,
+   "players": [
+    {
+     "name": "Andy Thompson",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/33d73ea9-a9e8-4050-9ffb-97cccab68487.jpg?t=1791491071000",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "George Russell",
+     "best": 2,
+     "pit": 1.5
+    },
+    {
+     "name": "Matteo Thompson",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/72e8ac45-4e1d-46c5-a4a7-d8a176263017.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "George Russell",
+     "best": 2,
+     "pit": 1.5
+    }
+   ],
+   "best": 1,
+   "worst": 3
+  },
+  {
+   "id": "f3eab88a-5d25-4e3b-b7fc-2aa7a9ea4385",
+   "code": "CAR",
+   "name": "Cal Aggie Racing",
+   "short": "Cal Aggie",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/f3eab88a-5d25-4e3b-b7fc-2aa7a9ea4385.png?t=1772417213026",
+   "division": "championship",
+   "place": 2,
+   "pts": 140,
+   "w": 9,
+   "l": 2,
+   "d": 0,
+   "avg": 77.73,
+   "opp": "CSC",
+   "over": true,
+   "line": 2.03,
+   "pWin": 0.619,
+   "pDraw": 0.028,
+   "pBox": 0.981,
+   "pBoxLose": 0,
+   "expScore": 95.9,
+   "expPts": 12.9,
+   "dist": [
+    0.303,
+    0.45,
+    0.247,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0.303,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 1,
+   "players": [
+    {
+     "name": "Andrew Ishak",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/74e68847-70fe-4eaf-9075-f4cfaa642cdd.jpg?t=1791315451000",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "George Russell",
+     "best": 2,
+     "pit": 1.5
+    },
+    {
+     "name": "Kevin Coolidge",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/719da11a-6cd8-42f4-aba5-a3bd95742a1a.jpg?t=1791313530000",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "George Russell",
+     "best": 2,
+     "pit": 1.5
+    }
+   ],
+   "best": 1,
+   "worst": 3
+  },
+  {
+   "id": "44aabae5-10ac-47e4-8314-27a67adec475",
+   "code": "EBR",
+   "name": "East Bay Racing",
+   "short": "East Bay",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/44aabae5-10ac-47e4-8314-27a67adec475.png?t=1772417226721",
+   "division": "championship",
+   "place": 3,
+   "pts": 136,
+   "w": 9,
+   "l": 2,
+   "d": 0,
+   "avg": 78.18,
+   "opp": "HWT",
+   "over": true,
+   "line": 2.1,
+   "pWin": 0.947,
+   "pDraw": 0.012,
+   "pBox": 0.976,
+   "pBoxLose": 0.004,
+   "expScore": 91.7,
+   "expPts": 13.5,
+   "dist": [
+    0.384,
+    0.055,
+    0.561,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0.384,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 1,
+   "players": [
+    {
+     "name": "Joe Hanna",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/8d0e2012-5bfd-4ac8-a33f-fc5aced4f730.jpg?t=1791173382597",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 1.5
+    },
+    {
+     "name": "Zack Girgis",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ca16dfb6-d535-4cd9-8a2d-1597eca5fc59.jpg?t=1791173713002",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 1.5
+    }
+   ],
+   "best": 1,
+   "worst": 3
+  },
+  {
+   "id": "4c3cda25-74f1-4884-9e85-d45fff114e71",
+   "code": "MKR",
+   "name": "Magic Kingdom Racing",
+   "short": "Magic Kingdom",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/4c3cda25-74f1-4884-9e85-d45fff114e71.png?t=1772677562032",
+   "division": "second",
+   "place": 2,
+   "pts": 121,
+   "w": 8,
+   "l": 3,
+   "d": 0,
+   "avg": 74.55,
+   "opp": "WLD",
+   "over": true,
+   "line": 2.83,
+   "pWin": 0.583,
+   "pDraw": 0.024,
+   "pBox": 0.616,
+   "pBoxLose": 0.359,
+   "expScore": 91.5,
+   "expPts": 13.1,
+   "dist": [
+    0,
+    0.574,
+    0.37,
+    0.056,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 1,
+   "players": [
+    {
+     "name": "Chris Fondacaro",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/c55c6192-2f81-4188-8e00-705b8a5744e4.png?t=1792089371018",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.9
+    },
+    {
+     "name": "Larry Noel",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/0f1d7bf4-4260-46b9-85b1-bb54376f76c5.png?t=1792089369388",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Pierre Gasly",
+      "Isack Hadjar"
+     ],
+     "top": "George Russell",
+     "best": 2,
+     "pit": 2.9
+    }
+   ],
+   "best": 2,
+   "worst": 5
+  },
+  {
+   "id": "b9eb80e4-13ef-41d6-adff-1c8e64270c6a",
+   "code": "STL",
+   "name": "Stalloni 1851",
+   "short": "Stalloni",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/b9eb80e4-13ef-41d6-adff-1c8e64270c6a.png?t=1772469050248",
+   "division": "second",
+   "place": 3,
+   "pts": 121,
+   "w": 8,
+   "l": 2,
+   "d": 1,
+   "avg": 74.27,
+   "opp": "AGS",
+   "over": true,
+   "line": 2.4,
+   "pWin": 0.734,
+   "pDraw": 0.013,
+   "pBox": 0.838,
+   "pBoxLose": 0.142,
+   "expScore": 83.1,
+   "expPts": 8.8,
+   "dist": [
+    0,
+    0.414,
+    0.43,
+    0.156,
+    0.001,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 0.998,
+   "players": [
+    {
+     "name": "Jack Civitts",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ad3adcf9-af83-4139-aa13-120bdf0b6fae.jpg?t=1791313530000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Isack Hadjar",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.4
+    },
+    {
+     "name": "Scott Schertler",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/c3eb5cac-805e-4dc4-be56-cade175e0f0d.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly",
+      "Oliver Bearman"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.7
+    }
+   ],
+   "best": 2,
+   "worst": 5
+  },
+  {
+   "id": "16ff8643-cd10-4ad5-9118-e4e50fb4a0ba",
+   "code": "TJP",
+   "name": "TJ Premium",
+   "short": "TJ Premium",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/16ff8643-cd10-4ad5-9118-e4e50fb4a0ba.png?t=1772678010120",
+   "division": "second",
+   "place": 4,
+   "pts": 103,
+   "w": 8,
+   "l": 3,
+   "d": 0,
+   "avg": 70.91,
+   "opp": "SHO",
+   "over": true,
+   "line": 2.45,
+   "pWin": 0.946,
+   "pDraw": 0.009,
+   "pBox": 0.832,
+   "pBoxLose": 0.148,
+   "expScore": 93.5,
+   "expPts": 16.1,
+   "dist": [
+    0,
+    0.011,
+    0.174,
+    0.452,
+    0.27,
+    0.094,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.641,
+   "staysIfWin": 0.658,
+   "staysIfLose": 0.367,
+   "players": [
+    {
+     "name": "TJ Donato",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/b59a1094-3e17-4ecc-9566-0afdfdff2f75.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.6
+    },
+    {
+     "name": "Formula5 Bot",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/857170ed-6313-40de-9b7e-9d41b339e690.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Isack Hadjar",
+      "George Russell",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Arvid Lindblad"
+     ],
+     "top": "George Russell",
+     "best": 1,
+     "pit": 1.5
+    }
+   ],
+   "best": 2,
+   "worst": 7
+  },
+  {
+   "id": "27ccc53b-cca4-4b6b-a166-7ed81b11c86f",
+   "code": "MEA",
+   "name": "Meatballs",
+   "short": "Meatballs",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/27ccc53b-cca4-4b6b-a166-7ed81b11c86f.png?t=1772677683335",
+   "division": "championship",
+   "place": 4,
+   "pts": 102,
+   "w": 6,
+   "l": 4,
+   "d": 1,
+   "avg": 76.09,
+   "opp": "PEL",
+   "over": true,
+   "line": 2.23,
+   "pWin": 0.903,
+   "pDraw": 0.013,
+   "pBox": 0.906,
+   "pBoxLose": 0.068,
+   "expScore": 91.4,
+   "expPts": 12.3,
+   "dist": [
+    0,
+    0,
+    0,
+    0.962,
+    0.037,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 1,
+   "staysIfWin": 1,
+   "staysIfLose": 1,
+   "players": [
+    {
+     "name": "Anthony Carnesecca",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/da8b5649-9209-4d28-a31c-2aa8fc1eaa4b.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 1.5
+    },
+    {
+     "name": "Maggie Ball",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/b8a89653-d99b-41e5-89ff-4f2ac889597b.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.1
+    }
+   ],
+   "best": 4,
+   "worst": 7
+  },
+  {
+   "id": "611053aa-8e7d-4b64-b37a-c34c3a59dd5f",
+   "code": "PRS",
+   "name": "Prestissimo Veloce",
+   "short": "Prestissimo",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/611053aa-8e7d-4b64-b37a-c34c3a59dd5f.png?t=1772677744693",
+   "division": "second",
+   "place": 5,
+   "pts": 101,
+   "w": 5,
+   "l": 6,
+   "d": 0,
+   "avg": 64.73,
+   "opp": "BRO",
+   "over": true,
+   "line": 2.48,
+   "pWin": 0.882,
+   "pDraw": 0.008,
+   "pBox": 0.826,
+   "pBoxLose": 0.152,
+   "expScore": 89.1,
+   "expPts": 13,
+   "dist": [
+    0,
+    0.002,
+    0.026,
+    0.276,
+    0.638,
+    0.053,
+    0.005,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.304,
+   "staysIfWin": 0.343,
+   "staysIfLose": 0.009,
+   "players": [
+    {
+     "name": "Evie Ishak",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/382172b9-a2ad-472d-b823-1cdcb77bc713.jpg?t=1791174179399",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.3
+    },
+    {
+     "name": "Matilda Luton",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ec2b19a8-486b-4326-9173-de4d2e31d427.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Franco Colapinto"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.3
+    }
+   ],
+   "best": 2,
+   "worst": 7
+  },
+  {
+   "id": "2cfbbd19-61c8-4c6a-87c1-6367a3f5483a",
+   "code": "GAR",
+   "name": "Garra Dynamics",
+   "short": "Garra",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/2cfbbd19-61c8-4c6a-87c1-6367a3f5483a.png?t=1772676769760",
+   "division": "second",
+   "place": 6,
+   "pts": 95,
+   "w": 5,
+   "l": 5,
+   "d": 1,
+   "avg": 71.18,
+   "opp": "ISK",
+   "over": true,
+   "line": 3.03,
+   "pWin": 0.767,
+   "pDraw": 0.016,
+   "pBox": 0.483,
+   "pBoxLose": 0.49,
+   "expScore": 86.8,
+   "expPts": 10.2,
+   "dist": [
+    0,
+    0,
+    0,
+    0.06,
+    0.072,
+    0.8,
+    0.063,
+    0.005,
+    0,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.071,
+   "staysIfWin": 0.092,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Ryan Kohli",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/2074a773-5b33-4aac-83bf-7682ead3d638.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Charles Leclerc",
+      "Oliver Bearman"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 3.2
+    },
+    {
+     "name": "Francisco Soldavini",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/40d29a8a-3349-4d7a-87b9-e74cedda7c19.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Charles Leclerc",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.2
+    }
+   ],
+   "best": 4,
+   "worst": 8
+  },
+  {
+   "id": "2343928e-bdf3-415a-9f0a-ef3b6af5793f",
+   "code": "TEX",
+   "name": "Drivetex",
+   "short": "Drivetex",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/2343928e-bdf3-415a-9f0a-ef3b6af5793f.png?t=1772417222653",
+   "division": "championship",
+   "place": 5,
+   "pts": 91,
+   "w": 5,
+   "l": 5,
+   "d": 1,
+   "avg": 77.45,
+   "opp": "COU",
+   "over": true,
+   "line": 2.95,
+   "pWin": 0.618,
+   "pDraw": 0.026,
+   "pBox": 0.547,
+   "pBoxLose": 0.427,
+   "expScore": 91.6,
+   "expPts": 9.4,
+   "dist": [
+    0,
+    0,
+    0,
+    0.021,
+    0.523,
+    0.179,
+    0.238,
+    0.038,
+    0.001,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.999,
+   "staysIfWin": 1,
+   "staysIfLose": 0.997,
+   "players": [
+    {
+     "name": "Nick Brody",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ff73dde2-1a9a-40ce-993d-77d055846c18.jpg?t=1791314599000",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "George Russell",
+     "best": 2,
+     "pit": 2.6
+    },
+    {
+     "name": "Joe McGlynn",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/447a215c-371d-4212-95e1-dcef174e95f9.jpg?t=1791313530000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 1.9
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "579bad3e-bbc9-42f2-9371-22abd9da04d4",
+   "code": "XRT",
+   "name": "XLIX Racing Team",
+   "short": "XLIX Racing",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/579bad3e-bbc9-42f2-9371-22abd9da04d4.png?t=1772469411331",
+   "division": "championship",
+   "place": 6,
+   "pts": 86,
+   "w": 6,
+   "l": 5,
+   "d": 0,
+   "avg": 74.55,
+   "opp": "JSV",
+   "over": true,
+   "line": 2.63,
+   "pWin": 0.785,
+   "pDraw": 0.016,
+   "pBox": 0.743,
+   "pBoxLose": 0.233,
+   "expScore": 89.8,
+   "expPts": 9.9,
+   "dist": [
+    0,
+    0,
+    0,
+    0.005,
+    0.146,
+    0.601,
+    0.12,
+    0.113,
+    0.016,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.984,
+   "staysIfWin": 1,
+   "staysIfLose": 0.921,
+   "players": [
+    {
+     "name": "Krista Nabil",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/1d177bf0-e5e9-4412-b220-b5d1e2e74b68.png?t=1791520297101",
+     "picked": true,
+     "order": [
+      "George Russell",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "George Russell",
+     "best": 3,
+     "pit": 2.6
+    },
+    {
+     "name": "Moses Abdelshaid",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/48b723a2-5ec3-417d-930c-178789a46e81.png?t=1791520298805",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Oliver Bearman"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.6
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "8ae6c08b-ce0e-4383-91c2-ceb17ba3db1a",
+   "code": "JSV",
+   "name": "Juicero Silicon Valley",
+   "short": "Juicero SV",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/8ae6c08b-ce0e-4383-91c2-ceb17ba3db1a.png?t=1772417238558",
+   "division": "championship",
+   "place": 7,
+   "pts": 86,
+   "w": 4,
+   "l": 7,
+   "d": 0,
+   "avg": 74.64,
+   "opp": "XRT",
+   "over": false,
+   "line": 2.63,
+   "pWin": 0.199,
+   "pDraw": 0.016,
+   "pBox": 0.233,
+   "pBoxLose": 0.743,
+   "expScore": 76.3,
+   "expPts": 3.7,
+   "dist": [
+    0,
+    0,
+    0,
+    0.005,
+    0.083,
+    0.103,
+    0.335,
+    0.422,
+    0.051,
+    0.001,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.934,
+   "staysIfWin": 1,
+   "staysIfLose": 0.916,
+   "players": [
+    {
+     "name": "George Fahmy",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/4d59c809-651e-4031-969b-ccedca7c91cc.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Charles Leclerc",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 3
+    },
+    {
+     "name": "Kerolos Nakhla",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/110f6a66-8220-42e4-8045-de39f116d37f.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Pierre Gasly",
+      "Lewis Hamilton",
+      "Arvid Lindblad"
+     ],
+     "top": "Lewis Hamilton",
+     "best": 7,
+     "pit": 2.3
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "b4a23ce2-0b92-4db3-9ec8-20f7735d212f",
+   "code": "COU",
+   "name": "Cougar Autosport",
+   "short": "Cougar",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/b4a23ce2-0b92-4db3-9ec8-20f7735d212f.png?t=1773678185674",
+   "division": "championship",
+   "place": 8,
+   "pts": 83,
+   "w": 5,
+   "l": 6,
+   "d": 0,
+   "avg": 73.36,
+   "opp": "TEX",
+   "over": false,
+   "line": 2.95,
+   "pWin": 0.356,
+   "pDraw": 0.026,
+   "pBox": 0.427,
+   "pBoxLose": 0.547,
+   "expScore": 86.5,
+   "expPts": 7,
+   "dist": [
+    0,
+    0,
+    0,
+    0.006,
+    0.204,
+    0.105,
+    0.282,
+    0.381,
+    0.023,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.976,
+   "staysIfWin": 1,
+   "staysIfLose": 0.962,
+   "players": [
+    {
+     "name": "Heather Ishak",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d68bc062-2314-4441-85cb-81cd1f4f5f6b.jpg?t=1791313530000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 4.5
+    },
+    {
+     "name": "Lucia Thompson",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/82aa6e87-b661-4f83-ae1a-5d91240abd02.jpg?t=1791478091000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Oliver Bearman"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.8
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "f3e74436-4bb4-4be6-b3b5-3829e29e032a",
+   "code": "ISK",
+   "name": "Scuderia Iskandaraya",
+   "short": "Iskandaraya",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/f3e74436-4bb4-4be6-b3b5-3829e29e032a.png?t=1773678329574",
+   "division": "second",
+   "place": 7,
+   "pts": 82,
+   "w": 4,
+   "l": 6,
+   "d": 1,
+   "avg": 67.18,
+   "opp": "GAR",
+   "over": false,
+   "line": 3.03,
+   "pWin": 0.216,
+   "pDraw": 0.016,
+   "pBox": 0.49,
+   "pBoxLose": 0.483,
+   "expScore": 71.7,
+   "expPts": 3.4,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0.002,
+    0.032,
+    0.687,
+    0.277,
+    0.001,
+    0,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Anthony Zamary",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/3bc29336-c21d-4afa-a985-2917f9b681a9.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Franco Colapinto",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 4.5
+    },
+    {
+     "name": "Ramy Stephanos",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d29a5fba-5fa5-44de-ac4f-85358e9d6eef.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Oliver Bearman",
+      "George Russell",
+      "Arvid Lindblad"
+     ],
+     "top": "George Russell",
+     "best": 9,
+     "pit": 2.2
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "113cbd29-f5b3-4311-a4ef-0b053404719d",
+   "code": "BRO",
+   "name": "Bronco SCUderia",
+   "short": "Bronco",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/113cbd29-f5b3-4311-a4ef-0b053404719d.png?t=1772417205416",
+   "division": "second",
+   "place": 8,
+   "pts": 82,
+   "w": 3,
+   "l": 8,
+   "d": 0,
+   "avg": 68.64,
+   "opp": "PRS",
+   "over": false,
+   "line": 2.48,
+   "pWin": 0.11,
+   "pDraw": 0.008,
+   "pBox": 0.152,
+   "pBoxLose": 0.826,
+   "expScore": 60.2,
+   "expPts": 2.4,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0.018,
+    0.02,
+    0.239,
+    0.697,
+    0.02,
+    0.006,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0.003,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Alicia Cho",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/d38f9195-6919-4e24-83df-805a09a91794.png?t=1791766628566",
+     "picked": true,
+     "order": [
+      "Isack Hadjar",
+      "Oliver Bearman",
+      "Franco Colapinto",
+      "Max Verstappen",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 4,
+     "pit": 3.4
+    },
+    {
+     "name": "Maggie Mudge",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/bfbae87b-584f-4740-b34b-443908c575e6.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Isack Hadjar",
+      "Arvid Lindblad",
+      "Oscar Piastri",
+      "Lewis Hamilton",
+      "Oliver Bearman"
+     ],
+     "top": "Lewis Hamilton",
+     "best": 2,
+     "pit": 1.9
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "4ce965b1-70bf-43db-a3b0-6585be8d8b5e",
+   "code": "PEL",
+   "name": "Peloton Aubergine",
+   "short": "Peloton",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/4ce965b1-70bf-43db-a3b0-6585be8d8b5e.png?t=1772677776753",
+   "division": "championship",
+   "place": 9,
+   "pts": 79,
+   "w": 3,
+   "l": 7,
+   "d": 1,
+   "avg": 76.45,
+   "opp": "MEA",
+   "over": false,
+   "line": 2.23,
+   "pWin": 0.084,
+   "pDraw": 0.013,
+   "pBox": 0.068,
+   "pBoxLose": 0.906,
+   "expScore": 84.2,
+   "expPts": 3.5,
+   "dist": [
+    0,
+    0,
+    0,
+    0.001,
+    0.006,
+    0.013,
+    0.025,
+    0.045,
+    0.906,
+    0.005,
+    0,
+    0
+   ],
+   "title": 0,
+   "stays": 0.089,
+   "staysIfWin": 0.953,
+   "staysIfLose": 0.006,
+   "players": [
+    {
+     "name": "Brett Dillon",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d9e8e2f9-ddb4-4aca-a67e-43264d19751c.jpg?t=1791313530000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Oliver Bearman"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.6
+    },
+    {
+     "name": "Stacy Michaelsen",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/0f599d2b-a7e8-4407-8a48-7bb08e1bd446.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.7
+    }
+   ],
+   "best": 4,
+   "worst": 10
+  },
+  {
+   "id": "fc7843e9-bf07-493f-a9bf-59c6ce2f3a21",
+   "code": "HWT",
+   "name": "HomeworkTubes.Com",
+   "short": "HomeworkTubes",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/fc7843e9-bf07-493f-a9bf-59c6ce2f3a21.png?t=1772436034485",
+   "division": "championship",
+   "place": 10,
+   "pts": 68,
+   "w": 5,
+   "l": 6,
+   "d": 0,
+   "avg": 74.09,
+   "opp": "EBR",
+   "over": false,
+   "line": 2.1,
+   "pWin": 0.041,
+   "pDraw": 0.012,
+   "pBox": 0.004,
+   "pBoxLose": 0.976,
+   "expScore": 83.7,
+   "expPts": 2.8,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.001,
+    0.001,
+    0.003,
+    0.947,
+    0.047,
+    0
+   ],
+   "title": 0,
+   "stays": 0.002,
+   "staysIfWin": 0.056,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Sam Bottoms",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/e9002856-d1f1-4134-bb2f-efe995eafcf8.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.9
+    },
+    {
+     "name": "Grant Wong",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/061ca7b2-411b-4405-b425-13c6aebfbb51.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Oliver Bearman"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.5
+    }
+   ],
+   "best": 6,
+   "worst": 12
+  },
+  {
+   "id": "d9e7da52-4a19-48e0-8c5d-4cfce49f5f43",
+   "code": "SHO",
+   "name": "Shoey Time! w/ Max and Danny",
+   "short": "Shoey Time!",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/d9e7da52-4a19-48e0-8c5d-4cfce49f5f43.png?t=1772677964018",
+   "division": "second",
+   "place": 9,
+   "pts": 67,
+   "w": 5,
+   "l": 6,
+   "d": 0,
+   "avg": 67.64,
+   "opp": "TJP",
+   "over": false,
+   "line": 2.45,
+   "pWin": 0.045,
+   "pDraw": 0.009,
+   "pBox": 0.148,
+   "pBoxLose": 0.832,
+   "expScore": 75.9,
+   "expPts": 3.3,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.006,
+    0.013,
+    0.673,
+    0.302,
+    0.006,
+    0
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Max Reisinger",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/bdf2cbea-2d4d-4264-8b78-4f8e10718ae6.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Charles Leclerc",
+      "Franco Colapinto",
+      "Oscar Piastri",
+      "George Russell",
+      "Oliver Bearman"
+     ],
+     "top": "George Russell",
+     "best": 4,
+     "pit": 2.9
+    },
+    {
+     "name": "Danny Bowers",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/04a0263f-4b0a-4c6f-93ef-adef92059d9a.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Charles Leclerc",
+      "Max Verstappen",
+      "Isack Hadjar",
+      "Oscar Piastri",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 2.8
+    }
+   ],
+   "best": 7,
+   "worst": 12
+  },
+  {
+   "id": "bfd3f733-9e00-4aec-8b30-42ac5f98f0d5",
+   "code": "AGS",
+   "name": "Aggie Slipstream",
+   "short": "AgSlipstream",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/bfd3f733-9e00-4aec-8b30-42ac5f98f0d5.png?t=1772417195340",
+   "division": "second",
+   "place": 10,
+   "pts": 57,
+   "w": 3,
+   "l": 7,
+   "d": 1,
+   "avg": 65.64,
+   "opp": "STL",
+   "over": false,
+   "line": 2.4,
+   "pWin": 0.253,
+   "pDraw": 0.013,
+   "pBox": 0.142,
+   "pBoxLose": 0.838,
+   "expScore": 66.4,
+   "expPts": 3.7,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.008,
+    0.04,
+    0.139,
+    0.364,
+    0.449
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Brian Dong",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d777878f-40a4-4c1d-850c-aad1fb4e2472.jpg?t=1791315798000",
+     "picked": true,
+     "order": [
+      "Oscar Piastri",
+      "Arvid Lindblad",
+      "George Russell",
+      "Charles Leclerc",
+      "Oliver Bearman"
+     ],
+     "top": "George Russell",
+     "best": 9,
+     "pit": 2.2
+    },
+    {
+     "name": "Dan Patry",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/f2cac69d-59a2-48e9-b60a-b08a21c38023.jpg?t=1791173880216",
+     "picked": true,
+     "order": [
+      "Oscar Piastri",
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oliver Bearman",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 3,
+     "pit": 2.3
+    }
+   ],
+   "best": 7,
+   "worst": 12
+  },
+  {
+   "id": "5c4087ab-d297-43c8-a132-d212ed0e1190",
+   "code": "WLD",
+   "name": "Wildcat Motors",
+   "short": "Wildcat",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/5c4087ab-d297-43c8-a132-d212ed0e1190.png?t=1772417256621",
+   "division": "second",
+   "place": 11,
+   "pts": 55,
+   "w": 3,
+   "l": 8,
+   "d": 0,
+   "avg": 71.91,
+   "opp": "MKR",
+   "over": false,
+   "line": 2.83,
+   "pWin": 0.393,
+   "pDraw": 0.024,
+   "pBox": 0.359,
+   "pBoxLose": 0.616,
+   "expScore": 88.1,
+   "expPts": 8.9,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.192,
+    0.364,
+    0.28,
+    0.164
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Aditya Satish",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/c1556ac7-59ca-4c09-b0dd-9b84c25f90f1.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.1
+    },
+    {
+     "name": "Theo Ishak",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/5e8e105d-b2bb-4495-9f45-04bfce6e4587.jpg?t=1791313530000",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 3.4
+    }
+   ],
+   "best": 9,
+   "worst": 12
+  },
+  {
+   "id": "8743272f-21a4-443c-af8b-819ea11615a2",
+   "code": "LUX",
+   "name": "Luxor Motorsport",
+   "short": "Luxor",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/8743272f-21a4-443c-af8b-819ea11615a2.png?t=1772677485951",
+   "division": "second",
+   "place": 12,
+   "pts": 54,
+   "w": 4,
+   "l": 7,
+   "d": 0,
+   "avg": 65.55,
+   "opp": "ECR",
+   "over": false,
+   "line": 2.8,
+   "pWin": 0.262,
+   "pDraw": 0.021,
+   "pBox": 0.337,
+   "pBoxLose": 0.638,
+   "expScore": 79.2,
+   "expPts": 6,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.074,
+    0.189,
+    0.35,
+    0.387
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Pavly Attalah",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/fde25878-810c-4b3b-9e09-3c9e1a7ff096.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Franco Colapinto",
+      "George Russell",
+      "Oliver Bearman",
+      "Isack Hadjar",
+      "Oscar Piastri"
+     ],
+     "top": "George Russell",
+     "best": 5,
+     "pit": 2.9
+    },
+    {
+     "name": "Chris Malek",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ffb1c790-b0ef-461a-a2f0-299733db8859.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 3.1
+    }
+   ],
+   "best": 9,
+   "worst": 12
+  },
+  {
+   "id": "8c6bc36d-54ab-4df5-85f8-564128000041",
+   "code": "CSC",
+   "name": "Cascadia Motorsport",
+   "short": "Cascadia",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/8c6bc36d-54ab-4df5-85f8-564128000041.png?t=1772436321238",
+   "division": "championship",
+   "place": 11,
+   "pts": 52,
+   "w": 3,
+   "l": 7,
+   "d": 1,
+   "avg": 70.82,
+   "opp": "CAR",
+   "over": false,
+   "line": 2.03,
+   "pWin": 0.354,
+   "pDraw": 0.028,
+   "pBox": 0,
+   "pBoxLose": 0.981,
+   "expScore": 85.8,
+   "expPts": 6.1,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.009,
+    0.709,
+    0.283
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Martin Nobar",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/9ff55d39-139e-4b44-b305-e48ddd44e913.png?t=1792510429169",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Pierre Gasly"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.4
+    },
+    {
+     "name": "Ronnie Nobar",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/754831c9-864d-4a49-b95a-c98ad6d3d59d.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Pierre Gasly",
+      "Isack Hadjar"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.7
+    }
+   ],
+   "best": 10,
+   "worst": 12
+  },
+  {
+   "id": "0a09b0a7-8d2c-451a-9541-29b3046aaee3",
+   "code": "VAN",
+   "name": "Van City Corsa",
+   "short": "Van City",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/0a09b0a7-8d2c-451a-9541-29b3046aaee3.png?t=1772417253012",
+   "division": "championship",
+   "place": 12,
+   "pts": 47,
+   "w": 3,
+   "l": 8,
+   "d": 0,
+   "avg": 72.27,
+   "opp": "TNT",
+   "over": false,
+   "line": 2.35,
+   "pWin": 0.386,
+   "pDraw": 0.005,
+   "pBox": 0.132,
+   "pBoxLose": 0.847,
+   "expScore": 86.9,
+   "expPts": 7.1,
+   "dist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.039,
+    0.244,
+    0.717
+   ],
+   "title": 0,
+   "stays": 0,
+   "staysIfWin": 0,
+   "staysIfLose": 0,
+   "players": [
+    {
+     "name": "Rafik Zarifa",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/34ed0f7d-81ed-4a72-b018-f25941106902.jpg?t=1791173881664",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Oscar Piastri",
+      "Charles Leclerc",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 2,
+     "pit": 3.5
+    },
+    {
+     "name": "Mena Yousef",
+     "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/8f01fd36-f1ec-4add-887e-c092a70c11a6.jpg?t=1790991204231",
+     "picked": true,
+     "order": [
+      "Max Verstappen",
+      "Charles Leclerc",
+      "Oscar Piastri",
+      "Isack Hadjar",
+      "Arvid Lindblad"
+     ],
+     "top": "Max Verstappen",
+     "best": 1,
+     "pit": 2.9
+    }
+   ],
+   "best": 10,
+   "worst": 12
+  }
+ ],
+ "swap": 0.015,
+ "title": {
+  "teams": [
+   "TNT",
+   "CAR",
+   "EBR"
+  ],
+  "rusAhead": {
+   "p": 0.572,
+   "title": [
+    0.488,
+    0.488,
+    0.024
+   ]
+  },
+  "verAhead": {
+   "p": 0.41,
+   "title": [
+    0.066,
+    0.044,
+    0.889
+   ]
+  },
+  "linAhead": {
+   "p": 0.485,
+   "title": [
+    0.575,
+    0.08,
+    0.345
+   ]
+  },
+  "gasAhead": {
+   "p": 0.48,
+   "title": [
+    0.047,
+    0.529,
+    0.424
+   ]
+  },
+  "ifWin": [
+   {
+    "p": 0.609,
+    "title": 0.491
+   },
+   {
+    "p": 0.619,
+    "title": 0.481
+   },
+   {
+    "p": 0.947,
+    "title": 0.397
+   }
+  ],
+  "ifLose": [
+   {
+    "p": 0.386,
+    "title": 0.035
+   },
+   {
+    "p": 0.354,
+    "title": 0.002
+   },
+   {
+    "p": 0.041,
+    "title": 0.102
+   }
+  ],
+  "ifBox": [
+   {
+    "p": 0.847,
+    "title": 0.335
+   },
+   {
+    "p": 0.981,
+    "title": 0.303
+   },
+   {
+    "p": 0.976,
+    "title": 0.386
+   }
+  ],
+  "ifNoBox": [
+   {
+    "p": 0.153,
+    "title": 0.197
+   },
+   {
+    "p": 0.019,
+    "title": 0.285
+   },
+   {
+    "p": 0.024,
+    "title": 0.293
+   }
+  ],
+  "combos": [
+   {
+    "key": "WWW",
+    "p": 0.567,
+    "title": [
+     0.482,
+     0.486,
+     0.031
+    ]
+   },
+   {
+    "key": "LLW",
+    "p": 0.334,
+    "title": [
+     0.013,
+     0,
+     0.987
+    ]
+   },
+   {
+    "key": "WWL",
+    "p": 0.024,
+    "title": [
+     0.64,
+     0.36,
+     0
+    ]
+   },
+   {
+    "key": "LWW",
+    "p": 0.017,
+    "title": [
+     0,
+     0.517,
+     0.483
+    ]
+   },
+   {
+    "key": "LDW",
+    "p": 0.015,
+    "title": [
+     0,
+     0.191,
+     0.809
+    ]
+   },
+   {
+    "key": "LLL",
+    "p": 0.014,
+    "title": [
+     0.655,
+     0.043,
+     0.302
+    ]
+   },
+   {
+    "key": "WWD",
+    "p": 0.008,
+    "title": [
+     0.709,
+     0.291,
+     0
+    ]
+   },
+   {
+    "key": "WDW",
+    "p": 0.007,
+    "title": [
+     0.38,
+     0,
+     0.62
+    ]
+   },
+   {
+    "key": "LLD",
+    "p": 0.004,
+    "title": [
+     0.057,
+     0.007,
+     0.936
+    ]
+   },
+   {
+    "key": "DDW",
+    "p": 0.003,
+    "title": [
+     0.151,
+     0,
+     0.849
+    ]
+   },
+   {
+    "key": "WLW",
+    "p": 0.002,
+    "title": [
+     0.406,
+     0,
+     0.594
+    ]
+   },
+   {
+    "key": "LDL",
+    "p": 0.001,
+    "title": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "key": "LWL",
+    "p": 0.001,
+    "title": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "key": "DWW",
+    "p": 0.001,
+    "title": [
+     0,
+     0.947,
+     0.053
+    ]
+   },
+   {
+    "key": "WDL",
+    "p": 0.001,
+    "title": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "key": "LDD",
+    "p": 0,
+    "title": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "key": "DDL",
+    "p": 0,
+    "title": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "key": "DLW",
+    "p": 0,
+    "title": [
+     0.6,
+     0,
+     0.4
+    ]
+   },
+   {
+    "key": "WDD",
+    "p": 0,
+    "title": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "key": "DDD",
+    "p": 0,
+    "title": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "key": "LWD",
+    "p": 0,
+    "title": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "key": "WLL",
+    "p": 0,
+    "title": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "key": "WLD",
+    "p": 0,
+    "title": [
+     1,
+     0,
+     0
+    ]
+   }
+  ],
+  "champWeek": [
+   23.4,
+   24,
+   19.7
+  ],
+  "cheer": [
+   [
+    {
+     "driver": "Arvid Lindblad",
+     "good": 0.495,
+     "bad": 0.135,
+     "lift": 0.361
+    },
+    {
+     "driver": "George Russell",
+     "good": 0.471,
+     "bad": 0.183,
+     "lift": 0.288
+    },
+    {
+     "driver": "Andrea Kimi Antonelli",
+     "good": 0.323,
+     "bad": 0.304,
+     "lift": 0.02
+    },
+    {
+     "driver": "Oscar Piastri",
+     "good": 0.323,
+     "bad": 0.305,
+     "lift": 0.018
+    },
+    {
+     "driver": "Lewis Hamilton",
+     "good": 0.322,
+     "bad": 0.31,
+     "lift": 0.012
+    },
+    {
+     "driver": "Oliver Bearman",
+     "good": 0.315,
+     "bad": 0.313,
+     "lift": 0.003
+    },
+    {
+     "driver": "Lando Norris",
+     "good": 0.315,
+     "bad": 0.314,
+     "lift": 0.001
+    },
+    {
+     "driver": "Nico Hulkenberg",
+     "good": 0.309,
+     "bad": 0.318,
+     "lift": -0.009
+    },
+    {
+     "driver": "Lance Stroll",
+     "good": 0.306,
+     "bad": 0.316,
+     "lift": -0.01
+    },
+    {
+     "driver": "Carlos Sainz",
+     "good": 0.307,
+     "bad": 0.319,
+     "lift": -0.012
+    },
+    {
+     "driver": "Alex Albon",
+     "good": 0.308,
+     "bad": 0.32,
+     "lift": -0.012
+    },
+    {
+     "driver": "Rafael Camara",
+     "good": 0.309,
+     "bad": 0.321,
+     "lift": -0.012
+    },
+    {
+     "driver": "Gabriel Bortoleto",
+     "good": 0.307,
+     "bad": 0.321,
+     "lift": -0.014
+    },
+    {
+     "driver": "Valtteri Bottas",
+     "good": 0.307,
+     "bad": 0.321,
+     "lift": -0.014
+    },
+    {
+     "driver": "Sergio Perez",
+     "good": 0.308,
+     "bad": 0.322,
+     "lift": -0.015
+    },
+    {
+     "driver": "Fernando Alonso",
+     "good": 0.305,
+     "bad": 0.323,
+     "lift": -0.018
+    },
+    {
+     "driver": "Liam Lawson",
+     "good": 0.302,
+     "bad": 0.323,
+     "lift": -0.021
+    },
+    {
+     "driver": "Franco Colapinto",
+     "good": 0.304,
+     "bad": 0.326,
+     "lift": -0.022
+    },
+    {
+     "driver": "Charles Leclerc",
+     "good": 0.298,
+     "bad": 0.323,
+     "lift": -0.025
+    },
+    {
+     "driver": "Isack Hadjar",
+     "good": 0.294,
+     "bad": 0.329,
+     "lift": -0.035
+    },
+    {
+     "driver": "Max Verstappen",
+     "good": 0.192,
+     "bad": 0.449,
+     "lift": -0.258
+    },
+    {
+     "driver": "Pierre Gasly",
+     "good": 0.138,
+     "bad": 0.482,
+     "lift": -0.344
+    }
+   ],
+   [
+    {
+     "driver": "George Russell",
+     "good": 0.463,
+     "bad": 0.158,
+     "lift": 0.305
+    },
+    {
+     "driver": "Pierre Gasly",
+     "good": 0.437,
+     "bad": 0.171,
+     "lift": 0.267
+    },
+    {
+     "driver": "Andrea Kimi Antonelli",
+     "good": 0.31,
+     "bad": 0.293,
+     "lift": 0.016
+    },
+    {
+     "driver": "Franco Colapinto",
+     "good": 0.306,
+     "bad": 0.298,
+     "lift": 0.008
+    },
+    {
+     "driver": "Charles Leclerc",
+     "good": 0.309,
+     "bad": 0.302,
+     "lift": 0.007
+    },
+    {
+     "driver": "Oliver Bearman",
+     "good": 0.307,
+     "bad": 0.3,
+     "lift": 0.006
+    },
+    {
+     "driver": "Rafael Camara",
+     "good": 0.301,
+     "bad": 0.301,
+     "lift": 0.001
+    },
+    {
+     "driver": "Fernando Alonso",
+     "good": 0.303,
+     "bad": 0.302,
+     "lift": 0
+    },
+    {
+     "driver": "Isack Hadjar",
+     "good": 0.3,
+     "bad": 0.303,
+     "lift": -0.003
+    },
+    {
+     "driver": "Lewis Hamilton",
+     "good": 0.3,
+     "bad": 0.304,
+     "lift": -0.003
+    },
+    {
+     "driver": "Gabriel Bortoleto",
+     "good": 0.302,
+     "bad": 0.305,
+     "lift": -0.003
+    },
+    {
+     "driver": "Liam Lawson",
+     "good": 0.3,
+     "bad": 0.305,
+     "lift": -0.005
+    },
+    {
+     "driver": "Valtteri Bottas",
+     "good": 0.302,
+     "bad": 0.306,
+     "lift": -0.005
+    },
+    {
+     "driver": "Sergio Perez",
+     "good": 0.299,
+     "bad": 0.305,
+     "lift": -0.005
+    },
+    {
+     "driver": "Carlos Sainz",
+     "good": 0.301,
+     "bad": 0.307,
+     "lift": -0.006
+    },
+    {
+     "driver": "Lance Stroll",
+     "good": 0.299,
+     "bad": 0.306,
+     "lift": -0.007
+    },
+    {
+     "driver": "Nico Hulkenberg",
+     "good": 0.299,
+     "bad": 0.308,
+     "lift": -0.009
+    },
+    {
+     "driver": "Lando Norris",
+     "good": 0.295,
+     "bad": 0.306,
+     "lift": -0.011
+    },
+    {
+     "driver": "Alex Albon",
+     "good": 0.298,
+     "bad": 0.309,
+     "lift": -0.011
+    },
+    {
+     "driver": "Oscar Piastri",
+     "good": 0.286,
+     "bad": 0.312,
+     "lift": -0.026
+    },
+    {
+     "driver": "Max Verstappen",
+     "good": 0.179,
+     "bad": 0.442,
+     "lift": -0.263
+    },
+    {
+     "driver": "Arvid Lindblad",
+     "good": 0.143,
+     "bad": 0.463,
+     "lift": -0.32
+    }
+   ],
+   [
+    {
+     "driver": "Max Verstappen",
+     "good": 0.629,
+     "bad": 0.109,
+     "lift": 0.521
+    },
+    {
+     "driver": "Pierre Gasly",
+     "good": 0.425,
+     "bad": 0.347,
+     "lift": 0.078
+    },
+    {
+     "driver": "Isack Hadjar",
+     "good": 0.407,
+     "bad": 0.368,
+     "lift": 0.039
+    },
+    {
+     "driver": "Liam Lawson",
+     "good": 0.398,
+     "bad": 0.372,
+     "lift": 0.026
+    },
+    {
+     "driver": "Alex Albon",
+     "good": 0.394,
+     "bad": 0.371,
+     "lift": 0.023
+    },
+    {
+     "driver": "Sergio Perez",
+     "good": 0.393,
+     "bad": 0.373,
+     "lift": 0.02
+    },
+    {
+     "driver": "Valtteri Bottas",
+     "good": 0.392,
+     "bad": 0.373,
+     "lift": 0.019
+    },
+    {
+     "driver": "Nico Hulkenberg",
+     "good": 0.393,
+     "bad": 0.375,
+     "lift": 0.018
+    },
+    {
+     "driver": "Fernando Alonso",
+     "good": 0.392,
+     "bad": 0.374,
+     "lift": 0.018
+    },
+    {
+     "driver": "Charles Leclerc",
+     "good": 0.393,
+     "bad": 0.376,
+     "lift": 0.017
+    },
+    {
+     "driver": "Carlos Sainz",
+     "good": 0.391,
+     "bad": 0.374,
+     "lift": 0.017
+    },
+    {
+     "driver": "Gabriel Bortoleto",
+     "good": 0.391,
+     "bad": 0.375,
+     "lift": 0.017
+    },
+    {
+     "driver": "Lance Stroll",
+     "good": 0.395,
+     "bad": 0.378,
+     "lift": 0.017
+    },
+    {
+     "driver": "Franco Colapinto",
+     "good": 0.39,
+     "bad": 0.376,
+     "lift": 0.015
+    },
+    {
+     "driver": "Rafael Camara",
+     "good": 0.39,
+     "bad": 0.378,
+     "lift": 0.012
+    },
+    {
+     "driver": "Lando Norris",
+     "good": 0.39,
+     "bad": 0.38,
+     "lift": 0.01
+    },
+    {
+     "driver": "Oscar Piastri",
+     "good": 0.391,
+     "bad": 0.383,
+     "lift": 0.008
+    },
+    {
+     "driver": "Lewis Hamilton",
+     "good": 0.378,
+     "bad": 0.386,
+     "lift": -0.008
+    },
+    {
+     "driver": "Oliver Bearman",
+     "good": 0.378,
+     "bad": 0.387,
+     "lift": -0.009
+    },
+    {
+     "driver": "Andrea Kimi Antonelli",
+     "good": 0.367,
+     "bad": 0.403,
+     "lift": -0.036
+    },
+    {
+     "driver": "Arvid Lindblad",
+     "good": 0.362,
+     "bad": 0.403,
+     "lift": -0.041
+    },
+    {
+     "driver": "George Russell",
+     "good": 0.066,
+     "bad": 0.659,
+     "lift": -0.593
+    }
+   ]
+  ],
+  "stop": [
+   {
+    "code": "TNT",
+    "line": 2.35,
+    "pBox": 0.847,
+    "pBoxLose": 0.132
+   },
+   {
+    "code": "CAR",
+    "line": 2.03,
+    "pBox": 0.981,
+    "pBoxLose": 0
+   },
+   {
+    "code": "EBR",
+    "line": 2.1,
+    "pBox": 0.976,
+    "pBoxLose": 0.004
+   }
+  ]
+ },
+ "upCheer": {
+  "TJP": [
+   {
+    "driver": "George Russell",
+    "lift": 0.505
+   },
+   {
+    "driver": "Arvid Lindblad",
+    "lift": 0.164
+   },
+   {
+    "driver": "Isack Hadjar",
+    "lift": 0.035
+   },
+   {
+    "driver": "Oscar Piastri",
+    "lift": -0.053
+   },
+   {
+    "driver": "Franco Colapinto",
+    "lift": -0.08
+   },
+   {
+    "driver": "Charles Leclerc",
+    "lift": -0.089
+   },
+   {
+    "driver": "Max Verstappen",
+    "lift": -0.458
+   }
+  ],
+  "PRS": [
+   {
+    "driver": "Max Verstappen",
+    "lift": 0.377
+   },
+   {
+    "driver": "Franco Colapinto",
+    "lift": 0.125
+   },
+   {
+    "driver": "Charles Leclerc",
+    "lift": 0.101
+   },
+   {
+    "driver": "Oliver Bearman",
+    "lift": -0.056
+   },
+   {
+    "driver": "Arvid Lindblad",
+    "lift": -0.116
+   },
+   {
+    "driver": "George Russell",
+    "lift": -0.426
+   }
+  ],
+  "GAR": [
+   {
+    "driver": "Max Verstappen",
+    "lift": 0.107
+   },
+   {
+    "driver": "Oliver Bearman",
+    "lift": 0.053
+   },
+   {
+    "driver": "Franco Colapinto",
+    "lift": -0.038
+   },
+   {
+    "driver": "Arvid Lindblad",
+    "lift": -0.059
+   },
+   {
+    "driver": "George Russell",
+    "lift": -0.095
+   }
+  ],
+  "XRT": [],
+  "JSV": [
+   {
+    "driver": "Arvid Lindblad",
+    "lift": 0.066
+   },
+   {
+    "driver": "Lewis Hamilton",
+    "lift": 0.054
+   },
+   {
+    "driver": "Pierre Gasly",
+    "lift": 0.034
+   },
+   {
+    "driver": "Oliver Bearman",
+    "lift": -0.048
+   },
+   {
+    "driver": "Max Verstappen",
+    "lift": -0.05
+   },
+   {
+    "driver": "Isack Hadjar",
+    "lift": -0.064
+   }
+  ],
+  "COU": [
+   {
+    "driver": "George Russell",
+    "lift": -0.033
+   }
+  ],
+  "PEL": [
+   {
+    "driver": "Oliver Bearman",
+    "lift": 0.06
+   },
+   {
+    "driver": "Arvid Lindblad",
+    "lift": -0.081
+   }
+  ]
+ },
+ "players": [
+  {
+   "id": "2a1d8e8a-bc94-4105-abc9-5445bc58befa",
+   "name": "Harold Gutmann",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/2a1d8e8a-bc94-4105-abc9-5445bc58befa.jpg?t=1791315798000",
+   "team": "El Camino",
+   "teamCode": "ECR",
+   "place": 1,
+   "pts": 982,
+   "races": 22,
+   "avg": 44.6,
+   "behind": 0,
+   "pFirst": 1,
+   "pTop3": 1,
+   "pTop12": 1,
+   "pWeek": 0.009,
+   "expWeek": 45.3
+  },
+  {
+   "id": "447a215c-371d-4212-95e1-dcef174e95f9",
+   "name": "Joe McGlynn",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/447a215c-371d-4212-95e1-dcef174e95f9.jpg?t=1791313530000",
+   "team": "Drivetex",
+   "teamCode": "TEX",
+   "place": 2,
+   "pts": 926,
+   "races": 22,
+   "avg": 42.1,
+   "behind": 56,
+   "pFirst": 0,
+   "pTop3": 0.995,
+   "pTop12": 1,
+   "pWeek": 0.001,
+   "expWeek": 44.5
+  },
+  {
+   "id": "ad3adcf9-af83-4139-aa13-120bdf0b6fae",
+   "name": "Jack Civitts",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ad3adcf9-af83-4139-aa13-120bdf0b6fae.jpg?t=1791313530000",
+   "team": "Stalloni",
+   "teamCode": "STL",
+   "place": 3,
+   "pts": 921,
+   "races": 22,
+   "avg": 41.9,
+   "behind": 61,
+   "pFirst": 0,
+   "pTop3": 0.847,
+   "pTop12": 1,
+   "pWeek": 0.025,
+   "expWeek": 45.9
+  },
+  {
+   "id": "8f01fd36-f1ec-4add-887e-c092a70c11a6",
+   "name": "Mena Yousef",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/8f01fd36-f1ec-4add-887e-c092a70c11a6.jpg?t=1790991204231",
+   "team": "Van City",
+   "teamCode": "VAN",
+   "place": 4,
+   "pts": 914,
+   "races": 22,
+   "avg": 41.5,
+   "behind": 68,
+   "pFirst": 0,
+   "pTop3": 0.075,
+   "pTop12": 1,
+   "pWeek": 0.032,
+   "expWeek": 46.7
+  },
+  {
+   "id": "0f599d2b-a7e8-4407-8a48-7bb08e1bd446",
+   "name": "Stacy Michaelsen",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/0f599d2b-a7e8-4407-8a48-7bb08e1bd446.jpg?t=1790991204231",
+   "team": "Peloton",
+   "teamCode": "PEL",
+   "place": 5,
+   "pts": 908,
+   "races": 22,
+   "avg": 41.3,
+   "behind": 74,
+   "pFirst": 0,
+   "pTop3": 0.056,
+   "pTop12": 1,
+   "pWeek": 0.014,
+   "expWeek": 45.8
+  },
+  {
+   "id": "74e68847-70fe-4eaf-9075-f4cfaa642cdd",
+   "name": "Andrew Ishak",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/74e68847-70fe-4eaf-9075-f4cfaa642cdd.jpg?t=1791315451000",
+   "team": "Cal Aggie",
+   "teamCode": "CAR",
+   "place": 6,
+   "pts": 887,
+   "races": 22,
+   "avg": 40.3,
+   "behind": 95,
+   "pFirst": 0,
+   "pTop3": 0.026,
+   "pTop12": 0.914,
+   "pWeek": 0.004,
+   "expWeek": 48.2
+  },
+  {
+   "id": "4d59c809-651e-4031-969b-ccedca7c91cc",
+   "name": "George Fahmy",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/4d59c809-651e-4031-969b-ccedca7c91cc.jpg?t=1790991204231",
+   "team": "Juicero SV",
+   "teamCode": "JSV",
+   "place": 7,
+   "pts": 887,
+   "races": 22,
+   "avg": 40.3,
+   "behind": 95,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 1,
+   "pWeek": 0.016,
+   "expWeek": 45.7
+  },
+  {
+   "id": "9ff55d39-139e-4b44-b305-e48ddd44e913",
+   "name": "Martin Nobar",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/9ff55d39-139e-4b44-b305-e48ddd44e913.png?t=1792510429169",
+   "team": "Cascadia",
+   "teamCode": "CSC",
+   "place": 8,
+   "pts": 883,
+   "races": 22,
+   "avg": 40.1,
+   "behind": 99,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.984,
+   "pWeek": 0.004,
+   "expWeek": 45.4
+  },
+  {
+   "id": "40d29a8a-3349-4d7a-87b9-e74cedda7c19",
+   "name": "Francisco Soldavini",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/40d29a8a-3349-4d7a-87b9-e74cedda7c19.jpg?t=1790991204231",
+   "team": "Garra",
+   "teamCode": "GAR",
+   "place": 9,
+   "pts": 882,
+   "races": 22,
+   "avg": 40.1,
+   "behind": 100,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.882,
+   "pWeek": 0.013,
+   "expWeek": 44.8
+  },
+  {
+   "id": "72e8ac45-4e1d-46c5-a4a7-d8a176263017",
+   "name": "Matteo Thompson",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/72e8ac45-4e1d-46c5-a4a7-d8a176263017.jpg?t=1790991204231",
+   "team": "TNT Roku",
+   "teamCode": "TNT",
+   "place": 10,
+   "pts": 882,
+   "races": 22,
+   "avg": 40.1,
+   "behind": 100,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.807,
+   "pWeek": 0,
+   "expWeek": 48
+  },
+  {
+   "id": "33d73ea9-a9e8-4050-9ffb-97cccab68487",
+   "name": "Andy Thompson",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/33d73ea9-a9e8-4050-9ffb-97cccab68487.jpg?t=1791491071000",
+   "team": "TNT Roku",
+   "teamCode": "TNT",
+   "place": 11,
+   "pts": 881,
+   "races": 22,
+   "avg": 40,
+   "behind": 101,
+   "pFirst": 0,
+   "pTop3": 0.001,
+   "pTop12": 0.625,
+   "pWeek": 0.038,
+   "expWeek": 48.9
+  },
+  {
+   "id": "5e8e105d-b2bb-4495-9f45-04bfce6e4587",
+   "name": "Theo Ishak",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/5e8e105d-b2bb-4495-9f45-04bfce6e4587.jpg?t=1791313530000",
+   "team": "Wildcat",
+   "teamCode": "WLD",
+   "place": 12,
+   "pts": 881,
+   "races": 22,
+   "avg": 40,
+   "behind": 101,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.748,
+   "pWeek": 0.01,
+   "expWeek": 44.7
+  },
+  {
+   "id": "e9002856-d1f1-4134-bb2f-efe995eafcf8",
+   "name": "Sam Bottoms",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/e9002856-d1f1-4134-bb2f-efe995eafcf8.jpg?t=1790991204231",
+   "team": "HomeworkTubes",
+   "teamCode": "HWT",
+   "place": 13,
+   "pts": 879,
+   "races": 22,
+   "avg": 40,
+   "behind": 103,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.586,
+   "pWeek": 0.006,
+   "expWeek": 45.6
+  },
+  {
+   "id": "48b723a2-5ec3-417d-930c-178789a46e81",
+   "name": "Moses Abdelshaid",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/48b723a2-5ec3-417d-930c-178789a46e81.png?t=1791520298805",
+   "team": "XLIX Racing",
+   "teamCode": "XRT",
+   "place": 14,
+   "pts": 870,
+   "races": 22,
+   "avg": 39.5,
+   "behind": 112,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.127,
+   "pWeek": 0.005,
+   "expWeek": 43
+  },
+  {
+   "id": "82aa6e87-b661-4f83-ae1a-5d91240abd02",
+   "name": "Lucia Thompson",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/82aa6e87-b661-4f83-ae1a-5d91240abd02.jpg?t=1791478091000",
+   "team": "Cougar",
+   "teamCode": "COU",
+   "place": 15,
+   "pts": 867,
+   "races": 22,
+   "avg": 39.4,
+   "behind": 115,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.087,
+   "pWeek": 0.005,
+   "expWeek": 43.4
+  },
+  {
+   "id": "8d0e2012-5bfd-4ac8-a33f-fc5aced4f730",
+   "name": "Joe Hanna",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/8d0e2012-5bfd-4ac8-a33f-fc5aced4f730.jpg?t=1791173382597",
+   "team": "East Bay",
+   "teamCode": "EBR",
+   "place": 16,
+   "pts": 862,
+   "races": 22,
+   "avg": 39.2,
+   "behind": 120,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.023,
+   "pWeek": 0,
+   "expWeek": 43.5
+  },
+  {
+   "id": "061ca7b2-411b-4405-b425-13c6aebfbb51",
+   "name": "Grant Wong",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/061ca7b2-411b-4405-b425-13c6aebfbb51.jpg?t=1790991204231",
+   "team": "HomeworkTubes",
+   "teamCode": "HWT",
+   "place": 17,
+   "pts": 859,
+   "races": 22,
+   "avg": 39,
+   "behind": 123,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.007,
+   "pWeek": 0.006,
+   "expWeek": 42.9
+  },
+  {
+   "id": "1d177bf0-e5e9-4412-b220-b5d1e2e74b68",
+   "name": "Krista Nabil",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/1d177bf0-e5e9-4412-b220-b5d1e2e74b68.png?t=1791520297101",
+   "team": "XLIX Racing",
+   "teamCode": "XRT",
+   "place": 18,
+   "pts": 858,
+   "races": 22,
+   "avg": 39,
+   "behind": 124,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.14,
+   "pWeek": 0.064,
+   "expWeek": 49.5
+  },
+  {
+   "id": "c55c6192-2f81-4188-8e00-705b8a5744e4",
+   "name": "Chris Fondacaro",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/c55c6192-2f81-4188-8e00-705b8a5744e4.png?t=1792089371018",
+   "team": "Magic Kingdom",
+   "teamCode": "MKR",
+   "place": 19,
+   "pts": 857,
+   "races": 22,
+   "avg": 39,
+   "behind": 125,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.023,
+   "pWeek": 0.009,
+   "expWeek": 45.8
+  },
+  {
+   "id": "34ed0f7d-81ed-4a72-b018-f25941106902",
+   "name": "Rafik Zarifa",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/34ed0f7d-81ed-4a72-b018-f25941106902.jpg?t=1791173881664",
+   "team": "Van City",
+   "teamCode": "VAN",
+   "place": 20,
+   "pts": 854,
+   "races": 22,
+   "avg": 38.8,
+   "behind": 128,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.01,
+   "pWeek": 0.017,
+   "expWeek": 45.1
+  },
+  {
+   "id": "857170ed-6313-40de-9b7e-9d41b339e690",
+   "name": "Formula5 Bot",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/857170ed-6313-40de-9b7e-9d41b339e690.jpg?t=1790991204231",
+   "team": "TJ Premium",
+   "teamCode": "TJP",
+   "place": 21,
+   "pts": 845,
+   "races": 22,
+   "avg": 38.4,
+   "behind": 137,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.032,
+   "pWeek": 0.152,
+   "expWeek": 49.5
+  },
+  {
+   "id": "ff73dde2-1a9a-40ce-993d-77d055846c18",
+   "name": "Nick Brody",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ff73dde2-1a9a-40ce-993d-77d055846c18.jpg?t=1791314599000",
+   "team": "Drivetex",
+   "teamCode": "TEX",
+   "place": 22,
+   "pts": 839,
+   "races": 22,
+   "avg": 38.1,
+   "behind": 143,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0.005,
+   "pWeek": 0.063,
+   "expWeek": 50.5
+  },
+  {
+   "id": "0f1d7bf4-4260-46b9-85b1-bb54376f76c5",
+   "name": "Larry Noel",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/0f1d7bf4-4260-46b9-85b1-bb54376f76c5.png?t=1792089369388",
+   "team": "Magic Kingdom",
+   "teamCode": "MKR",
+   "place": 23,
+   "pts": 835,
+   "races": 22,
+   "avg": 38,
+   "behind": 147,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.142,
+   "expWeek": 50.7
+  },
+  {
+   "id": "110f6a66-8220-42e4-8045-de39f116d37f",
+   "name": "Kerolos Nakhla",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/110f6a66-8220-42e4-8045-de39f116d37f.jpg?t=1790991204231",
+   "team": "Juicero SV",
+   "teamCode": "JSV",
+   "place": 24,
+   "pts": 833,
+   "races": 22,
+   "avg": 37.9,
+   "behind": 149,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.047,
+   "expWeek": 34.4
+  },
+  {
+   "id": "ffb1c790-b0ef-461a-a2f0-299733db8859",
+   "name": "Chris Malek",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ffb1c790-b0ef-461a-a2f0-299733db8859.jpg?t=1790991204231",
+   "team": "Luxor",
+   "teamCode": "LUX",
+   "place": 25,
+   "pts": 831,
+   "races": 22,
+   "avg": 37.8,
+   "behind": 151,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.016,
+   "expWeek": 45.7
+  },
+  {
+   "id": "d9e8e2f9-ddb4-4aca-a67e-43264d19751c",
+   "name": "Brett Dillon",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d9e8e2f9-ddb4-4aca-a67e-43264d19751c.jpg?t=1791313530000",
+   "team": "Peloton",
+   "teamCode": "PEL",
+   "place": 26,
+   "pts": 829,
+   "races": 22,
+   "avg": 37.7,
+   "behind": 153,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.005,
+   "expWeek": 43.2
+  },
+  {
+   "id": "754831c9-864d-4a49-b95a-c98ad6d3d59d",
+   "name": "Ronnie Nobar",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/754831c9-864d-4a49-b95a-c98ad6d3d59d.jpg?t=1790991204231",
+   "team": "Cascadia",
+   "teamCode": "CSC",
+   "place": 27,
+   "pts": 828,
+   "races": 22,
+   "avg": 37.6,
+   "behind": 154,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.006,
+   "expWeek": 45.6
+  },
+  {
+   "id": "ca16dfb6-d535-4cd9-8a2d-1597eca5fc59",
+   "name": "Zack Girgis",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ca16dfb6-d535-4cd9-8a2d-1597eca5fc59.jpg?t=1791173713002",
+   "team": "East Bay",
+   "teamCode": "EBR",
+   "place": 28,
+   "pts": 828,
+   "races": 22,
+   "avg": 37.6,
+   "behind": 154,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0,
+   "expWeek": 43.7
+  },
+  {
+   "id": "c3eb5cac-805e-4dc4-be56-cade175e0f0d",
+   "name": "Scott Schertler",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/c3eb5cac-805e-4dc4-be56-cade175e0f0d.jpg?t=1790991204231",
+   "team": "Stalloni",
+   "teamCode": "STL",
+   "place": 29,
+   "pts": 814,
+   "races": 22,
+   "avg": 37,
+   "behind": 168,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.014,
+   "expWeek": 37.3
+  },
+  {
+   "id": "b8a89653-d99b-41e5-89ff-4f2ac889597b",
+   "name": "Maggie Ball",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/b8a89653-d99b-41e5-89ff-4f2ac889597b.jpg?t=1790991204231",
+   "team": "Meatballs",
+   "teamCode": "MEA",
+   "place": 30,
+   "pts": 811,
+   "races": 22,
+   "avg": 36.9,
+   "behind": 171,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.019,
+   "expWeek": 44.7
+  },
+  {
+   "id": "719da11a-6cd8-42f4-aba5-a3bd95742a1a",
+   "name": "Kevin Coolidge",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/719da11a-6cd8-42f4-aba5-a3bd95742a1a.jpg?t=1791313530000",
+   "team": "Cal Aggie",
+   "teamCode": "CAR",
+   "place": 31,
+   "pts": 805,
+   "races": 22,
+   "avg": 36.6,
+   "behind": 177,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0,
+   "expWeek": 47.7
+  },
+  {
+   "id": "2074a773-5b33-4aac-83bf-7682ead3d638",
+   "name": "Ryan Kohli",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/2074a773-5b33-4aac-83bf-7682ead3d638.jpg?t=1790991204231",
+   "team": "Garra",
+   "teamCode": "GAR",
+   "place": 32,
+   "pts": 802,
+   "races": 22,
+   "avg": 36.5,
+   "behind": 180,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.017,
+   "expWeek": 43.1
+  },
+  {
+   "id": "da8b5649-9209-4d28-a31c-2aa8fc1eaa4b",
+   "name": "Anthony Carnesecca",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/da8b5649-9209-4d28-a31c-2aa8fc1eaa4b.jpg?t=1790991204231",
+   "team": "Meatballs",
+   "teamCode": "MEA",
+   "place": 33,
+   "pts": 801,
+   "races": 22,
+   "avg": 36.4,
+   "behind": 181,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0,
+   "expWeek": 44.4
+  },
+  {
+   "id": "e44c9473-d593-4339-ba0e-64f1ea081865",
+   "name": "Paul Kohli",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/e44c9473-d593-4339-ba0e-64f1ea081865.png?t=1791758217661",
+   "team": "El Camino",
+   "teamCode": "ECR",
+   "place": 34,
+   "pts": 801,
+   "races": 22,
+   "avg": 36.4,
+   "behind": 181,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.028,
+   "expWeek": 46.2
+  },
+  {
+   "id": "bfbae87b-584f-4740-b34b-443908c575e6",
+   "name": "Maggie Mudge",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/bfbae87b-584f-4740-b34b-443908c575e6.jpg?t=1790991204231",
+   "team": "Bronco",
+   "teamCode": "BRO",
+   "place": 35,
+   "pts": 799,
+   "races": 22,
+   "avg": 36.3,
+   "behind": 183,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.05,
+   "expWeek": 35
+  },
+  {
+   "id": "382172b9-a2ad-472d-b823-1cdcb77bc713",
+   "name": "Evie Ishak",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/382172b9-a2ad-472d-b823-1cdcb77bc713.jpg?t=1791174179399",
+   "team": "Prestissimo",
+   "teamCode": "PRS",
+   "place": 36,
+   "pts": 796,
+   "races": 22,
+   "avg": 36.2,
+   "behind": 186,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.006,
+   "expWeek": 45.2
+  },
+  {
+   "id": "bdf2cbea-2d4d-4264-8b78-4f8e10718ae6",
+   "name": "Max Reisinger",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/bdf2cbea-2d4d-4264-8b78-4f8e10718ae6.jpg?t=1790991204231",
+   "team": "Shoey Time!",
+   "teamCode": "SHO",
+   "place": 37,
+   "pts": 795,
+   "races": 22,
+   "avg": 36.1,
+   "behind": 187,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.009,
+   "expWeek": 34.4
+  },
+  {
+   "id": "d68bc062-2314-4441-85cb-81cd1f4f5f6b",
+   "name": "Heather Ishak",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d68bc062-2314-4441-85cb-81cd1f4f5f6b.jpg?t=1791313530000",
+   "team": "Cougar",
+   "teamCode": "COU",
+   "place": 38,
+   "pts": 788,
+   "races": 22,
+   "avg": 35.8,
+   "behind": 194,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.01,
+   "expWeek": 44.4
+  },
+  {
+   "id": "c1556ac7-59ca-4c09-b0dd-9b84c25f90f1",
+   "name": "Aditya Satish",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/c1556ac7-59ca-4c09-b0dd-9b84c25f90f1.jpg?t=1790991204231",
+   "team": "Wildcat",
+   "teamCode": "WLD",
+   "place": 39,
+   "pts": 786,
+   "races": 22,
+   "avg": 35.7,
+   "behind": 196,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.023,
+   "expWeek": 45.6
+  },
+  {
+   "id": "d38f9195-6919-4e24-83df-805a09a91794",
+   "name": "Alicia Cho",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/d38f9195-6919-4e24-83df-805a09a91794.png?t=1791766628566",
+   "team": "Bronco",
+   "teamCode": "BRO",
+   "place": 40,
+   "pts": 780,
+   "races": 22,
+   "avg": 35.5,
+   "behind": 202,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.003,
+   "expWeek": 27.3
+  },
+  {
+   "id": "b59a1094-3e17-4ecc-9566-0afdfdff2f75",
+   "name": "TJ Donato",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/b59a1094-3e17-4ecc-9566-0afdfdff2f75.jpg?t=1790991204231",
+   "team": "TJ Premium",
+   "teamCode": "TJP",
+   "place": 41,
+   "pts": 769,
+   "races": 22,
+   "avg": 35,
+   "behind": 213,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.009,
+   "expWeek": 45.4
+  },
+  {
+   "id": "04a0263f-4b0a-4c6f-93ef-adef92059d9a",
+   "name": "Danny Bowers",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/04a0263f-4b0a-4c6f-93ef-adef92059d9a.jpg?t=1790991204231",
+   "team": "Shoey Time!",
+   "teamCode": "SHO",
+   "place": 42,
+   "pts": 746,
+   "races": 22,
+   "avg": 33.9,
+   "behind": 236,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.035,
+   "expWeek": 46.3
+  },
+  {
+   "id": "ec2b19a8-486b-4326-9173-de4d2e31d427",
+   "name": "Matilda Luton",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ec2b19a8-486b-4326-9173-de4d2e31d427.jpg?t=1790991204231",
+   "team": "Prestissimo",
+   "teamCode": "PRS",
+   "place": 43,
+   "pts": 733,
+   "races": 22,
+   "avg": 33.3,
+   "behind": 249,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.023,
+   "expWeek": 43.3
+  },
+  {
+   "id": "f2cac69d-59a2-48e9-b60a-b08a21c38023",
+   "name": "Dan Patry",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/f2cac69d-59a2-48e9-b60a-b08a21c38023.jpg?t=1791173880216",
+   "team": "AgSlipstream",
+   "teamCode": "AGS",
+   "place": 44,
+   "pts": 732,
+   "races": 22,
+   "avg": 33.3,
+   "behind": 250,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.004,
+   "expWeek": 33.6
+  },
+  {
+   "id": "d29a5fba-5fa5-44de-ac4f-85358e9d6eef",
+   "name": "Ramy Stephanos",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d29a5fba-5fa5-44de-ac4f-85358e9d6eef.jpg?t=1790991204231",
+   "team": "Scud. Iskandaraya",
+   "teamCode": "ISK",
+   "place": 45,
+   "pts": 732,
+   "races": 22,
+   "avg": 33.3,
+   "behind": 250,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.008,
+   "expWeek": 35.5
+  },
+  {
+   "id": "3bc29336-c21d-4afa-a985-2917f9b681a9",
+   "name": "Anthony Zamary",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/3bc29336-c21d-4afa-a985-2917f9b681a9.jpg?t=1790991204231",
+   "team": "Scud. Iskandaraya",
+   "teamCode": "ISK",
+   "place": 46,
+   "pts": 729,
+   "races": 22,
+   "avg": 33.1,
+   "behind": 253,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.014,
+   "expWeek": 36.3
+  },
+  {
+   "id": "d777878f-40a4-4c1d-850c-aad1fb4e2472",
+   "name": "Brian Dong",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/d777878f-40a4-4c1d-850c-aad1fb4e2472.jpg?t=1791315798000",
+   "team": "AgSlipstream",
+   "teamCode": "AGS",
+   "place": 47,
+   "pts": 657,
+   "races": 22,
+   "avg": 29.9,
+   "behind": 325,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0,
+   "expWeek": 35.3
+  },
+  {
+   "id": "fde25878-810c-4b3b-9e09-3c9e1a7ff096",
+   "name": "Pavly Attalah",
+   "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/fde25878-810c-4b3b-9e09-3c9e1a7ff096.jpg?t=1790991204231",
+   "team": "Luxor",
+   "teamCode": "LUX",
+   "place": 48,
+   "pts": 648,
+   "races": 22,
+   "avg": 29.5,
+   "behind": 334,
+   "pFirst": 0,
+   "pTop3": 0,
+   "pTop12": 0,
+   "pWeek": 0.017,
+   "expWeek": 37
+  }
+ ],
+ "harold": {
+  "name": "Harold Gutmann",
+  "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/2a1d8e8a-bc94-4105-abc9-5445bc58befa.jpg?t=1791315798000",
+  "pts": 982,
+  "avg": 44.6,
+  "races": 22,
+  "wins": 2,
+  "seconds": 1,
+  "thirds": 0,
+  "top10": 9,
+  "clinched": true,
+  "chasers": [
+   {
+    "name": "Joe McGlynn",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/447a215c-371d-4212-95e1-dcef174e95f9.jpg?t=1791313530000",
+    "behind": 56,
+    "maxGain": 24,
+    "same": 5,
+    "order": [
+     "Max Verstappen",
+     "Oscar Piastri",
+     "Charles Leclerc",
+     "Isack Hadjar",
+     "Arvid Lindblad"
+    ]
+   },
+   {
+    "name": "Jack Civitts",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/ad3adcf9-af83-4139-aa13-120bdf0b6fae.jpg?t=1791313530000",
+    "behind": 61,
+    "maxGain": 24,
+    "same": 5,
+    "order": [
+     "Max Verstappen",
+     "Isack Hadjar",
+     "Charles Leclerc",
+     "Oscar Piastri",
+     "Arvid Lindblad"
+    ]
+   },
+   {
+    "name": "Mena Yousef",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/8f01fd36-f1ec-4add-887e-c092a70c11a6.jpg?t=1790991204231",
+    "behind": 68,
+    "maxGain": 24,
+    "same": 5,
+    "order": [
+     "Max Verstappen",
+     "Charles Leclerc",
+     "Oscar Piastri",
+     "Isack Hadjar",
+     "Arvid Lindblad"
+    ]
+   },
+   {
+    "name": "Stacy Michaelsen",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/0f599d2b-a7e8-4407-8a48-7bb08e1bd446.jpg?t=1790991204231",
+    "behind": 74,
+    "maxGain": 50,
+    "same": 4,
+    "order": [
+     "Max Verstappen",
+     "Oscar Piastri",
+     "Charles Leclerc",
+     "Isack Hadjar",
+     "Pierre Gasly"
+    ]
+   },
+   {
+    "name": "Andrew Ishak",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/74e68847-70fe-4eaf-9075-f4cfaa642cdd.jpg?t=1791315451000",
+    "behind": 95,
+    "maxGain": 69,
+    "same": 3,
+    "order": [
+     "George Russell",
+     "Charles Leclerc",
+     "Oscar Piastri",
+     "Isack Hadjar",
+     "Pierre Gasly"
+    ]
+   },
+   {
+    "name": "George Fahmy",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/drivers/4d59c809-651e-4031-969b-ccedca7c91cc.jpg?t=1790991204231",
+    "behind": 95,
+    "maxGain": 50,
+    "same": 4,
+    "order": [
+     "Max Verstappen",
+     "Oscar Piastri",
+     "Isack Hadjar",
+     "Charles Leclerc",
+     "Pierre Gasly"
+    ]
+   },
+   {
+    "name": "Martin Nobar",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/9ff55d39-139e-4b44-b305-e48ddd44e913.png?t=1792510429169",
+    "behind": 99,
+    "maxGain": 50,
+    "same": 4,
+    "order": [
+     "Max Verstappen",
+     "Charles Leclerc",
+     "Oscar Piastri",
+     "Isack Hadjar",
+     "Pierre Gasly"
+    ]
+   }
+  ],
+  "season": {
+   "weeks": [
+    {
+     "round": 1,
+     "name": "Australia",
+     "score": 51,
+     "place": 6,
+     "avg": 38.8,
+     "top": 61,
+     "total": 51,
+     "tablePlace": 6,
+     "gap": -10,
+     "rival": "Formula5 Bot"
+    },
+    {
+     "round": 2,
+     "name": "China",
+     "score": 27,
+     "place": 35,
+     "avg": 32.1,
+     "top": 52,
+     "total": 78,
+     "tablePlace": 13,
+     "gap": -30,
+     "rival": "Formula5 Bot"
+    },
+    {
+     "round": 3,
+     "name": "Japan",
+     "score": 48,
+     "place": 11,
+     "avg": 42.5,
+     "top": 67,
+     "total": 126,
+     "tablePlace": 8,
+     "gap": -23,
+     "rival": "Formula5 Bot"
+    },
+    {
+     "round": 4,
+     "name": "Miami",
+     "score": 21,
+     "place": 38,
+     "avg": 31.2,
+     "top": 57,
+     "total": 147,
+     "tablePlace": 22,
+     "gap": -42,
+     "rival": "Formula5 Bot"
+    },
+    {
+     "round": 5,
+     "name": "Canada",
+     "score": 41,
+     "place": 4,
+     "avg": 26.1,
+     "top": 48,
+     "total": 188,
+     "tablePlace": 10,
+     "gap": -26,
+     "rival": "Formula5 Bot"
+    },
+    {
+     "round": 6,
+     "name": "Monaco",
+     "score": 23,
+     "place": 37,
+     "avg": 32.2,
+     "top": 64,
+     "total": 211,
+     "tablePlace": 17,
+     "gap": -33,
+     "rival": "Francisco Soldavini"
+    },
+    {
+     "round": 7,
+     "name": "Spain",
+     "score": 66,
+     "place": 2,
+     "avg": 44,
+     "top": 68,
+     "total": 277,
+     "tablePlace": 8,
+     "gap": -27,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 8,
+     "name": "Austria",
+     "score": 46,
+     "place": 24,
+     "avg": 42.8,
+     "top": 67,
+     "total": 323,
+     "tablePlace": 9,
+     "gap": -38,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 9,
+     "name": "Britain",
+     "score": 54,
+     "place": 1,
+     "avg": 35,
+     "top": 54,
+     "total": 377,
+     "tablePlace": 3,
+     "gap": -22,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 10,
+     "name": "Belgium",
+     "score": 53,
+     "place": 17,
+     "avg": 48.4,
+     "top": 70,
+     "total": 430,
+     "tablePlace": 3,
+     "gap": -22,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 11,
+     "name": "Hungary",
+     "score": 53,
+     "place": 6,
+     "avg": 41.6,
+     "top": 74,
+     "total": 483,
+     "tablePlace": 2,
+     "gap": -13,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 12,
+     "name": "Netherlands",
+     "score": 43,
+     "place": 6,
+     "avg": 31.4,
+     "top": 54,
+     "total": 526,
+     "tablePlace": 1,
+     "gap": 4,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 13,
+     "name": "Italy",
+     "score": 43,
+     "place": 15,
+     "avg": 41.5,
+     "top": 58,
+     "total": 569,
+     "tablePlace": 1,
+     "gap": 8,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 14,
+     "name": "Madrid",
+     "score": 59,
+     "place": 1,
+     "avg": 40.9,
+     "top": 59,
+     "total": 628,
+     "tablePlace": 1,
+     "gap": 26,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 15,
+     "name": "Azerbaijan",
+     "score": 4,
+     "place": 24,
+     "avg": 6.9,
+     "top": 30,
+     "total": 632,
+     "tablePlace": 1,
+     "gap": 26,
+     "rival": "Joe McGlynn"
+    },
+    {
+     "round": 16,
+     "name": "Bahrain",
+     "score": 76,
+     "place": 8,
+     "avg": 67.3,
+     "top": 85,
+     "total": 708,
+     "tablePlace": 1,
+     "gap": 32,
+     "rival": "Stacy Michaelsen"
+    },
+    {
+     "round": 17,
+     "name": "Singapore",
+     "score": 33,
+     "place": 7,
+     "avg": 24.4,
+     "top": 42,
+     "total": 741,
+     "tablePlace": 1,
+     "gap": 38,
+     "rival": "Mena Yousef"
+    },
+    {
+     "round": 18,
+     "name": "USA",
+     "score": 25,
+     "place": 25,
+     "avg": 26.9,
+     "top": 45,
+     "total": 766,
+     "tablePlace": 1,
+     "gap": 41,
+     "rival": "Andrew Ishak"
+    },
+    {
+     "round": 19,
+     "name": "Mexico",
+     "score": 49,
+     "place": 6,
+     "avg": 33.5,
+     "top": 54,
+     "total": 815,
+     "tablePlace": 1,
+     "gap": 46,
+     "rival": "Jack Civitts"
+    },
+    {
+     "round": 20,
+     "name": "São Paulo",
+     "score": 76,
+     "place": 4,
+     "avg": 60.6,
+     "top": 79,
+     "total": 891,
+     "tablePlace": 1,
+     "gap": 53,
+     "rival": "Jack Civitts"
+    },
+    {
+     "round": 21,
+     "name": "Las Vegas",
+     "score": 57,
+     "place": 7,
+     "avg": 42.9,
+     "top": 67,
+     "total": 948,
+     "tablePlace": 1,
+     "gap": 63,
+     "rival": "Jack Civitts"
+    },
+    {
+     "round": 22,
+     "name": "Qatar",
+     "score": 34,
+     "place": 21,
+     "avg": 36.6,
+     "top": 62,
+     "total": 982,
+     "tablePlace": 1,
+     "gap": 56,
+     "rival": "Joe McGlynn"
+    }
+   ],
+   "cats": [
+    {
+     "key": "top_pick_pts",
+     "label": "Top pick",
+     "pts": 322,
+     "avg": 275.5,
+     "rank": 2
+    },
+    {
+     "key": "midfield_pts",
+     "label": "Midfield",
+     "pts": 523,
+     "avg": 481.7,
+     "rank": 4
+    },
+    {
+     "key": "order_bonus",
+     "label": "Order bonus",
+     "pts": 12,
+     "avg": 7.6,
+     "rank": 8
+    },
+    {
+     "key": "best_finish_bonus",
+     "label": "Best finish",
+     "pts": 30,
+     "avg": 19.9,
+     "rank": 2
+    },
+    {
+     "key": "pit_individual_pts",
+     "label": "The Needle",
+     "pts": 21,
+     "avg": 17.7,
+     "rank": 17
+    },
+    {
+     "key": "weekly_bonus_pts",
+     "label": "Weekly top 10",
+     "pts": 74,
+     "avg": 25.2,
+     "rank": 1
+    }
+   ],
+   "tops": [
+    {
+     "driver": "George Russell",
+     "n": 7
+    },
+    {
+     "driver": "Max Verstappen",
+     "n": 5
+    },
+    {
+     "driver": "Lando Norris",
+     "n": 5
+    },
+    {
+     "driver": "Andrea Kimi Antonelli",
+     "n": 3
+    },
+    {
+     "driver": "Lewis Hamilton",
+     "n": 1
+    },
+    {
+     "driver": "Charles Leclerc",
+     "n": 1
+    }
+   ],
+   "mids": [
+    {
+     "driver": "Isack Hadjar",
+     "n": 14
+    },
+    {
+     "driver": "Oscar Piastri",
+     "n": 14
+    },
+    {
+     "driver": "Pierre Gasly",
+     "n": 14
+    },
+    {
+     "driver": "Liam Lawson",
+     "n": 14
+    },
+    {
+     "driver": "Max Verstappen",
+     "n": 9
+    },
+    {
+     "driver": "Arvid Lindblad",
+     "n": 8
+    },
+    {
+     "driver": "Oliver Bearman",
+     "n": 4
+    },
+    {
+     "driver": "Lando Norris",
+     "n": 3
+    },
+    {
+     "driver": "Franco Colapinto",
+     "n": 3
+    },
+    {
+     "driver": "Gabriel Bortoleto",
+     "n": 2
+    },
+    {
+     "driver": "Carlos Sainz",
+     "n": 1
+    },
+    {
+     "driver": "Lewis Hamilton",
+     "n": 1
+    },
+    {
+     "driver": "Andrea Kimi Antonelli",
+     "n": 1
+    }
+   ],
+   "orders": 2,
+   "bestHits": 10,
+   "needleAvg": 0.95,
+   "autos": 0,
+   "leagueOrders": 1.3,
+   "leagueBestHits": 6.6
+  },
+  "style": {
+   "id": "2a1d8e8a-bc94-4105-abc9-5445bc58befa",
+   "name": "Harold Gutmann",
+   "place": 1,
+   "band": "top",
+   "bandLabel": "Top 10",
+   "selfless": false,
+   "daring": false,
+   "type": "Metronome",
+   "pitDev": null,
+   "popularity": null
+  },
+  "slogan": "Don't think. It can only hurt the lap time.",
+  "career": [
+   {
+    "year": 2023,
+    "place": 17,
+    "pts": 374,
+    "wins": 0,
+    "podiums": 2,
+    "ppr": 17,
+    "champion": false,
+    "live": false
+   },
+   {
+    "year": 2024,
+    "place": 16,
+    "pts": 401,
+    "wins": 0,
+    "podiums": 0,
+    "ppr": 16.7,
+    "champion": false,
+    "live": false
+   },
+   {
+    "year": 2025,
+    "place": 18,
+    "pts": 378,
+    "wins": 0,
+    "podiums": 1,
+    "ppr": 15.8,
+    "champion": false,
+    "live": false
+   },
+   {
+    "year": 2026,
+    "place": 1,
+    "pts": 982,
+    "wins": 2,
+    "podiums": 3,
+    "ppr": 44.6,
+    "champion": false,
+    "live": true
+   }
+  ],
+  "titles": [],
+  "team": {
+   "code": "ECR",
+   "name": "El Camino Rapido",
+   "short": "El Camino",
+   "logo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/team-logos/a602540b-92f4-48f0-bff2-67e74fba1e67.png?t=1772524618249",
+   "pts": 173,
+   "place": 1,
+   "w": 8,
+   "l": 3,
+   "division": "second",
+   "lead": 52,
+   "mate": {
+    "name": "Paul Kohli",
+    "photo": "https://fhtwjpohfomnhxjefjwq.supabase.co/storage/v1/object/public/player-photos/e44c9473-d593-4339-ba0e-64f1ea081865.png?t=1791758217661",
+    "place": 34,
+    "pts": 801
+   }
+  },
+  "tomorrow": {
+   "order": [
+    "Max Verstappen",
+    "Oscar Piastri",
+    "Charles Leclerc",
+    "Isack Hadjar",
+    "Arvid Lindblad"
+   ],
+   "best": 2,
+   "pit": 2.2
+  }
+ }
+}

@@ -25,6 +25,7 @@ import { boxBoxSide } from "./pitStop.js";
 import { useFirstStop, stopLabel } from "./firstStop.js";
 import FernoloSeal from "./FernoloSeal";
 import { PlayerTap, TeamTap } from "./PlayerCard.jsx";
+import FinalLink, { FINAL_ROUND } from "./FinalLink.jsx";
 
 // ── Real league snapshot, round 11 ───────────────────────
 const PLAYER_PHOTOS = {
@@ -3627,6 +3628,9 @@ export default function VegasHome({ onNavigate, currentUser, week: given, initia
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');`}</style>
       <style>{VEGAS_CSS}</style>
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "18px 18px 60px" }}>
+        {/* The last-race previews, for the week of the last race (Andrew,
+            2026-12-05). Gone once the race is scored. */}
+        <FinalLink show={tab !== "kit" && !!week.race && week.race.round === FINAL_ROUND && !week.scored} />
 
         {tab === "kit" ? <NeonKit /> : (
           state === "waiting" ? <HomeWaiting onNav={nav} />

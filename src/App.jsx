@@ -20,6 +20,7 @@ import VegasHome from "./VegasHome.jsx";
 import SchedulePage from "./SchedulePage.jsx";
 import LeaguePage from "./LeaguePage.jsx";
 import FinishPage from "./FinishPage.jsx";
+import FinalPreview from "./FinalPreview.jsx";
 import ViewingAs from "./ViewingAs.jsx";
 import MorePage from "./MorePage.jsx";
 import PowerPage from "./PowerPage.jsx";
@@ -841,7 +842,7 @@ function BottomNav({ active, onChange, hasSubmittedPicks }) {
 const PAGES = new Set([
   "home", "picks", "practice", "schedule", "results", "player-standings",
   "dashboard", "power", "hands1", "hands2", "hands3", "hands4", "hands5", "hands6", "hands7", "hands8", "home-v1", "schedule-v1", "team-standings", "team-standings-v1", "player-standings-v1", "division-trends", "players", "rules", "strategy",
-  "f1-calendar", "season-preview", "recaps", "admin", "recap", "paddock", "paddock-vegas", "league", "finish", "fights", "stretch",
+  "f1-calendar", "season-preview", "recaps", "admin", "recap", "paddock", "paddock-vegas", "league", "finish", "fights", "stretch", "final",
 ]);
 
 // ── Routing ──────────────────────────────────────────────
@@ -879,6 +880,9 @@ const ROUTES = [
   { path: "/finish", page: "finish" },
   { path: "/fights", page: "fights" },
   { path: "/stretch", page: "stretch" },
+  // The last-race previews: three decks and a page to choose one from.
+  // Reached from the button at the top of Home and /schedule.
+  { path: "/final", page: "final" },
   { path: "/results", page: "results" },
   { path: "/rules", page: "rules" },
   { path: "/calendar", page: "f1-calendar" },
@@ -1091,6 +1095,16 @@ export default function App() {
         onExit={home}
         onPicks={() => { window.history.replaceState(null, "", "/"); navigateTo("vegas"); }}
         onMore={() => { window.history.replaceState(null, "", "/finish"); navigateTo("finish"); }} />
+    );
+  }
+  // The last-race previews at /final. ?deck=title|updown|harold opens a deck,
+  // ?card= opens it on a card and ?player= reads it as somebody else.
+  if (activePage === "final") {
+    const q = new URLSearchParams(window.location.search);
+    return (
+      <FinalPreview currentUser={q.get("player") || currentUser} initialDeck={q.get("deck")}
+        initialCard={Math.max(1, parseInt(q.get("card") || "1", 10) || 1) - 1}
+        onExit={() => { window.history.replaceState(null, "", "/"); navigateTo("vegas"); }} />
     );
   }
   if (activePage === "weekly") {
