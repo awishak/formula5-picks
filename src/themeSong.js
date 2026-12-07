@@ -7,6 +7,8 @@
 // swaps it and plays in the same call. Nothing here preloads: the tap is what
 // starts the download, the same as the <audio> element did.
 let audio = null;
+// True while primeSong unlocks the element, so nobody is told a song started.
+let quiet = false;
 const listeners = new Set();
 
 const get = () => {
@@ -14,7 +16,7 @@ const get = () => {
   audio = new Audio();
   audio.preload = "none";
   audio.loop = true;
-  const tell = () => listeners.forEach(fn => fn(!audio.paused));
+  const tell = () => { if (!quiet) listeners.forEach(fn => fn(!audio.paused)); };
   audio.addEventListener("play", tell);
   audio.addEventListener("pause", tell);
   audio.addEventListener("ended", tell);
@@ -31,6 +33,36 @@ export function playSong(src) {
   if (!el) return Promise.resolve();
   if (el.getAttribute("src") !== src) { el.pause(); el.src = src; }
   else if (!el.paused) return Promise.resolve();
+  listeners.forEach(fn => fn(true));
+  return el.play().catch(() => { listeners.forEach(fn => fn(false)); });
+}
+
+/** Unlock the element inside a tap, silently, so playSongAt can start the
+ *  song later with no tap of its own (the champion's card: his video first,
+ *  then the song). A browser only lets sound start from a gesture, and an
+ *  element that has played once in one may play again without. */
+export function primeSong(src) {
+  const el = get();
+  if (!el) return;
+  if (el.getAttribute("src") !== src) { el.pause(); el.src = src; }
+  else if (!el.paused) el.pause();
+  quiet = true;
+  el.muted = true;
+  const p = el.play();
+  const done = () => { el.pause(); el.muted = false; quiet = false; };
+  if (p && p.then) p.then(done, done); else done();
+}
+
+/** Start a song from `at` seconds in. */
+export function playSongAt(src, at) {
+  const el = get();
+  if (!el) return Promise.resolve();
+  if (el.getAttribute("src") !== src) { el.pause(); el.src = src; }
+  el.muted = false;
+  quiet = false;
+  const seek = () => { try { el.currentTime = at; } catch (e) { /* not seekable yet */ } };
+  if (el.readyState >= 1) seek();
+  else el.addEventListener("loadedmetadata", seek, { once: true });
   listeners.forEach(fn => fn(true));
   return el.play().catch(() => { listeners.forEach(fn => fn(false)); });
 }
