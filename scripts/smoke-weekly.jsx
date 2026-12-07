@@ -110,8 +110,10 @@ for (const name of names) {
   const html = last(base);
   // The advert sells the newest song, the head of songs.js, with its cover or
   // a drawn sleeve, its line, its review and a download of its file.
-  const art = SONGS[0].cover ? SONGS[0].cover.replace(/[.\\]/g, "\\$&") : `${SONGS[0].name} record`;
-  if (!html.includes(`GET ${SONGS[0].name.toUpperCase()} NOW`) || !new RegExp(art).test(html)
+  // A title with an apostrophe is escaped in the markup ("Harold's Picks").
+  const esc = t => t.replace(/'/g, "&#x27;");
+  const art = SONGS[0].cover ? SONGS[0].cover.replace(/[.\\]/g, "\\$&") : `${esc(SONGS[0].name)} record`;
+  if (!html.includes(`GET ${esc(SONGS[0].name.toUpperCase())} NOW`) || !new RegExp(art).test(html)
       || (SONGS[0].line && !html.includes(SONGS[0].line)) || !html.includes(`download="${SONGS[0].file}"`)) {
     failed++; console.log(`  FAIL  the advert does not sell ${SONGS[0].name} with its art, line and file`);
   } else console.log(`  ok    the advert sells ${SONGS[0].name} with its art, line and file`);

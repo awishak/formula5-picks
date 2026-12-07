@@ -26,6 +26,7 @@ import { useFirstStop, stopLabel } from "./firstStop.js";
 import FernoloSeal from "./FernoloSeal";
 import { PlayerTap, TeamTap } from "./PlayerCard.jsx";
 import FinalLink, { FINAL_ROUND } from "./FinalLink.jsx";
+import ChampionCard from "./ChampionCard.jsx";
 
 // ── Real league snapshot, round 11 ───────────────────────
 const PLAYER_PHOTOS = {
@@ -3631,6 +3632,9 @@ export default function VegasHome({ onNavigate, currentUser, week: given, initia
         {/* The last-race previews, for the week of the last race (Andrew,
             2026-12-05). Gone once the race is scored. */}
         <FinalLink show={tab !== "kit" && !!week.race && week.race.round === FINAL_ROUND && !week.scored} />
+
+        {/* The champion's video, above every state of Home (Andrew, 2026-12-07). */}
+        {tab !== "kit" && <ChampionCard />}
 
         {tab === "kit" ? <NeonKit /> : (
           state === "waiting" ? <HomeWaiting onNav={nav} />

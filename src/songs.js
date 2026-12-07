@@ -20,6 +20,23 @@
 //            in Spanish; these are the translation, Andrew's, 2026-10-27.
 export const SONGS = [
   {
+    // The champion's song, Harold at the Hut. Andrew's file, dropped in the
+    // project root 2026-12-06 and put at the front of the jukebox 2026-12-07.
+    // 262 seconds. The file he dropped was named "Harold's Picks.mp3" and the
+    // row went in under that title until he corrected it the same day ("the
+    // song is called Harold at the Hut and the cover should be his helmet").
+    // The cover is Harold's helmet, the Phish one, a 480px JPEG off "Phish
+    // Themed Racing Helmet.png" in the project root. No line and no review:
+    // the words are his to write.
+    key: "harold",
+    src: "/harold-at-the-hut.mp3",
+    name: "Harold at the Hut",
+    date: "2026-12-06",
+    line: "",
+    file: "harold-at-the-hut.mp3",
+    cover: "/harold-at-the-hut.jpg",
+  },
+  {
     // The song for the last two weeks. Andrew's file, 2026-11-24, 120 seconds,
     // and called Belize. This is the second recording: it took the first one's
     // place the same afternoon ("replace belize with this mp3 i just gave
