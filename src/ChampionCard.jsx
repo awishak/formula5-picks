@@ -10,7 +10,7 @@
 // playing after the card is closed, the way a jukebox song does.
 // The words are the foil tag the tables carry and his name, nothing else.
 import { useEffect, useRef, useState } from "react";
-import { V, display, label, card, edgeGlow, VEGAS_CSS } from "./theme.vegas";
+import { V, display, label, card, edgeGlow, textGlow, VEGAS_CSS } from "./theme.vegas";
 import { FoilTag } from "./Tags.jsx";
 import { pauseSong, primeSong, playSongAt } from "./themeSong.js";
 
@@ -24,6 +24,28 @@ export const CHAMPION = {
 };
 
 const SEEN = "f5_champion_seen";
+
+// The way back to the video once the card has been closed (Andrew,
+// 2026-12-07: "we need people to be able to get to the video from their home
+// page: watch the celebration video"). The button on Home asks the card,
+// which sits beside App in main.jsx, to come up again.
+const OPEN = "f5-champion-open";
+export const openChampion = () => window.dispatchEvent(new Event(OPEN));
+
+// The button at the top of Home, in the shape of Preview the last race.
+export function ChampionLink({ show = true }) {
+  if (!show) return null;
+  return (
+    <button onClick={openChampion} className="v-follow" data-ring={V.gold} style={{
+      "--fc": V.gold, display: "block", width: "100%", textAlign: "center", cursor: "pointer",
+      padding: "14px 14px", borderRadius: 14, marginBottom: 18, background: `${V.gold}12`,
+      border: "none", font: "inherit", ...edgeGlow(V.gold, 0.8),
+    }}>
+      <span style={{ ...display("h3", { fontSize: 18, letterSpacing: "0.06em" }), ...textGlow(V.gold, 0.8),
+        textTransform: "uppercase" }}>Watch the celebration video</span>
+    </button>
+  );
+}
 
 const firstVisit = () => {
   try {
@@ -42,6 +64,12 @@ export default function ChampionCard() {
     if (ref.current) ref.current.pause();
     setOpen(false);
   };
+
+  useEffect(() => {
+    const up = () => setOpen(true);
+    window.addEventListener(OPEN, up);
+    return () => window.removeEventListener(OPEN, up);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
