@@ -28,6 +28,51 @@ import { FinFace as Face, FinLogo as Logo, FightRows, Duel, DeltaBars, Tile, Sco
 import Loading from "./Loading.jsx";
 
 const LAST_YEAR = 2025;
+
+// Who a player is to Andrew, for his line on their cards (2026-12-08: "more
+// reference to who they are in relationship to me where possible"). Only what
+// docs/F5_Team_Lore.md states; nobody's relationship is guessed. `file` is the
+// plain fact shown in the checker. A player not here gets the general lines
+// until Andrew says who they are, in the box under the select.
+const REL = {
+  "Harold Gutmann": { kind: "colleague", file: "Works at SCU" },
+  "Paul Kohli": { kind: "alum", file: "SCU alum" },
+  "Alicia Cho": { kind: "student", file: "Former student at SCU" },
+  "Maggie Mudge": { kind: "student", file: "Former student at SCU" },
+  "Max Reisinger": { kind: "speaking", file: "Former student, Fall 2022 Public Speaking" },
+  "Danny Bowers": { kind: "speaking", file: "Former student, Fall 2022 Public Speaking" },
+  "Anthony Carnesecca": { kind: "student", file: "Former student at SCU" },
+  "Maggie Ball": { kind: "first", file: "Former student, his very first class at SCU, Fall 2012" },
+  "Ryan Kohli": { kind: "freshman", file: "SCU freshman" },
+  "Francisco Soldavini": { kind: "freshman", file: "SCU freshman, from Argentina" },
+  "Jack Civitts": { kind: "scu", file: "Former SCU, moved to Cal Poly" },
+  "Scott Schertler": { kind: "scu", file: "Former SCU" },
+  "Chris Fondacaro": { kind: "elementary", file: "Friend from elementary school" },
+  "Larry Noel": { kind: "elementary", file: "Friend from elementary school" },
+  "Sam Bottoms": { kind: "coach", file: "Coached little league together" },
+  "Grant Wong": { kind: "coach", file: "Coached little league together" },
+  "Evie Ishak": { kind: "daughter", file: "His daughter" },
+  "Kevin Coolidge": { kind: "teammate", file: "His teammate on Cal Aggie" },
+  "Formula5 Bot": { kind: "bot", file: "The Bot" },
+};
+// His line on the place card when he knows the player: [finished in the top half, finished in the bottom half].
+const REL_LINE = {
+  colleague: ["You work at SCU with me, and you finished up here. I'm going to hear about this at work all year.", "You work at SCU with me, so I'll be kind. We don't have to talk about this at work."],
+  alum: ["An SCU alum finishing up here makes the Broncos look good.", "SCU taught you a lot of things. I'm sorry that picking drivers wasn't one of them."],
+  student: ["I used to grade you, and this season I'd give you an A.", "I used to grade you, and I'm glad I don't have to grade this season."],
+  speaking: ["You took public speaking with me in 2022. This is a result worth giving a speech about.", "You took public speaking with me in 2022. I'm not going to ask you to stand up and present this result."],
+  first: ["You were in my very first class at SCU in 2012. I'm still proud of you all these years later.", "You were in my very first class at SCU in 2012. You've put up with me for a long time, so I'll go easy on you."],
+  freshman: ["You did this as a freshman. The rest of the league should be worried.", "You're a freshman, so you've got at least three more years to fix this."],
+  scu: ["You're one of my SCU guys, and you did the school proud.", "You're one of my SCU guys, so I'm allowed to say that this wasn't your best work."],
+  elementary: ["I've known you since elementary school, and this is one of the better things I've seen you do.", "I've known you since elementary school, so I get to say that this was not your year."],
+  coach: ["We coached little league together, and you still know how to win.", "We coached little league together. I'll tell you what we told the kids, which is that we'll get them next time."],
+  daughter: ["You're my daughter and you finished up here. I'm proud of you, and I'm also a little nervous.", "You're my daughter, so I love you no matter where you finish. This finish is testing me a little."],
+  teammate: ["You're my teammate, and you held up your end. Thank you.", "You're my teammate, so your points are my problem. We'll talk in the offseason."],
+};
+// The same line never reads the same for everybody: where a situation has
+// more than one line, the player's name picks, so the choice holds on reload.
+const hash = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; };
+const WHO_LS = "f5_deckcheck_who";
 const LS = "f5_deckcheck_v1";
 const DIV = { championship: "Championship Division", second: "Second Division" };
 const noWrap = kids => kids;
@@ -46,6 +91,7 @@ const PLOT_CSS = `
 @keyframes sdIgnite { 0% { opacity: 0; } 12% { opacity: 1; } 20% { opacity: .15; } 34% { opacity: 1; } 42% { opacity: .3; } 58%, 100% { opacity: 1; } }
 @keyframes sdSlide { 0% { opacity: 0; transform: translateX(-110px) skewX(-14deg); } 70% { opacity: 1; transform: translateX(6px); } 100% { opacity: 1; transform: none; } }
 @keyframes sdFade { to { opacity: 1; } }
+@keyframes sdPop { 0% { opacity: 0; transform: scale(.2) rotate(-25deg); } 65% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { opacity: 1; transform: none; } }
 @keyframes sdSay { 0% { opacity: 0; transform: translateX(24px) scale(.96); } 70% { opacity: 1; transform: translateX(-3px); } 100% { opacity: 1; transform: none; } }
 .sd-step { opacity: 0; }
 .sd-go .sd-step { animation: sdLine .5s ease-out var(--d, 0s) forwards; }
@@ -55,6 +101,7 @@ const PLOT_CSS = `
 .sd-go .sd-step.sd-ignite { animation: sdIgnite 1s steps(1, end) var(--d, 0s) forwards; }
 .sd-go .sd-step.sd-slide { animation: sdSlide .6s ease-out var(--d, 0s) forwards; }
 .sd-go .sd-step.sd-count { animation: sdFade .2s linear var(--d, 0s) forwards; }
+.sd-go .sd-step.sd-pop { animation: sdPop .6s cubic-bezier(.3, 1.5, .5, 1) var(--d, 0s) forwards; }
 .sd-go .sd-step.sd-note { animation: sdSay .5s ease-out var(--d, 0s) forwards; }
 @media (prefers-reduced-motion: reduce) { .sd-step { opacity: 1; animation: none !important; } }
 `;
@@ -80,7 +127,7 @@ function Plot({ steps, anim = "slam" }) {
       display: "grid", justifyItems: "center", gap: 10, textAlign: "center", cursor: "pointer", overflow: "hidden" }}>
       {list.map((st, i) => {
         const m = st.big && anim === "count" ? /^(P?)(\d+)$/.exec(String(st.v)) : null;
-        const kind = st.note ? "note" : !st.big ? "" : anim === "count" && !m ? "drop" : anim;
+        const kind = st.note ? "note" : st.pop ? "pop" : !st.big ? "" : anim === "count" && !m ? "drop" : anim;
         return (
           <div key={i} className={`sd-step${kind ? ` sd-${kind}` : ""}`} style={{ "--d": `${i * STEP}s`, width: st.wide ? "100%" : undefined, textAlign: st.wide ? "left" : "center" }}>
             {m && run ? st.draw(<Count key={run} to={Number(m[2])} dur={1100} delay={i * STEP * 1000} format={v => `${m[1]}${v}`} />) : st.el}
@@ -199,6 +246,9 @@ function buildCards(ctx, me) {
   );
 
   const cards = [];
+  const one = (key, list) => list[hash(`${me.name}|${key}`) % list.length];
+  const rel = REL[me.name] || null;
+  const iAmMate = mate && mate.name === "Andrew Ishak";
   // Andrew's line on each card (2026-12-08: "each card needs a line of
   // commentary in my voice. like a big brother who is supportive but also likes
   // to tease"). It comes in after the reveal and before the graphic, beside
@@ -215,11 +265,13 @@ function buildCards(ctx, me) {
     if (c.say) steps.splice(at < 0 ? steps.length : at, 0, note(c.say));
     cards.push({ ...c, body: <Plot steps={steps} anim={ANIMS[cards.length % ANIMS.length]} /> });
   };
-  const mateFirst = mate ? firstOf(mate.name) : "";
+  // The Bot is "the Bot" in a sentence, never "Formula5".
+  const mateFirst = mate ? (REL[mate.name] && REL[mate.name].kind === "bot" ? "the Bot" : firstOf(mate.name)) : "";
+  const MateFirst = mateFirst.charAt(0).toUpperCase() + mateFirst.slice(1);
   const p12 = playerRows[11], p13 = playerRows[12], second = playerRows[1];
   const aboveAvg = myWeeks.filter(w => w.score > w.avg).length;
   const avgRank = byAvg.findIndex(r => r.id === me.teamId) + 1;
-  const pic = (t, size = 96, glow = V.green) => show(<Logo src={t.logo} name={t.name} size={size} glow={glow} />);
+  const pic = (t, size = 96, glow = V.green) => ({ pop: true, el: <Logo src={t.logo} name={t.name} size={size} glow={glow} /> });
   const faces = t => show(
     <div style={{ display: "flex", gap: 18, justifyContent: "center" }}>
       {facesOf(t).map(p => (
@@ -232,14 +284,16 @@ function buildCards(ctx, me) {
   );
 
   // You
-  add({ id: "you-place", say: place === 1 ? "You won the whole league. I'm proud of you, and I'm already tired of hearing about your title."
-      : place <= 3 ? "That's a podium for the season. I'd brag about that if I were you."
-      : place <= 12 ? "You made the top 12. Nice work. Try to stay humble."
-      : place <= n / 2 ? "That's the top half of the league. I'll take that, and so should you."
+  add({ id: "you-place", say: place === 1 ? (rel && rel.kind === "colleague" ? "You work at SCU with me, and now you're the champion. I'm going to hear about this at work all year." : "You won the whole league. I'm proud of you, and I'm already tired of hearing about your title.")
+      : rel && rel.kind === "bot" ? `You're the Bot, and you finished ahead of ${n - place} people. They know who they are.`
+      : rel && REL_LINE[rel.kind] ? REL_LINE[rel.kind][place <= n / 2 ? 0 : 1]
+      : place <= 3 ? one("p3", ["That's a podium for the season. I'd brag about that if I were you.", "You finished on the season podium. I'm impressed, and I don't say that often."])
+      : place <= 12 ? one("p12", ["You made the top 12. Nice work. Try to stay humble.", "You're a top 12 player. I always knew you had a good season in you.", "The top 12 is a small club and you're in the club. Please don't make this weird."])
+      : place <= n / 2 ? one("top", ["That's the top half of the league. I'll take that, and so should you.", "You finished in the top half. You were closer to the good seats than the cheap seats.", "You beat more people than beat you. That's a winning season in my book."])
       : place === n ? "Somebody had to finish last, and you volunteered. I still love having you in the league."
-      : place > n - 8 ? "Look, somebody has to hold up the table. Thanks for doing your part."
-      : "That's the bottom half, but you kept showing up. I respect that more than you know.", group: "You", name: "You finished in this place", who: "Every player", gets: true, rec: "all", steps: [
-    show(<Face src={me.photo} name={me.name} size={132} ring={V.green} glow />),
+      : place > n - 8 ? one("low", ["Look, somebody has to hold up the table. Thanks for doing your part.", "You finished near the bottom. The good news is that next year can only go one direction.", "I've looked at this number a few times and I still like you."])
+      : one("bot", ["That's the bottom half, but you kept showing up. I respect that more than you know.", "You finished in the bottom half. I've seen your picks, and honestly this is a decent result.", "This wasn't your year. You're still one of my favorite people to beat."]), group: "You", name: "You finished in this place", who: "Every player", gets: true, rec: "all", steps: [
+    { pop: true, el: <Face src={me.photo} name={me.name} size={132} ring={V.green} glow /> },
     say("You finished"),
     big(`P${place}`),
     say(`out of ${n} players`),
@@ -248,26 +302,27 @@ function buildCards(ctx, me) {
   ] });
   if (duel) {
     const gap = me.pts - mate.pts;
-    add({ id: "you-teammate", say: gap >= 50 ? `You carried ${mateFirst} this year. I hope ${mateFirst} bought you dinner.`
-        : gap > 0 ? `You beat ${mateFirst}, but not by much. I'd keep an eye on ${mateFirst} next year.`
+    add({ id: "you-teammate", say: iAmMate ? (gap > 0 ? "You beat me this year. I won't forget that." : gap === 0 ? "You and I finished dead even. I'm calling that a win for me." : "I carried you this year. You're welcome.")
+        : gap >= 50 ? one("m1", [`You carried ${mateFirst} this year. I hope ${mateFirst} bought you dinner.`, `You did most of the work on this team. ${MateFirst} should send you a thank you card.`])
+        : gap > 0 ? one("m2", [`You beat ${mateFirst}, but not by much. I'd keep an eye on ${mateFirst} next year.`, `You finished ahead of ${mateFirst}. Those are the only standings that matter at your team dinner.`])
         : gap === 0 ? "You two finished dead even. I don't know how you managed that."
-        : gap > -50 ? `${mateFirst} got you this year, but barely. You can get ${mateFirst} back next season.`
-        : `${mateFirst} carried you this year. You owe ${mateFirst} a thank you, and maybe dinner.`, group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
+        : gap > -50 ? one("m3", [`${MateFirst} got you this year, but barely. You can get ${mateFirst} back next season.`, `${MateFirst} finished ahead of you. I'd expect to hear about that from ${mateFirst} for a while.`])
+        : one("m4", [`${MateFirst} carried you this year. You owe ${mateFirst} a thank you, and maybe dinner.`, `${MateFirst} did most of the work on this team. I'd be very nice to ${mateFirst} this offseason.`]), group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
       say(gap > 0 ? `You finished ahead of ${mateFirst} by` : gap < 0 ? `You finished behind ${mateFirst} by` : `You and ${mateFirst} finished`),
       gap === 0 ? sign("Level", V.blue) : big(Math.abs(gap), gap > 0 ? V.green : V.pink),
       gap === 0 ? null : say(plural(Math.abs(gap), "point", "points")),
       wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big />),
     ] });
   }
-  add({ id: "you-counts", say: me.p1 >= 1 ? "You won a race this year. Nobody can take that week away from you."
-      : podiums >= 1 ? "You stood on the podium. Next year I want to see you on the top step."
-      : "You didn't get a podium this year. There's plenty of room up there for you next season.", group: "You", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", gets: podiums >= 1, rec: "relevant", steps: [
+  add({ id: "you-counts", say: me.p1 >= 1 ? one("c1", ["You won a race this year. Nobody can take that week away from you.", "You won a race. I hope you took a screenshot."])
+      : podiums >= 1 ? one("c2", ["You stood on the podium. Next year I want to see you on the top step.", "You got on the podium this year. I remember, because you told me."])
+      : one("c3", ["You didn't get a podium this year. There's plenty of room up there for you next season.", "You didn't get a podium. I'm saving you a spot for next year."]), group: "You", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", gets: podiums >= 1, rec: "relevant", steps: [
     say("You finished on the podium"),
     big(podiums, V.gold),
     say(plural(podiums, "time", "times")),
     wide(tiles(<><Tile k="Wins" v={me.p1} color={V.gold} /><Tile k="Podiums" v={podiums} color={V.pink} /><Tile k="Top 10s" v={podiums + me.top10} color={V.blue} /></>)),
   ] });
-  add({ id: "you-weeks", say: aboveAvg * 2 > myWeeks.length ? "You beat the average more often than not. That's a good season."
+  add({ id: "you-weeks", say: aboveAvg * 2 > myWeeks.length ? one("w1", ["You beat the average more often than not. That's a good season.", "Most weeks you were better than the league. I noticed."])
       : "The league's average beat you more weeks than you beat the average. I know you've got better weeks in you.", group: "You", name: "Your score each week against the league's average", who: "Players who finished in the top 12", gets: place <= 12, rec: "relevant", steps: [
     say("You beat the league's average in"),
     big(aboveAvg),
@@ -275,8 +330,8 @@ function buildCards(ctx, me) {
     wide(<DeltaBars weeks={myWeeks} />),
   ] });
   add({ id: "you-title", say: place === 1 ? "You finished on top. Enjoy the offseason, champ."
-      : place <= 5 ? "You were in the fight for the title. I think you can win one."
-      : `${firstOf(champ.name)} was a long way ahead of you. Don't feel bad, because ${firstOf(champ.name)} was a long way ahead of most of the league.`, group: "You", name: "How close you came to the player championship", who: "The top 5", gets: place <= 5, rec: "relevant", steps: [
+      : place <= 5 ? one("t1", ["You were in the fight for the title. I think you can win one.", "You were right there with the leaders. Next year I'm picking you to win."])
+      : one("t2", [`${firstOf(champ.name)} was a long way ahead of you. Don't feel bad, because ${firstOf(champ.name)} was a long way ahead of most of the league.`, "You weren't in the title fight this year. Neither was I, so we can sit together."]), group: "You", name: "How close you came to the player championship", who: "The top 5", gets: place <= 5, rec: "relevant", steps: [
     say(place === 1 ? "You won the player championship by" : `${firstOf(champ.name)} won the player championship. You finished`),
     big(place === 1 ? champ.pts - second.pts : champ.pts - me.pts, V.gold),
     say(place === 1 ? "points" : "points behind"),
@@ -289,8 +344,8 @@ function buildCards(ctx, me) {
     say("points"),
     wide(<FightRows items={withMe(playerRows.slice(8, 15), V.pink)} color={V.pink} cut={12} cutLabel={"↑ Top 12"} />),
   ] });
-  if (lastYear) add({ id: "you-last-year", say: lastYear.place > place ? "You moved up from last year. I noticed, and I'm proud of you."
-      : lastYear.place < place ? "You dropped from last year. I still believe in you, and I'm going to remind you about this drop."
+  if (lastYear) add({ id: "you-last-year", say: lastYear.place > place ? one("y1", ["You moved up from last year. I noticed, and I'm proud of you.", "You finished higher than last year. Whatever you changed, keep doing that."])
+      : lastYear.place < place ? one("y2", ["You dropped from last year. I still believe in you, and I'm going to remind you about this drop.", "Last year went better for you. I'm not worried, but I am going to bring this up."])
       : "You finished in the same place as last year. At least you're consistent.", group: "You", name: "This year's place against last year's", who: "Returning players. A rookie has no last year.", gets: true, rec: "relevant", steps: [
     say(`Last year you finished P${lastYear.place}.`),
     say("This year you finished"),
@@ -315,7 +370,7 @@ function buildCards(ctx, me) {
     add({ id: "team-place", say: ti === 0 ? "Your team won the division. That's a great season, and you two earned every point."
         : goesUp ? "Your team finished in the promotion places. I'm happy for you two."
         : goesDown ? "Your team finished in the relegation places. I'm sorry, and I'm also going to bring this up next year."
-        : "Your team finished in the middle of the division. That's safe, and safe isn't bad.", group: "Your team", name: "Your team finished in this place in its division", who: "Every player", gets: true, rec: "all", steps: [
+        : one("d1", ["Your team finished in the middle of the division. That's safe, and safe isn't bad.", "Your team finished in the middle. Nobody is throwing you a parade, and nobody is sending you down."]), group: "Your team", name: "Your team finished in this place in its division", who: "Every player", gets: true, rec: "all", steps: [
       pic(team),
       say("Your team finished"),
       big(ordinal(ti + 1), zoneTone(myDiv, ti + 1) || V.blue),
@@ -334,7 +389,7 @@ function buildCards(ctx, me) {
       say("*Teams pending"),
     ] });
     const nearLine = (myDiv === "championship" && (ti <= 1 || (ti >= 6 && ti <= 9))) || (myDiv === "second" && ti >= 2 && ti <= 5);
-    add({ id: "team-line", say: "Those are your team's championship points. You two fought for every one of them.", group: "Your team", name: "Your team's champ points after each race", who: "Teams that finished next to a line: the title, promotion or relegation", gets: nearLine, rec: "relevant", steps: [
+    add({ id: "team-line", say: one("l1", ["Those are your team's championship points. You two fought for every one of them.", "Your team earned those points one matchup at a time. I watched every week."]), group: "Your team", name: "Your team's champ points after each race", who: "Teams that finished next to a line: the title, promotion or relegation", gets: nearLine, rec: "relevant", steps: [
       say("Your team scored"),
       big(team.pts),
       say("championship points"),
@@ -359,7 +414,7 @@ function buildCards(ctx, me) {
   // Champs
   add({ id: "champ-driver", say: place === 1 ? "You're the World Driver Champion. Go watch your video again." : `Give ${firstOf(champ.name)} a hand. ${firstOf(champ.name)} was the best in the league this year.`, group: "Champs", name: "World Driver Champion, with Watch the celebration video", who: "Every player", gets: true, rec: "all", steps: [
     say(place === 1 ? "You are the World Driver Champion." : "The World Driver Champion is"),
-    show(<Face src={champ.photo} name={champ.name} size={132} ring={V.gold} glow />),
+    { pop: true, el: <Face src={champ.photo} name={champ.name} size={132} ring={V.gold} glow /> },
     sign(champ.name),
     show(<FoilTag size={14}>World Driver Champion</FoilTag>),
     wide(tiles(<><Tile k="Points" v={champ.pts} color={V.gold} /><Tile k="Wins" v={champ.p1} /><Tile k="Podiums" v={champ.p1 + champ.p2 + champ.p3} /></>)),
@@ -432,6 +487,12 @@ export default function DeckChecker({ currentUser }) {
   const [who, setWho] = useState(() => new URLSearchParams(window.location.search).get("player") || currentUser || "");
   const [marks, setMarks] = useState(readMarks);
   const [only, setOnly] = useState(false);
+  const [whoIs, setWhoIs] = useState(() => { try { return JSON.parse(localStorage.getItem(WHO_LS) || "{}"); } catch (e) { return {}; } });
+  const sayWho = (name, text) => setWhoIs(w => {
+    const next = { ...w, [name]: text };
+    try { localStorage.setItem(WHO_LS, JSON.stringify(next)); } catch (e) { /* kept for this visit only */ }
+    return next;
+  });
 
   useEffect(() => {
     (async () => {
@@ -496,6 +557,12 @@ export default function DeckChecker({ currentUser }) {
             background: V.bg3, border: `1.5px solid ${V.border2}`, borderRadius: 12, padding: "10px 10px" }}>
             {ctx.playerRows.map((r, i) => <option key={r.id} value={r.name}>{`P${i + 1}  ${r.name}`}</option>)}
           </select>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ ...body("bodySm", { fontSize: 13, color: V.bg, fontWeight: 600 }), background: V.gold, borderRadius: 10, padding: "5px 10px", flexShrink: 0, maxWidth: "55%" }}>
+            {REL[me.name] ? REL[me.name].file : `Who is ${first(me.name)} to you?`}</span>
+          <input type="text" value={whoIs[me.name] || ""} onChange={e => sayWho(me.name, e.target.value)} aria-label={`Who ${me.name} is to you`}
+            style={{ flex: 1, minWidth: 0, ...body("body", { fontSize: 15, color: V.text }), background: V.bg3, border: `1px solid ${V.border2}`, borderRadius: 10, padding: "7px 10px" }} />
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button onClick={() => setOnly(false)} style={pill(!only, V.blue)}>{`Every card ${cards.length}`}</button>
