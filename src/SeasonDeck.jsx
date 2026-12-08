@@ -92,6 +92,12 @@ const PLOT_CSS = `
 @keyframes sdSlide { 0% { opacity: 0; transform: translateX(-110px) skewX(-14deg); } 70% { opacity: 1; transform: translateX(6px); } 100% { opacity: 1; transform: none; } }
 @keyframes sdFade { to { opacity: 1; } }
 @keyframes sdPop { 0% { opacity: 0; transform: scale(.2) rotate(-25deg); } 65% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+@keyframes sdDraw { to { stroke-dashoffset: 0; } }
+@keyframes sdGrow { from { transform: scaleY(0); } }
+.sd-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sd-go .sd-line { animation: sdDraw 1.8s ease-out calc(var(--d, 0s) + var(--i, 0s) + .3s) forwards; }
+.sd-bar { transform-origin: bottom; }
+.sd-go .sd-bar { animation: sdGrow .5s ease-out calc(var(--d, 0s) + var(--i, 0s) + .3s) both; }
 @keyframes sdSay { 0% { opacity: 0; transform: translateX(24px) scale(.96); } 70% { opacity: 1; transform: translateX(-3px); } 100% { opacity: 1; transform: none; } }
 .sd-step { opacity: 0; }
 .sd-go .sd-step { animation: sdLine .5s ease-out var(--d, 0s) forwards; }
@@ -170,6 +176,93 @@ function PointsLines({ rows, mineId }) {
   );
 }
 
+const SVG_NUM = { fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: 15 };
+
+// Champ points after each race, one line a team. `lit` teams are drawn in
+// their colour and named under the chart with their final points; the rest of
+// the division is drawn behind them.
+function RaceLines({ teams, rounds, lit }) {
+  const W = 320, H = 200, L = 36, R = 10, T = 10, B = 26, n = rounds.length;
+  const top = Math.ceil(Math.max(...teams.map(t => t.run[n - 1]), 25) / 50) * 50;
+  const px = i => L + (i / n) * (W - L - R), py = v => T + (1 - v / top) * (H - T - B);
+  const d = t => [`M${px(0)} ${py(0)}`, ...t.run.map((v, i) => `L${px(i + 1).toFixed(1)} ${py(v).toFixed(1)}`)].join(" ");
+  const colorOf = id => (lit.find(x => x.id === id) || {}).color;
+  const ticks = []; for (let v = 0; v <= top; v += 50) ticks.push(v);
+  return (
+    <div style={{ ...card({ padding: "12px 10px 10px" }) }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%" }} role="img" aria-label="Champ points after each race">
+        {ticks.map(v => (
+          <g key={v}>
+            <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke={V.bg4} strokeWidth="1" />
+            <text x={L - 6} y={py(v) + 5} textAnchor="end" fill={V.text} style={SVG_NUM}>{v}</text>
+          </g>
+        ))}
+        {teams.filter(t => !colorOf(t.id)).map(t => <path key={t.id} d={d(t)} fill="none" stroke={V.border2} strokeWidth="1.5" />)}
+        {lit.map((x, i) => { const t = teams.find(q => q.id === x.id); return t && (
+          <g key={t.id}>
+            <path className="sd-line" pathLength="1" d={d(t)} fill="none" stroke={x.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"
+              style={{ "--i": `${i * 0.35}s`, filter: `drop-shadow(0 0 4px ${x.color})` }} />
+            <circle cx={px(n)} cy={py(t.run[n - 1])} r="4.5" fill={x.color} />
+          </g>
+        ); })}
+        <text x={px(1)} y={H - 4} textAnchor="middle" fill={V.text} style={SVG_NUM}>Race {rounds[0]}</text>
+        <text x={W - R} y={H - 4} textAnchor="end" fill={V.text} style={SVG_NUM}>Race {rounds[n - 1]}</text>
+      </svg>
+      <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
+        {lit.map(x => { const t = teams.find(q => q.id === x.id); return t && (
+          <div key={t.id} style={{ display: "grid", gridTemplateColumns: "22px 26px minmax(0, 1fr) auto", alignItems: "center", gap: 8, textAlign: "left" }}>
+            <span style={{ height: 5, borderRadius: 3, background: x.color, boxShadow: `0 0 8px ${x.color}` }} />
+            <Logo src={t.logo} name={t.name} size={26} />
+            <span style={{ ...display("chip", { fontSize: 17, color: x.color === V.green ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.1 }}>{t.short}</span>
+            <span style={{ ...numeric("stat", { fontSize: 20, color: V.text }) }}>{t.run[n - 1]} pts</span>
+          </div>
+        ); })}
+      </div>
+    </div>
+  );
+}
+
+// A place after each race, drawn as a line with 1st at the top.
+function PlaceLine({ places, rounds, max, color = V.gold }) {
+  const W = 320, H = 190, L = 44, R = 12, T = 14, B = 28, n = rounds.length;
+  const px = i => L + (i / (n - 1)) * (W - L - R), py = p => T + ((p - 1) / (max - 1)) * (H - T - B);
+  const d = places.map((p, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(p).toFixed(1)}`).join(" ");
+  return (
+    <div style={{ ...card({ padding: "12px 10px 8px" }) }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", overflow: "visible" }} role="img" aria-label="Place after each race">
+        <line x1={L} x2={W - R} y1={py(1)} y2={py(1)} stroke={V.border2} strokeDasharray="3 5" />
+        <text x={L - 8} y={py(1) + 5} textAnchor="end" fill={V.text} style={SVG_NUM}>1st</text>
+        <text x={L - 8} y={py(max) + 5} textAnchor="end" fill={V.text} style={SVG_NUM}>{ordinal(max)}</text>
+        <path className="sd-line" pathLength="1" d={d} fill="none" stroke={color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 6px ${color})` }} />
+        {places.map((p, i) => <circle key={rounds[i]} cx={px(i)} cy={py(p)} r={p === 1 ? 4 : 3} fill={p === 1 ? color : V.bg} stroke={color} strokeWidth="2" />)}
+        <text x={L} y={H - 4} textAnchor="middle" fill={V.text} style={SVG_NUM}>Race {rounds[0]}</text>
+        <text x={W - R} y={H - 4} textAnchor="end" fill={V.text} style={SVG_NUM}>Race {rounds[n - 1]}</text>
+      </svg>
+    </div>
+  );
+}
+
+// The leader's points ahead of second place after each race.
+function LeadBars({ items }) {
+  const top = Math.max(...items.map(w => w.lead), 1);
+  return (
+    <div style={{ ...card({ padding: "12px 10px 8px" }) }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, gap: 4, alignItems: "end", height: 150 }}>
+        {items.map((w, i) => (
+          <div key={w.round} style={{ display: "grid", gap: 3, justifyItems: "center", alignContent: "end", height: "100%" }}>
+            <span style={{ ...numeric("chip", { fontSize: 15, color: V.text }) }}>{w.lead}</span>
+            <span className="sd-bar" style={{ "--i": `${i * 0.06}s`, width: "100%", height: Math.max(3, (w.lead / top) * 108), borderRadius: "4px 4px 0 0", background: V.gold, boxShadow: `0 0 10px ${V.gold}` }} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, gap: 4, marginTop: 4 }}>
+        {items.map(w => <span key={w.round} style={{ ...numeric("chip", { fontSize: 15, color: V.text }), textAlign: "center" }}>{w.round}</span>)}
+      </div>
+      <div style={{ ...body("body", { fontSize: 15, color: V.text }), marginTop: 4, textAlign: "center" }}>Race</div>
+    </div>
+  );
+}
+
 // A team's weeks as a strip: won, lost, level.
 function RecordStrip({ weeks }) {
   const ws = weeks.slice().sort((a, b) => a.round - b.round);
@@ -191,7 +284,7 @@ function RecordStrip({ weeks }) {
 
 // Every candidate card for one player. Each is { id, group, name, who, gets, rec, body }.
 function buildCards(ctx, me) {
-  const { playerRows, divisions, season, roundOf } = ctx;
+  const { playerRows, divisions, season, roundOf, titleRace, champRun } = ctx;
   const k = playerRows.indexOf(me), place = k + 1, n = playerRows.length;
   const myDiv = Object.keys(divisions).find(d => divisions[d].some(r => r.id === me.teamId));
   const divRows = myDiv ? divisions[myDiv] : [];
@@ -424,6 +517,31 @@ function buildCards(ctx, me) {
         <span style={{ ...display("h3", { fontSize: 18, letterSpacing: "0.06em" }), ...textGlow(V.gold, 0.8), textTransform: "uppercase" }}>Watch the celebration video</span>
       </button>),
   ] });
+  // How the champion got there (Andrew, 2026-12-08: "gotta show how harold got where he is").
+  const cf = firstOf(champ.name), iWon = place === 1;
+  if (champRun.length > 2) {
+    const worst = champRun.reduce((a, w) => (w.place >= a.place ? w : a), champRun[0]);
+    let tk = champRun.length - 1; while (tk > 0 && champRun[tk - 1].place === 1) tk--;
+    const took = champRun[tk].place === 1 ? champRun[tk] : null;
+    add({ id: "champ-climb", say: iWon ? `You were P${worst.place} after race ${worst.round}, and look at you now.` : `${cf} was P${worst.place} after race ${worst.round}. There's hope for the rest of us.`,
+      group: "Champs", name: "How the champion got to first", who: "Every player", gets: true, rec: "all", steps: [
+      say(iWon ? `After race ${worst.round}, you were` : `After race ${worst.round}, ${cf} was`),
+      big(`P${worst.place}`, V.pink),
+      took ? say(iWon ? `You took first place after race ${took.round} and held it for the rest of the season.` : `${cf} took first place after race ${took.round} and held it for the rest of the season.`) : null,
+      wide(<PlaceLine places={champRun.map(w => w.place)} rounds={champRun.map(w => w.round)} max={Math.max(worst.place, 12)} />),
+    ] });
+    if (took) {
+      const since = champRun.slice(tk), peak = since.reduce((a, w) => (w.lead > a.lead ? w : a), since[0]), end = since[since.length - 1];
+      add({ id: "champ-lead", say: iWon ? "Nobody caught you after that. Well done, champ." : `Nobody caught ${cf} after race ${took.round}. We'll get another shot next year.`,
+        group: "Champs", name: "The champion's lead after each race", who: "Every player", gets: true, rec: "all", steps: [
+        say(iWon ? `Your lead after race ${peak.round} was` : `${cf}'s lead after race ${peak.round} was`),
+        big(peak.lead, V.gold),
+        say(plural(peak.lead, "point", "points")),
+        wide(<LeadBars items={since} />),
+        say(iWon ? `You won the player championship by ${end.lead} ${plural(end.lead, "point", "points")}.` : `${cf} won the player championship by ${end.lead} ${plural(end.lead, "point", "points")}.`),
+      ] });
+    }
+  }
   const winner = (id, t, title, mineLine, line, who, gets) => add({ id, group: "Champs", name: title, who, gets, rec: "all",
     say: id === "champ-team" ? (t.id === me.teamId ? "Your team is the best in the league. Congratulations to you both." : "They were the best team in the league this year. Congratulations to them.")
       : (t.id === me.teamId ? "Your team won the Second Division. Congratulations to you both." : "They won the Second Division. Congratulations to them."),
@@ -435,6 +553,52 @@ function buildCards(ctx, me) {
     faces(t),
   ] });
   if (C[0]) winner("champ-team", C[0], "World Team Champion", "Your team is the World Team Champion.", "The World Team Champion is", "Every player", true);
+  // The race for the Championship Division and the climb inside it (Andrew,
+  // 2026-12-08: "need to show the race for champ division champs. look at
+  // TNT's rise. gotta show that").
+  const TR = titleRace, nR = TR.rounds.length;
+  if (C[0] && nR > 2 && TR.teams.every(t => t.places.length === nR)) {
+    const tOf = id => TR.teams.find(t => t.id === id);
+    const before = TR.teams.slice().sort((a, b) => a.places[nR - 2] - b.places[nR - 2]).slice(0, 3);
+    const spread = before[0].run[nR - 2] - before[2].run[nR - 2];
+    const W1 = tOf(C[0].id), prev = W1.places[nR - 2], margin = C[0].pts - C[1].pts;
+    const mineT = team && myDiv === "championship" ? tOf(team.id) : null;
+    const hues = [V.gold, V.blue, V.pink];
+    const lit = C.slice(0, 3).map((r, i) => ({ id: r.id, color: mineT && r.id === mineT.id ? V.green : hues[i] }));
+    if (mineT && !lit.some(x => x.id === mineT.id)) lit.push({ id: mineT.id, color: V.green });
+    add({ id: "champ-race", say: mineT && mineT.id === W1.id ? (prev === 1 ? "Your team led going into the last race and finished the job. Well done, both of you." : "Your team won the division on the last race. Well done, both of you.")
+        : mineT && before[0] === mineT ? "Your team led going into the last race. I know that one hurts."
+        : mineT && before.includes(mineT) ? "Your team was right there going into the last race. I know that one hurts."
+        : `That one went to the last race. Congratulations to ${W1.short}.`,
+      group: "Champs", name: "The race for the Championship Division", who: "Every player", gets: true, rec: "all", steps: [
+      say("With one race left, the top three teams in the Championship Division were"),
+      big(spread, V.gold),
+      say(plural(spread, "point apart", "points apart")),
+      wide(<RaceLines teams={TR.teams} rounds={TR.rounds} lit={lit} />),
+      say(prev === 1 ? `${W1.short} led going into the last race and won the division by ${margin} ${plural(margin, "point", "points")}.`
+        : `${W1.short} was ${ordinal(prev)} going into the last race and won the division by ${margin} ${plural(margin, "point", "points")}.`),
+    ] });
+    // The biggest climb: the lowest place a team sat in, and where it finished.
+    const climbs = TR.teams.map(t => {
+      const low = Math.max(...t.places), at = t.places.lastIndexOf(low), fin = t.places[nR - 1];
+      let streak = 0; while (at + 1 + streak < nR && t.weekPts[at + 1 + streak] === 25) streak++;
+      return { t, low, at, fin, streak };
+    }).sort((a, b) => (b.low - b.fin) - (a.low - a.fin));
+    const up1 = climbs[0];
+    if (up1 && up1.low - up1.fin >= 3) {
+      const onIt = mineT && mineT.id === up1.t.id, left = nR - 1 - up1.at;
+      add({ id: "champ-rise", say: onIt ? `You were ${ordinal(up1.low)} and you finished ${ordinal(up1.fin)}. I'd like to know what you two changed.` : `${up1.t.short} went from ${ordinal(up1.low)} to ${ordinal(up1.fin)} in ${left} ${plural(left, "race", "races")}. I'm a little jealous.`,
+        group: "Champs", name: "The biggest climb in the Championship Division", who: "Every player", gets: true, rec: "all", steps: [
+        pic(up1.t, 84, V.gold),
+        say(onIt ? `After race ${TR.rounds[up1.at]}, your team was` : `After race ${TR.rounds[up1.at]}, ${up1.t.short} was`),
+        big(ordinal(up1.low), V.pink, 64),
+        say(`of ${TR.teams.length} in the Championship Division`),
+        say(up1.streak >= 2 ? `${onIt ? "Your team" : up1.t.short} then took the full 25 points in ${up1.streak} races in a row and finished` : `${onIt ? "Your team" : up1.t.short} finished`),
+        big(ordinal(up1.fin), V.green, 64),
+        wide(<PlaceLine places={up1.t.places} rounds={TR.rounds} max={TR.teams.length} color={onIt ? V.green : V.gold} />),
+      ] });
+    }
+  }
   if (S[0]) winner("champ-second", S[0], "Second Division winner", "Your team won the Second Division.", "The Second Division was won by", "Players in the Second Division", myDiv === "second");
   add({ id: "champ-updown", say: goesUp ? "Your team is on the first list. Congratulations." : goesDown ? "Your team is on the second list. I'm sorry, and I hope you come back up soon." : "Your team isn't going anywhere. Wish these teams luck.", group: "Champs", name: "Who goes up and who goes down", who: "Players on a team that moves", gets: !!(goesUp || goesDown), rec: "all", steps: [
     say("Going up to the Championship Division"),
@@ -514,7 +678,27 @@ export default function DeckChecker({ currentUser }) {
     const { db } = state;
     const roundOf = Object.fromEntries(db.races.map(r => [r.id, r.round]));
     const table = buildTeamTable(db, { fromRound: FIRST_H2_ROUND });
-    return { roundOf, season: buildTeamTable(db), playerRows: buildPlayerTable(db),
+    const playerRows = buildPlayerTable(db);
+    // The Championship Division after every race of the half: each team's
+    // points and its place, the table's own order each time, tiebreaks and all.
+    const C0 = table.filter(r => r.division === "championship");
+    const rounds = C0.length ? C0[0].weeks.map(w => w.round).sort((a, b) => a - b) : [];
+    const placeAt = {};
+    rounds.forEach(r => buildTeamTable(db, { fromRound: FIRST_H2_ROUND, toRound: r }).filter(x => x.division === "championship")
+      .forEach((x, i) => { (placeAt[x.id] = placeAt[x.id] || []).push(i + 1); }));
+    const titleRace = { rounds, teams: C0.map(t => {
+      let sum = 0; const ws = t.weeks.slice().sort((a, b) => a.round - b.round);
+      return { id: t.id, name: t.name, short: t.short, logo: t.logo, run: ws.map(w => (sum += w.teamPts || 0)), weekPts: ws.map(w => w.teamPts || 0), places: placeAt[t.id] || [] };
+    }) };
+    // The champion's place in the standings and lead after every race.
+    const champ = playerRows[0], ids = champ ? Object.keys(champ.byRace).sort((a, b) => roundOf[a] - roundOf[b]) : [];
+    const cum = Object.fromEntries(playerRows.map(r => [r.id, 0]));
+    const champRun = ids.map(id => {
+      playerRows.forEach(r => { cum[r.id] += r.byRace[id] || 0; });
+      const mine = cum[champ.id];
+      return { round: roundOf[id], place: 1 + playerRows.filter(r => cum[r.id] > mine).length, lead: mine - Math.max(...playerRows.filter(r => r !== champ).map(r => cum[r.id])) };
+    });
+    return { roundOf, season: buildTeamTable(db), playerRows, titleRace, champRun,
       divisions: { championship: table.filter(r => r.division === "championship"), second: table.filter(r => r.division === "second") } };
   }, [state.db]);
 
