@@ -57,17 +57,17 @@ const REL = {
 };
 // His line on the place card when he knows the player: [finished in the top half, finished in the bottom half].
 const REL_LINE = {
-  colleague: ["You work at SCU with me, and you finished up here. I'm going to hear about this at work all year.", "You work at SCU with me, so I'll be kind. We don't have to talk about this at work."],
-  alum: ["An SCU alum finishing up here makes the Broncos look good.", "SCU taught you a lot of things. I'm sorry that picking drivers wasn't one of them."],
-  student: ["I used to grade you, and this season I'd give you an A.", "I used to grade you, and I'm glad I don't have to grade this season."],
-  speaking: ["You took public speaking with me in 2022. This is a result worth giving a speech about.", "You took public speaking with me in 2022. I'm not going to ask you to stand up and present this result."],
-  first: ["You were in my very first class at SCU in 2012. I'm still proud of you all these years later.", "You were in my very first class at SCU in 2012. You've put up with me for a long time, so I'll go easy on you."],
-  freshman: ["You did this as a freshman. The rest of the league should be worried.", "You're a freshman, so you've got at least three more years to fix this."],
-  scu: ["You're one of my SCU guys, and you did the school proud.", "You're one of my SCU guys, so I'm allowed to say that this wasn't your best work."],
-  elementary: ["I've known you since elementary school, and this is one of the better things I've seen you do.", "I've known you since elementary school, so I get to say that this was not your year."],
-  coach: ["We coached little league together, and you still know how to win.", "We coached little league together. I'll tell you what we told the kids, which is that we'll get them next time."],
-  daughter: ["You're my daughter and you finished up here. I'm proud of you, and I'm also a little nervous.", "You're my daughter, so I love you no matter where you finish. This finish is testing me a little."],
-  teammate: ["You're my teammate, and you held up your end. Thank you.", "You're my teammate, so your points are my problem. We'll talk in the offseason."],
+  colleague: ["You finished up here, and I'm going to hear about this all year.", "I'll be kind. We don't have to talk about this."],
+  alum: ["A Bronco finishing up here looks good.", "This wasn't a great year for this particular Bronco."],
+  student: ["This season gets an A from me.", "I'm glad I don't have to grade this season."],
+  speaking: ["This is a result worth giving a speech about.", "I won't ask you to stand up and present this result."],
+  first: ["You've put up with me for a long time, and this season makes me look good.", "You've put up with me for a long time, so I'll go easy on you."],
+  freshman: ["The rest of the league should be worried about you.", "You've got plenty of years ahead of you to fix this."],
+  scu: ["You did the Broncos proud.", "The Broncos have had better seasons than this one."],
+  elementary: ["I've known you a long time, and this is one of your better efforts.", "I've known you too long to pretend this was a good year."],
+  coach: ["That's a good season, Coach.", "We'll get them next time, Coach."],
+  daughter: ["I'm proud of you, kid.", "I love you no matter where you finish. This finish is testing me a little."],
+  teammate: ["You held up your end. Thank you.", "Your points are my problem too. We'll talk in the offseason."],
 };
 // The same line never reads the same for everybody: where a situation has
 // more than one line, the player's name picks, so the choice holds on reload.
@@ -284,15 +284,15 @@ function buildCards(ctx, me) {
   );
 
   // You
-  add({ id: "you-place", say: place === 1 ? (rel && rel.kind === "colleague" ? "You work at SCU with me, and now you're the champion. I'm going to hear about this at work all year." : "You won the whole league. I'm proud of you, and I'm already tired of hearing about your title.")
+  add({ id: "you-place", say: place === 1 ? (rel && rel.kind === "colleague" ? "You won the whole league, and I'm going to hear about this all year." : "You won the whole league. I'm proud of you, and I'm already tired of hearing about your title.")
       : rel && rel.kind === "bot" ? `You're the Bot, and you finished ahead of ${n - place} people. They know who they are.`
       : rel && REL_LINE[rel.kind] ? REL_LINE[rel.kind][place <= n / 2 ? 0 : 1]
-      : place <= 3 ? one("p3", ["That's a podium for the season. I'd brag about that if I were you.", "You finished on the season podium. I'm impressed, and I don't say that often."])
-      : place <= 12 ? one("p12", ["You made the top 12. Nice work. Try to stay humble.", "You're a top 12 player. I always knew you had a good season in you.", "The top 12 is a small club and you're in the club. Please don't make this weird."])
-      : place <= n / 2 ? one("top", ["That's the top half of the league. I'll take that, and so should you.", "You finished in the top half. You were closer to the good seats than the cheap seats.", "You beat more people than beat you. That's a winning season in my book."])
+      : place <= 3 ? one("p3", ["That's a podium for the season. I'd brag about that if I were you.", "You finished on the season podium. I'm impressed."])
+      : place <= 12 ? one("p12", ["You made the top 12. Nice work. Try to stay humble.", "You're a top 12 player. That's a good season.", "The top 12 is a small club and you're in the club. Please don't make this weird."])
+      : place <= n / 2 ? one("top", ["That's the top half of the league. I'll take that, and so should you.", "You finished in the top half. I'd be happy with that.", "You beat more people than beat you. That's a winning season in my book."])
       : place === n ? "Somebody had to finish last, and you volunteered. I still love having you in the league."
-      : place > n - 8 ? one("low", ["Look, somebody has to hold up the table. Thanks for doing your part.", "You finished near the bottom. The good news is that next year can only go one direction.", "I've looked at this number a few times and I still like you."])
-      : one("bot", ["That's the bottom half, but you kept showing up. I respect that more than you know.", "You finished in the bottom half. I've seen your picks, and honestly this is a decent result.", "This wasn't your year. You're still one of my favorite people to beat."]), group: "You", name: "You finished in this place", who: "Every player", gets: true, rec: "all", steps: [
+      : place > n - 8 ? one("low", ["Look, somebody has to hold up the table. Thanks for doing your part.", "You finished near the bottom. I'm rooting for a better next year.", "I've looked at this number a few times and I still like you."])
+      : one("bot", ["That's the bottom half. I'm still happy to have you in the league.", "You finished in the bottom half. I'm still glad you're in the league.", "This wasn't your year. You're still one of my favorite people to beat."]), group: "You", name: "You finished in this place", who: "Every player", gets: true, rec: "all", steps: [
     { pop: true, el: <Face src={me.photo} name={me.name} size={132} ring={V.green} glow /> },
     say("You finished"),
     big(`P${place}`),
@@ -304,7 +304,7 @@ function buildCards(ctx, me) {
     const gap = me.pts - mate.pts;
     add({ id: "you-teammate", say: iAmMate ? (gap > 0 ? "You beat me this year. I won't forget that." : gap === 0 ? "You and I finished dead even. I'm calling that a win for me." : "I carried you this year. You're welcome.")
         : gap >= 50 ? one("m1", [`You carried ${mateFirst} this year. I hope ${mateFirst} bought you dinner.`, `You did most of the work on this team. ${MateFirst} should send you a thank you card.`])
-        : gap > 0 ? one("m2", [`You beat ${mateFirst}, but not by much. I'd keep an eye on ${mateFirst} next year.`, `You finished ahead of ${mateFirst}. Those are the only standings that matter at your team dinner.`])
+        : gap > 0 ? one("m2", [`You beat ${mateFirst}, but not by much. I'd keep an eye on ${mateFirst} next year.`, `You finished ahead of ${mateFirst}. I wouldn't let ${mateFirst} forget that.`])
         : gap === 0 ? "You two finished dead even. I don't know how you managed that."
         : gap > -50 ? one("m3", [`${MateFirst} got you this year, but barely. You can get ${mateFirst} back next season.`, `${MateFirst} finished ahead of you. I'd expect to hear about that from ${mateFirst} for a while.`])
         : one("m4", [`${MateFirst} carried you this year. You owe ${mateFirst} a thank you, and maybe dinner.`, `${MateFirst} did most of the work on this team. I'd be very nice to ${mateFirst} this offseason.`]), group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
@@ -315,14 +315,14 @@ function buildCards(ctx, me) {
     ] });
   }
   add({ id: "you-counts", say: me.p1 >= 1 ? one("c1", ["You won a race this year. Nobody can take that week away from you.", "You won a race. I hope you took a screenshot."])
-      : podiums >= 1 ? one("c2", ["You stood on the podium. Next year I want to see you on the top step.", "You got on the podium this year. I remember, because you told me."])
+      : podiums >= 1 ? one("c2", ["You stood on the podium. Next year I want to see you on the top step.", "You got on the podium this year. I hope you took a picture."])
       : one("c3", ["You didn't get a podium this year. There's plenty of room up there for you next season.", "You didn't get a podium. I'm saving you a spot for next year."]), group: "You", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", gets: podiums >= 1, rec: "relevant", steps: [
     say("You finished on the podium"),
     big(podiums, V.gold),
     say(plural(podiums, "time", "times")),
     wide(tiles(<><Tile k="Wins" v={me.p1} color={V.gold} /><Tile k="Podiums" v={podiums} color={V.pink} /><Tile k="Top 10s" v={podiums + me.top10} color={V.blue} /></>)),
   ] });
-  add({ id: "you-weeks", say: aboveAvg * 2 > myWeeks.length ? one("w1", ["You beat the average more often than not. That's a good season.", "Most weeks you were better than the league. I noticed."])
+  add({ id: "you-weeks", say: aboveAvg * 2 > myWeeks.length ? one("w1", ["You beat the average more often than not. That's a good season.", "Most weeks you were better than the league's average. Nice work."])
       : "The league's average beat you more weeks than you beat the average. I know you've got better weeks in you.", group: "You", name: "Your score each week against the league's average", who: "Players who finished in the top 12", gets: place <= 12, rec: "relevant", steps: [
     say("You beat the league's average in"),
     big(aboveAvg),
@@ -331,20 +331,20 @@ function buildCards(ctx, me) {
   ] });
   add({ id: "you-title", say: place === 1 ? "You finished on top. Enjoy the offseason, champ."
       : place <= 5 ? one("t1", ["You were in the fight for the title. I think you can win one.", "You were right there with the leaders. Next year I'm picking you to win."])
-      : one("t2", [`${firstOf(champ.name)} was a long way ahead of you. Don't feel bad, because ${firstOf(champ.name)} was a long way ahead of most of the league.`, "You weren't in the title fight this year. Neither was I, so we can sit together."]), group: "You", name: "How close you came to the player championship", who: "The top 5", gets: place <= 5, rec: "relevant", steps: [
+      : one("t2", [`${firstOf(champ.name)} was a long way ahead of you. Next year is a new season.`, "You weren't in the title fight this year. I'd like to see you in the title fight next year."]), group: "You", name: "How close you came to the player championship", who: "The top 5", gets: place <= 5, rec: "relevant", steps: [
     say(place === 1 ? "You won the player championship by" : `${firstOf(champ.name)} won the player championship. You finished`),
     big(place === 1 ? champ.pts - second.pts : champ.pts - me.pts, V.gold),
     say(place === 1 ? "points" : "points behind"),
     wide(<FightRows items={withMe(playerRows.slice(0, 5), V.gold)} color={V.gold} />),
   ] });
-  add({ id: "you-top12", say: place <= 12 ? (me.pts - p13.pts <= 10 ? "You made the top 12, and you cut that close. I was nervous for you." : "You made the top 12 with room to spare. Well done.")
+  add({ id: "you-top12", say: place <= 12 ? (me.pts - p13.pts <= 10 ? "You made the top 12, and you cut that close. Please don't do that to me again." : "You made the top 12 with room to spare. Well done.")
       : (p12.pts - me.pts <= 10 ? "You missed the top 12 by that much. I know that one hurts." : "The top 12 was out of reach this year. You've got a target for next season."), group: "You", name: "You and the top 12 line", who: "Places 9 to 15", gets: place >= 9 && place <= 15, rec: "relevant", steps: [
     say(place <= 12 ? "You made the top 12 by" : "You missed the top 12 by"),
     big(place <= 12 ? me.pts - p13.pts : p12.pts - me.pts, place <= 12 ? V.green : V.pink),
     say("points"),
     wide(<FightRows items={withMe(playerRows.slice(8, 15), V.pink)} color={V.pink} cut={12} cutLabel={"↑ Top 12"} />),
   ] });
-  if (lastYear) add({ id: "you-last-year", say: lastYear.place > place ? one("y1", ["You moved up from last year. I noticed, and I'm proud of you.", "You finished higher than last year. Whatever you changed, keep doing that."])
+  if (lastYear) add({ id: "you-last-year", say: lastYear.place > place ? one("y1", ["You moved up from last year. I'm proud of you.", "You finished higher than last year. Whatever you changed, keep doing that."])
       : lastYear.place < place ? one("y2", ["You dropped from last year. I still believe in you, and I'm going to remind you about this drop.", "Last year went better for you. I'm not worried, but I am going to bring this up."])
       : "You finished in the same place as last year. At least you're consistent.", group: "You", name: "This year's place against last year's", who: "Returning players. A rookie has no last year.", gets: true, rec: "relevant", steps: [
     say(`Last year you finished P${lastYear.place}.`),
@@ -377,9 +377,9 @@ function buildCards(ctx, me) {
       say(`in the ${DIV[myDiv]}`),
       wide(<FightRows items={divRows.map((r, i) => tRow(r, i, myDiv))} color={V.blue} />),
     ] });
-    add({ id: "team-next", say: goesUp ? "You're going up. The Championship Division is harder, so enjoy this while you can."
-        : goesDown ? "You're going down. The Second Division is a good place to win some matchups and come back up."
-        : myDiv === "championship" ? "You're staying in the Championship Division. That's harder than people think."
+    add({ id: "team-next", say: goesUp ? "You're going up. Enjoy this, because you earned the move."
+        : goesDown ? "You're going down. I want to see you come back up."
+        : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
         : "You're staying in the Second Division. Promotion is there for you next year.", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
       pic(team, 96, goesUp ? V.green : null),
       goesUp ? say("Your team is promoted.") : goesDown ? say("Your team is relegated.") : null,
@@ -389,7 +389,7 @@ function buildCards(ctx, me) {
       say("*Teams pending"),
     ] });
     const nearLine = (myDiv === "championship" && (ti <= 1 || (ti >= 6 && ti <= 9))) || (myDiv === "second" && ti >= 2 && ti <= 5);
-    add({ id: "team-line", say: one("l1", ["Those are your team's championship points. You two fought for every one of them.", "Your team earned those points one matchup at a time. I watched every week."]), group: "Your team", name: "Your team's champ points after each race", who: "Teams that finished next to a line: the title, promotion or relegation", gets: nearLine, rec: "relevant", steps: [
+    add({ id: "team-line", say: one("l1", ["Those are your team's championship points. You two fought for every one of them.", "Your team earned those points one matchup at a time."]), group: "Your team", name: "Your team's champ points after each race", who: "Teams that finished next to a line: the title, promotion or relegation", gets: nearLine, rec: "relevant", steps: [
       say("Your team scored"),
       big(team.pts),
       say("championship points"),
@@ -402,7 +402,7 @@ function buildCards(ctx, me) {
         say(`of ${seasonTeam.weeks.length} matchups`),
         wide(<RecordStrip weeks={seasonTeam.weeks} />),
       ] });
-      add({ id: "team-scoring", say: avgRank <= 8 ? "Your team could score. Not many teams in the league scored like yours." : "Your team's scoring was in the pack. A few more big weeks would change that number.", group: "Your team", name: "Your team's scoring average against all 24", who: "The eight highest scoring teams", gets: avgRank <= 8, rec: "relevant", steps: [
+      add({ id: "team-scoring", say: avgRank <= 8 ? "Your team could score. That average is one of the eight best in the league." : "Your team's scoring was in the pack. A few more big weeks would change that number.", group: "Your team", name: "Your team's scoring average against all 24", who: "The eight highest scoring teams", gets: avgRank <= 8, rec: "relevant", steps: [
         say("Your team averaged"),
         big(seasonTeam.avgRaw.toFixed(1), V.blue),
         say(`points a week, ${ordinal(avgRank)} of ${byAvg.length} teams`),
@@ -426,7 +426,7 @@ function buildCards(ctx, me) {
   ] });
   const winner = (id, t, title, mineLine, line, who, gets) => add({ id, group: "Champs", name: title, who, gets, rec: "all",
     say: id === "champ-team" ? (t.id === me.teamId ? "Your team is the best in the league. Congratulations to you both." : "They were the best team in the league this year. Congratulations to them.")
-      : (t.id === me.teamId ? "Your team won the Second Division. I'll see you in the Championship Division." : "They won the Second Division. They'll be in the Championship Division next year."),
+      : (t.id === me.teamId ? "Your team won the Second Division. Congratulations to you both." : "They won the Second Division. Congratulations to them."),
     steps: [
     say(t.id === me.teamId ? mineLine : line),
     pic(t, 110, V.gold),
@@ -436,13 +436,13 @@ function buildCards(ctx, me) {
   ] });
   if (C[0]) winner("champ-team", C[0], "World Team Champion", "Your team is the World Team Champion.", "The World Team Champion is", "Every player", true);
   if (S[0]) winner("champ-second", S[0], "Second Division winner", "Your team won the Second Division.", "The Second Division was won by", "Players in the Second Division", myDiv === "second");
-  add({ id: "champ-updown", say: goesUp ? "Your team is on the first list. Congratulations." : goesDown ? "Your team is on the second list. I'm sorry, and I'll see you back up here soon." : "Your team isn't going anywhere. Wish these teams luck.", group: "Champs", name: "Who goes up and who goes down", who: "Players on a team that moves", gets: !!(goesUp || goesDown), rec: "all", steps: [
+  add({ id: "champ-updown", say: goesUp ? "Your team is on the first list. Congratulations." : goesDown ? "Your team is on the second list. I'm sorry, and I hope you come back up soon." : "Your team isn't going anywhere. Wish these teams luck.", group: "Champs", name: "Who goes up and who goes down", who: "Players on a team that moves", gets: !!(goesUp || goesDown), rec: "all", steps: [
     say("Going up to the Championship Division"),
     wide(logoList(up)),
     say("Going down to the Second Division"),
     wide(logoList(down)),
   ] });
-  add({ id: "champ-top12", say: place <= 12 ? "You're on this list. I'll tell you what the top 12 get in the offseason." : "This is the list to be on. I want to see your name here next year.", group: "Champs", name: "The top 12", who: "The top 12", gets: place <= 12, rec: "all", steps: [
+  add({ id: "champ-top12", say: place <= 12 ? "You're on this list. The top 12 get a special status, to be revealed going into the offseason." : "This is the list to be on. I want to see your name here next year.", group: "Champs", name: "The top 12", who: "The top 12", gets: place <= 12, rec: "all", steps: [
     say(place <= 12 ? "You are in the top 12." : "These players finished in the"),
     sign("Top 12"),
     wide(<FightRows items={playerRows.slice(0, 12).map(r => pRow(r, V.gold))} color={V.gold} />),
@@ -455,7 +455,7 @@ function buildCards(ctx, me) {
     say("points a week"),
     wide(<ScoreBars items={byAvg.map(r => ({ id: r.id, name: r.short, logo: r.logo, v: r.avgRaw }))} color={V.gold} mineId={me.teamId} />),
   ] });
-  if (byRecord[0]) add({ id: "champ-record", say: byRecord[0].id === me.teamId ? "Your team had the best record in the league. Well done, both of you." : "Nobody won more matchups than they did. I'm a little jealous.", group: "Champs", name: "Best record of the season", who: "Players on that team", gets: byRecord[0].id === me.teamId, rec: "no", steps: [
+  if (byRecord[0]) add({ id: "champ-record", say: byRecord[0].id === me.teamId ? "Your team had the best record in the league. Well done, both of you." : "That was the best record in the league. I'm a little jealous.", group: "Champs", name: "Best record of the season", who: "Players on that team", gets: byRecord[0].id === me.teamId, rec: "no", steps: [
     say(byRecord[0].id === me.teamId ? "Your team had the best record of the season." : "The best record of the season belonged to"),
     pic(byRecord[0], 96, V.gold),
     sign(byRecord[0].name),
