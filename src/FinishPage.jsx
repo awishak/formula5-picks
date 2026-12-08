@@ -1682,3 +1682,7 @@ export default function FinishPage({ currentUser, view, initialCard = 0, onExit,
     </>
   );
 }
+
+// Shared with the deck checker in SeasonDeck.jsx, so the end of year cards are
+// drawn by the same graphics as the odds deck.
+export { Face as FinFace, Logo as FinLogo, FightRows, Duel, DeltaBars, Tile, ScoreBars, CSS as FINISH_CSS, zoneTone };

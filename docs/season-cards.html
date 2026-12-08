@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F5 End of Year Cards</title>
+<meta name="claude:search" content="A picker for the Formula 5 end of year card set. Each candidate card has a neon sketch of its graphic and three marks, All, Relevant to player and No, plus a note box. Dark Vegas neon look with pink, blue and gold tubes. Also a card chooser, deck planner or season recap ballot.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;
+  --bg:#07070c;--bg2:#0e0e17;--bg3:#151521;--bg4:#1d1d2b;
+  --blue:#00d9ff;--pink:#ff2d95;--purple:#b14aff;
+  --green:#2fff9b;--red:#ff3b5c;--gold:#ffc93c;
+  --text:#f2f2f7;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.16);
+  --fm:'Monoton',cursive;--fd:'Encode Sans Semi Condensed',sans-serif;--fn:'Chakra Petch',sans-serif;--fb:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--fb)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 90px}
+.glow{--c:var(--blue);color:var(--c);text-shadow:0 0 2px var(--c),0 0 10px color-mix(in srgb,var(--c) 80%,transparent),0 0 28px color-mix(in srgb,var(--c) 40%,transparent)}
+.edge{--c:var(--blue);border:1.5px solid var(--c);box-shadow:inset 0 0 10px color-mix(in srgb,var(--c) 20%,transparent),0 0 8px color-mix(in srgb,var(--c) 40%,transparent),0 0 26px color-mix(in srgb,var(--c) 20%,transparent)}
+h1{font:400 clamp(28px,8vw,50px)/1.2 var(--fm);margin:0 0 14px;--c:var(--pink);animation:flick 7s infinite steps(1,end)}
+@keyframes flick{0%,100%{opacity:1}41%{opacity:1}42%{opacity:.55}43%{opacity:1}77%{opacity:.75}78%{opacity:1}}
+.tally{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0;margin-bottom:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.tile{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--border2)}
+.tile b{font:700 24px/1 var(--fn)}
+.tile span{font:600 13px var(--fd);letter-spacing:.08em;text-transform:uppercase}
+#sv{font:600 13px var(--fd);letter-spacing:.08em;text-transform:uppercase;margin-left:auto}
+h2{display:inline-block;font:600 22px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;margin:30px 0 4px;padding:10px 16px;border-radius:14px}
+.row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--border)}
+h2 + .row{border-top:0}
+.stage{height:170px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;padding:12px}
+.stage svg{width:100%;height:100%}
+h3{font:600 22px/1.1 var(--fd);letter-spacing:.02em;margin:0 0 8px;text-wrap:balance}
+.who{display:inline-block;font:600 13px/1.35 var(--fb);color:#06060a;background:var(--gold);border-radius:10px;padding:5px 10px;margin:0 0 12px}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.mk button{position:relative;font:600 14px var(--fd);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);cursor:pointer;transition:transform .12s}
+.mk button:active{transform:scale(.94)}
+.mk button.rec::after{content:"Claude's pick";position:absolute;left:50%;top:-9px;transform:translateX(-50%);white-space:nowrap;font:700 10px var(--fb);letter-spacing:.04em;text-transform:none;color:#06060a;background:var(--text);border-radius:999px;padding:1px 7px}
+.mk button[aria-pressed="true"][data-p="all"]{color:#04120b;background:var(--green);border-color:var(--green);box-shadow:0 0 16px var(--green)}
+.mk button[aria-pressed="true"][data-p="relevant"]{color:#06060a;background:var(--blue);border-color:var(--blue);box-shadow:0 0 16px var(--blue)}
+.mk button[aria-pressed="true"][data-p="no"]{color:#fff;background:var(--pink);border-color:var(--pink);box-shadow:0 0 16px var(--pink)}
+.meta{min-width:0;padding-top:6px}
+.meta input{width:100%;max-width:440px;font:400 15px var(--fb);color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:9px 12px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.draw{stroke-dasharray:var(--n,400);stroke-dashoffset:var(--n,400);animation:draw 1.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.up{transform-box:fill-box;transform-origin:center bottom;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes up{from{transform:scaleY(0)}}
+.pulse{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);gap:12px}.stage{height:150px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="glow" style="--c:var(--pink)">END OF YEAR CARDS</h1>
+  <div class="tally">
+    <div class="tile"><b id="nAll" class="glow" style="--c:var(--green)">0</b><span>All</span></div>
+    <div class="tile"><b id="nRel" class="glow" style="--c:var(--blue)">0</b><span>Relevant to player</span></div>
+    <div class="tile"><b id="nNo" class="glow" style="--c:var(--pink)">0</b><span>No</span></div>
+    <div class="tile"><b id="nOpen" class="glow" style="--c:var(--gold)">0</b><span>Unmarked</span></div>
+    <span id="sv" aria-live="polite"></span>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+// Each card: id, name, who (the players "Relevant to player" would mean), rec (Claude's pick), g (sketch).
+const GROUPS = [
+  { name: "You", c: "var(--pink)", cards: [
+    { id: "you-place", name: "You finished in this place", who: "Every player", rec: "all", g: "place" },
+    { id: "you-teammate", name: "You against your teammate", who: "Every player", rec: "all", g: "duel" },
+    { id: "you-counts", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", rec: "relevant", g: "tiles" },
+    { id: "you-weeks", name: "Your score each week against the league's average", who: "Players who finished in the top 12", rec: "relevant", g: "delta" },
+    { id: "you-title", name: "How close you came to the player championship", who: "Players who still had a chance of 1st with two weeks left", rec: "relevant", g: "rowsTop" },
+    { id: "you-top12", name: "You finished in the top 12", who: "The top 12, and the players within three places of it", rec: "relevant", g: "rowsCut" },
+    { id: "you-last-year", name: "This year's place against last year's", who: "Returning players. A rookie has no last year.", rec: "relevant", g: "track" },
+    { id: "you-odds", name: "Your odds two weeks ago against what happened", who: "Players whose odds sat between 15% and 85%", rec: "relevant", g: "odds" },
+    { id: "you-boxbox", name: "Your BOX BOX record", who: "Players who won more BOX BOX weeks than they lost", rec: "no", g: "strip" },
+    { id: "you-best-week", name: "Your best week", who: "Players with a week in the top 3", rec: "no", g: "cup" },
+    { id: "you-last", name: "You finished in last place", who: "The player in last place", rec: "relevant", g: "rowsLast" },
+  ]},
+  { name: "Your team", c: "var(--blue)", cards: [
+    { id: "team-place", name: "Your team finished in this place in its division", who: "Every player", rec: "all", g: "rowsZone" },
+    { id: "team-next", name: "Promoted or relegated, and the division your team starts next season in. Teams pending.", who: "Every player", rec: "all", g: "ladder" },
+    { id: "team-line", name: "Your team's champ points after each race", who: "Teams in a fight for the title, promotion or relegation in the last two weeks", rec: "relevant", g: "line" },
+    { id: "team-record", name: "Your team's record, week by week", who: "Teams with a winning record", rec: "relevant", g: "strip" },
+    { id: "team-scoring", name: "Your team's scoring average against all 24", who: "The eight highest scoring teams", rec: "relevant", g: "bars" },
+    { id: "team-halves", name: "Your team's first half against its second half", who: "Teams that moved four places or more between halves", rec: "no", g: "halves" },
+  ]},
+  { name: "Champs", c: "var(--gold)", cards: [
+    { id: "champ-driver", name: "World Driver Champion, with Watch the celebration video", who: "Every player", rec: "all", g: "video" },
+    { id: "champ-team", name: "World Team Champion", who: "Every player", rec: "all", g: "team" },
+    { id: "champ-second", name: "Second Division winner", who: "Players in the Second Division", rec: "all", g: "team" },
+    { id: "champ-updown", name: "Who goes up and who goes down", who: "Players on a team that moves", rec: "all", g: "ladder" },
+    { id: "champ-top12", name: "The top 12", who: "The top 12", rec: "all", g: "rowsCut" },
+    { id: "champ-scoring", name: "Highest scoring team of the season", who: "Players on that team", rec: "all", g: "bars" },
+    { id: "champ-record", name: "Best record of the season", who: "Players on that team", rec: "no", g: "strip" },
+    { id: "champ-song", name: "Harold at the Hut plays on the last card", who: "Every player", rec: "all", g: "song" },
+  ]},
+];
+
+// Sketches of each card's graphic, in the app's colours. Shapes only: no numbers are drawn.
+const B = "#00d9ff", P = "#ff2d95", G = "#ffc93c", GR = "#2fff9b", T = "#f2f2f7", D = "#2a2a3d";
+const svg = inner => `<svg viewBox="0 0 280 150" aria-hidden="true">${inner}</svg>`;
+const rows = (lit, cut, tone) => {
+  let s = "";
+  for (let i = 0; i < 6; i++) {
+    const y = 10 + i * 22, on = i === lit, c = tone ? tone[i] : (on ? P : D);
+    s += `<circle cx="22" cy="${y + 8}" r="8" fill="${on ? c : "#1d1d2b"}" stroke="${c}" stroke-width="1.5"/>`;
+    s += `<rect class="grow" style="animation-delay:${i * 70}ms" x="40" y="${y + 2}" width="${on ? 150 : 120 - i * 6}" height="12" rx="6" fill="${c}" opacity="${on || tone ? 1 : .9}"/>`;
+    s += `<rect x="232" y="${y + 2}" width="32" height="12" rx="4" fill="${on ? T : D}"/>`;
+    if (cut === i) s += `<line x1="8" x2="272" y1="${y + 19.5}" y2="${y + 19.5}" stroke="${G}" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  }
+  return svg(s);
+};
+const SK = {
+  place: () => svg(`<circle cx="70" cy="75" r="44" fill="#151521" stroke="${P}" stroke-width="3" class="pulse"/><circle cx="70" cy="62" r="15" fill="${P}"/><path d="M42 104a28 22 0 0 1 56 0" fill="${P}"/><text x="150" y="98" font-family="Chakra Petch" font-weight="700" font-size="64" fill="${T}">P</text><rect x="196" y="48" width="56" height="52" rx="10" fill="none" stroke="${B}" stroke-width="3"/>`),
+  duel: () => svg(`<circle cx="34" cy="40" r="20" fill="#151521" stroke="${P}" stroke-width="3"/><circle cx="246" cy="40" r="20" fill="#151521" stroke="${B}" stroke-width="3"/><rect class="grow" x="20" y="78" width="150" height="20" rx="10" fill="${P}"/><rect x="174" y="78" width="86" height="20" rx="10" fill="${B}"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i => `<rect x="${20 + i * 20.5}" y="114" width="16" height="16" rx="4" fill="${[0,1,3,4,6,7,10].includes(i) ? P : B}"/>`).join("")}`),
+  tiles: () => svg([P, G, B].map((c, i) => `<rect x="${14 + i * 88}" y="30" width="76" height="90" rx="14" fill="#151521" stroke="${c}" stroke-width="2.5"/><rect x="${32 + i * 88}" y="50" width="40" height="34" rx="6" fill="${c}"/><rect x="${28 + i * 88}" y="98" width="48" height="8" rx="4" fill="${T}"/>`).join("")),
+  delta: () => svg(`<line x1="10" x2="270" y1="78" y2="78" stroke="${T}" stroke-width="1.5"/>` + [30,-18,44,12,-30,52,20,-10,36,-22,48,26].map((h, i) => `<rect class="up" style="animation-delay:${i * 50}ms" x="${14 + i * 21.5}" y="${h > 0 ? 78 - h : 78}" width="15" height="${Math.abs(h)}" rx="3" fill="${h > 0 ? GR : P}"/>`).join("") + `<path d="M118 14h14v8a7 7 0 0 1-14 0z" fill="${G}"/><path d="M225 14h14v8a7 7 0 0 1-14 0z" fill="${G}"/>`),
+  rowsTop: () => rows(1, -1),
+  rowsCut: () => rows(3, 3),
+  rowsLast: () => rows(5, -1),
+  rowsZone: () => rows(2, -1, [GR, GR, B, B, G, P]),
+  track: () => svg(`<line x1="24" x2="256" y1="80" y2="80" stroke="${D}" stroke-width="8" stroke-linecap="round"/><line x1="96" x2="96" y1="52" y2="108" stroke="${T}" stroke-width="2" stroke-dasharray="5 5"/><path class="draw" style="--n:100" d="M96 80H188" stroke="${GR}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="188" cy="80" r="15" fill="${GR}" class="pulse"/><circle cx="96" cy="80" r="9" fill="#151521" stroke="${T}" stroke-width="2.5"/>`),
+  odds: () => svg(`<circle cx="74" cy="75" r="46" fill="none" stroke="${D}" stroke-width="12"/><circle class="draw" style="--n:290" cx="74" cy="75" r="46" fill="none" stroke="${B}" stroke-width="12" stroke-linecap="round" stroke-dasharray="190 290" transform="rotate(-90 74 75)"/><path d="M150 75h34m-12-12 12 12-12 12" stroke="${T}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="230" cy="75" r="30" fill="${GR}"/><path d="M216 76l10 10 20-22" stroke="#04120b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  strip: () => svg([1,1,0,1,2,1,0,1,1,0,1,1].map((v, i) => `<rect class="up" style="animation-delay:${i * 50}ms" x="${12 + i * 21.5}" y="52" width="17" height="46" rx="5" fill="${v === 1 ? GR : v === 0 ? P : D}"/>`).join("")),
+  cup: () => svg(`<path d="M104 30h72v30a36 36 0 0 1-72 0z" fill="${G}" class="pulse"/><path d="M104 38H86a18 18 0 0 0 20 22M176 38h18a18 18 0 0 1-20 22" stroke="${G}" stroke-width="6" fill="none"/><rect x="132" y="94" width="16" height="18" fill="${G}"/><rect x="112" y="112" width="56" height="12" rx="4" fill="${G}"/>`),
+  ladder: () => svg([[GR, 22, -1], [B, 64, 0], [P, 106, 1]].map(([c, y, d]) => `<rect x="20" y="${y}" width="170" height="28" rx="10" fill="#151521" stroke="${c}" stroke-width="2.5"/><rect x="32" y="${y + 9}" width="${d === 0 ? 110 : 80}" height="10" rx="5" fill="${c}"/>`).join("") + `<path class="pulse" d="M222 118V36m-14 16 14-16 14 16" stroke="${GR}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 36v82m-10-14 10 14 10-14" stroke="${P}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  line: () => svg(`<path d="M14 120 50 104 86 110 122 86 158 90 194 62 230 66 266 48" stroke="${D}" stroke-width="4" fill="none"/><path d="M14 128 50 118 86 96 122 100 158 70 194 74 230 44 266 26" class="draw" style="--n:330" stroke="${P}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="266" cy="26" r="8" fill="${P}" class="pulse"/>`),
+  bars: () => svg([44,50,58,64,70,80,92,100,112,124].map((h, i) => `<rect class="up" style="animation-delay:${i * 50}ms" x="${14 + i * 26}" y="${136 - h}" width="19" height="${h}" rx="4" fill="${i === 7 ? P : D}"/>`).join("")),
+  halves: () => svg(`<rect x="24" y="30" width="96" height="90" rx="14" fill="#151521" stroke="${D}" stroke-width="2.5"/><rect x="160" y="30" width="96" height="90" rx="14" fill="#151521" stroke="${B}" stroke-width="2.5"/><rect class="up" x="48" y="72" width="48" height="36" rx="6" fill="${D}"/><rect class="up" x="184" y="46" width="48" height="62" rx="6" fill="${B}"/><path d="M128 75h24m-9-9 9 9-9 9" stroke="${T}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  video: () => svg(`<rect x="34" y="14" width="212" height="122" rx="14" fill="#151521" stroke="${G}" stroke-width="2.5"/><circle cx="140" cy="64" r="26" fill="none" stroke="${T}" stroke-width="3"/><rect x="118" y="56" width="44" height="14" rx="5" fill="${B}"/><circle cx="214" cy="106" r="18" fill="${G}" class="pulse"/><path d="M208 96v20l16-10z" fill="#07070c"/><rect x="48" y="112" width="92" height="12" rx="6" fill="url(#foil)"/><defs><linearGradient id="foil"><stop offset="0" stop-color="${G}"/><stop offset=".5" stop-color="${P}"/><stop offset="1" stop-color="${B}"/></linearGradient></defs>`),
+  team: () => svg(`<rect x="34" y="14" width="212" height="122" rx="14" fill="#151521" stroke="${G}" stroke-width="2.5"/><rect x="110" y="26" width="60" height="44" rx="10" fill="${G}" class="pulse"/><circle cx="104" cy="98" r="18" fill="#151521" stroke="${P}" stroke-width="3"/><circle cx="176" cy="98" r="18" fill="#151521" stroke="${B}" stroke-width="3"/>`),
+  song: () => svg(`<g style="transform-origin:96px 75px;animation:spin 4s linear infinite"><circle cx="96" cy="75" r="54" fill="#151521" stroke="${P}" stroke-width="3"/><circle cx="96" cy="75" r="36" fill="none" stroke="${D}" stroke-width="2"/><circle cx="96" cy="75" r="16" fill="${G}"/><circle cx="96" cy="52" r="3" fill="${T}"/></g>` + [26,48,34,60,40].map((h, i) => `<rect class="pulse" style="animation-delay:${i * 180}ms" x="${180 + i * 18}" y="${105 - h}" width="11" height="${h}" rx="5" fill="${B}"/>`).join("") + `<style>@keyframes spin{to{transform:rotate(360deg)}}</style>`),
+};
+
+const LS = "f5_season_cards_v1";
+const state = {}, els = {}, chain = {};
+let db = null;
+const ALL = GROUPS.flatMap(g => g.cards);
+const sv = document.getElementById("sv");
+function local(){ try { return JSON.parse(localStorage.getItem(LS) || "{}") } catch(e){ return {} } }
+function keep(){ try { localStorage.setItem(LS, JSON.stringify(state)) } catch(e){} }
+function tally(){
+  const n = { all: 0, relevant: 0, no: 0 };
+  ALL.forEach(c => { const p = state[c.id] && state[c.id].pick; if (n[p] !== undefined) n[p]++ });
+  nAll.textContent = n.all; nRel.textContent = n.relevant; nNo.textContent = n.no;
+  nOpen.textContent = ALL.length - n.all - n.relevant - n.no;
+}
+function paint(id){
+  const s = state[id] || {};
+  els[id].buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.p === s.pick ? "true" : "false"));
+  if (document.activeElement !== els[id].note) els[id].note.value = s.note || "";
+  tally();
+}
+function save(id){
+  keep();
+  if (!db) return;
+  sv.textContent = "Saving";
+  const c = ALL.find(x => x.id === id), s = state[id] || {};
+  const data = { card: c.name, pick: s.pick || "", note: s.note || "", at: new Date().toISOString() };
+  chain[id] = (chain[id] || Promise.resolve()).then(() => db.doc("picks/" + id).set(data))
+    .then(() => { sv.textContent = "Saved" }, () => { sv.textContent = "Not saved" });
+}
+function build(){
+  const list = document.getElementById("list");
+  GROUPS.forEach(g => {
+    const h = document.createElement("h2"); h.className = "edge glow"; h.style.setProperty("--c", g.c); h.textContent = g.name;
+    list.append(h);
+    g.cards.forEach(c => {
+      const row = document.createElement("div"); row.className = "row";
+      const stage = document.createElement("div"); stage.className = "stage"; stage.innerHTML = SK[c.g]();
+      const meta = document.createElement("div"); meta.className = "meta";
+      const h3 = document.createElement("h3"); h3.textContent = c.name;
+      const who = document.createElement("div"); who.className = "who"; who.textContent = "Relevant to: " + c.who;
+      const mk = document.createElement("div"); mk.className = "mk";
+      const buttons = [["all", "All"], ["relevant", "Relevant to player"], ["no", "No"]].map(([p, label]) => {
+        const b = document.createElement("button"); b.type = "button"; b.dataset.p = p; b.textContent = label;
+        if (c.rec === p) b.className = "rec";
+        b.addEventListener("click", () => {
+          const s = state[c.id] = Object.assign({ pick: "", note: "" }, state[c.id]);
+          s.pick = s.pick === p ? "" : p;
+          paint(c.id); save(c.id);
+        });
+        mk.append(b); return b;
+      });
+      const note = document.createElement("input"); note.type = "text"; note.setAttribute("aria-label", "Note on " + c.name);
+      let timer;
+      note.addEventListener("input", () => {
+        state[c.id] = Object.assign({ pick: "", note: "" }, state[c.id], { note: note.value });
+        keep(); clearTimeout(timer); timer = setTimeout(() => save(c.id), 700);
+      });
+      note.addEventListener("blur", () => { if (timer){ clearTimeout(timer); timer = null; save(c.id) } });
+      meta.append(h3, who, mk, note); row.append(stage, meta); list.append(row);
+      els[c.id] = { buttons, note };
+    });
+  });
+}
+function fill(src){
+  Object.keys(src || {}).forEach(id => {
+    if (!els[id]) return;
+    const d = src[id] || {};
+    state[id] = { pick: typeof d.pick === "string" ? d.pick : "", note: typeof d.note === "string" ? d.note : "" };
+    paint(id);
+  });
+}
+build(); fill(local()); tally();
+(async () => {
+  try {
+    db = await (window.claude && window.claude.use ? window.claude.use("db") : null) || null;
+    if (!db) return;
+    const snap = await db.collection("picks").get();
+    const got = {};
+    snap.docs.forEach(d => { got[d.id] = d.data() });
+    fill(got); keep();
+    Object.keys(state).forEach(id => { if (!got[id] && (state[id].pick || state[id].note)) save(id) });
+  } catch(e){}
+})();
+</script>
+</body>
+</html>

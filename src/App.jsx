@@ -20,6 +20,7 @@ import VegasHome from "./VegasHome.jsx";
 import SchedulePage from "./SchedulePage.jsx";
 import LeaguePage from "./LeaguePage.jsx";
 import FinishPage from "./FinishPage.jsx";
+import DeckChecker from "./SeasonDeck.jsx";
 import FinalPreview from "./FinalPreview.jsx";
 import ViewingAs from "./ViewingAs.jsx";
 import MorePage from "./MorePage.jsx";
@@ -842,7 +843,7 @@ function BottomNav({ active, onChange, hasSubmittedPicks }) {
 const PAGES = new Set([
   "home", "picks", "practice", "schedule", "results", "player-standings",
   "dashboard", "power", "hands1", "hands2", "hands3", "hands4", "hands5", "hands6", "hands7", "hands8", "home-v1", "schedule-v1", "team-standings", "team-standings-v1", "player-standings-v1", "division-trends", "players", "rules", "strategy",
-  "f1-calendar", "season-preview", "recaps", "admin", "recap", "paddock", "paddock-vegas", "league", "finish", "fights", "stretch", "final",
+  "f1-calendar", "season-preview", "recaps", "admin", "recap", "paddock", "paddock-vegas", "league", "finish", "fights", "deckcheck", "stretch", "final",
 ]);
 
 // ── Routing ──────────────────────────────────────────────
@@ -879,6 +880,7 @@ const ROUTES = [
   // The close races: where everyone can still finish. Linked from /teams and /players.
   { path: "/finish", page: "finish" },
   { path: "/fights", page: "fights" },
+  { path: "/deckcheck", page: "deckcheck" },
   { path: "/stretch", page: "stretch" },
   // The last-race previews: three decks and a page to choose one from.
   // Reached from the button at the top of Home and /schedule.
@@ -903,7 +905,7 @@ const PATH_FOR = Object.fromEntries(ROUTES.map(r => [r.page, r.path]));
 // Pages rebuilt on the Vegas look. They set their own ground and their own
 // header, so the light shell's logo bar and background have to get out of the
 // way or a dark page opens under a white block.
-const VEGAS_PAGES = new Set(["hands1", "hands2", "hands3", "hands4", "hands5", "hands6", "hands7", "hands8", "home", "vegas", "dashboard", "power", "schedule", "team-standings", "player-standings", "admin", "league", "finish", "fights"]);
+const VEGAS_PAGES = new Set(["hands1", "hands2", "hands3", "hands4", "hands5", "hands6", "hands7", "hands8", "home", "vegas", "dashboard", "power", "schedule", "team-standings", "player-standings", "admin", "league", "finish", "fights", "deckcheck"]);
 
 // A path in, a page and any parameter out.
 function readPath(pathname) {
@@ -1308,6 +1310,8 @@ export default function App() {
         {activePage === "league" && <LeaguePage currentUser={currentUser} />}
         {activePage === "finish" && <FinishPage currentUser={currentUser} />}
         {activePage === "fights" && <FinishPage currentUser={currentUser} view="fights" />}
+        {/* The deck checker for the end of year cards, linked from nowhere. */}
+        {activePage === "deckcheck" && <DeckChecker currentUser={currentUser} />}
         {/* The first-half schedule page, unrouted. */}
         {activePage === "schedule-v1" && <Schedule currentUser={currentUser} onNavigate={navigateTo} initialView={scheduleInitialView} />}
         {activePage === "rules" && <Rules />}
