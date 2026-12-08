@@ -11,7 +11,7 @@
 // f5_deckcheck_v1; nothing is written to the league.
 //
 // Nothing here scores anything: the tables are teamTable.js and playerTable.js.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase, selectAll } from "./supabaseClient";
 import { V, FM, display, numeric, label, body, card, textGlow, edgeGlow, VEGAS_CSS } from "./theme.vegas";
 import { buildTeamTable, ordinal, FIRST_H2_ROUND } from "./teamTable";
@@ -31,11 +31,49 @@ const LS = "f5_deckcheck_v1";
 const DIV = { championship: "Championship Division", second: "Second Division" };
 const noWrap = kids => kids;
 
-const big = (v, c = V.text, fs = 76) => (
-  <div style={{ ...numeric("hero", { fontSize: fs, color: c }), ...(c === V.text ? {} : textGlow(c, 0.8)), lineHeight: 1 }}>{v}</div>
-);
-const what = t => <div style={{ ...label({ fontSize: 13, color: V.text }), textAlign: "left", margin: "2px 0 -2px" }}>{t}</div>;
+// Every card has a plot (Andrew, 2026-12-08: "use wording that is more
+// personal ... 'you finished' and then their place in large numbers below. all
+// center justified ... reveal on each one, with an animation ... a kind of plot
+// to them"). A card is a list of steps, centred, and they arrive one after the
+// other once the card is on screen: the line in regular letters, then the big
+// number, then the graphic that backs it up. A tap plays it again.
+const PLOT_CSS = `
+@keyframes sdLine { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sdBig { 0% { opacity: 0; transform: scale(2.4); filter: blur(8px); } 60% { opacity: 1; transform: scale(.94); filter: none; } 100% { opacity: 1; transform: none; } }
+.sd-step { opacity: 0; }
+.sd-go .sd-step { animation: sdLine .5s ease-out var(--d, 0s) forwards; }
+.sd-go .sd-step.sd-big { animation: sdBig .6s cubic-bezier(.2, .9, .3, 1) var(--d, 0s) forwards; }
+@media (prefers-reduced-motion: reduce) { .sd-step { opacity: 1; animation: none !important; } }
+`;
+const STEP = 0.65;
+function Plot({ steps }) {
+  const ref = useRef(null);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setRun(1); return undefined; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setRun(r => r || 1); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const list = steps.filter(Boolean);
+  return (
+    <div ref={ref} key={run} className={run ? "sd-go" : undefined} onClick={() => setRun(r => r + 1)} style={{ ...card({ padding: "22px 14px 20px" }),
+      display: "grid", justifyItems: "center", gap: 10, textAlign: "center", cursor: "pointer" }}>
+      {list.map((st, i) => (
+        <div key={i} className={`sd-step${st.big ? " sd-big" : ""}`} style={{ "--d": `${i * STEP}s`, width: st.wide ? "100%" : undefined, textAlign: st.wide ? "left" : "center" }}>{st.el}</div>
+      ))}
+    </div>
+  );
+}
+// The three kinds of step: a line in regular letters, the big number, a graphic.
+const say = t => ({ el: <div style={{ ...body("body", { fontSize: 19, color: V.text, lineHeight: 1.3 }) }}>{t}</div> });
+const big = (v, c = V.green, fs = 84) => ({ big: true, el: <div style={{ ...numeric("hero", { fontSize: fs, color: c }), ...textGlow(c, 0.8), lineHeight: 1 }}>{v}</div> });
+const sign = (t, c = V.gold) => ({ big: true, el: <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(c, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{t}</div> });
+const show = el => ({ el });
+const wide = el => ({ wide: true, el });
 const tiles = kids => <div style={{ display: "flex", gap: 8 }}>{kids}</div>;
+const plural = (n, one, many) => (n === 1 ? one : many);
 
 // Champ points after each race, one line a team in the division, the reader's lit.
 function PointsLines({ rows, mineId }) {
@@ -119,24 +157,8 @@ function buildCards(ctx, me) {
   const half = r => (r.w || 0) + (r.d || 0) / 2;
   const byRecord = season.slice().sort((a, b) => half(b) - half(a) || b.avgRaw - a.avgRaw);
   const champ = playerRows[0];
-  const teamCard = (t, tag) => (
-    <div style={{ ...card({ padding: "18px 12px" }), ...edgeGlow(V.gold, 0.6), display: "grid", justifyItems: "center", gap: 8, textAlign: "center" }}>
-      <Logo src={t.logo} name={t.name} size={110} glow={V.gold} />
-      <div style={{ ...display("h1", { fontSize: 26, color: V.text }), textTransform: "uppercase", lineHeight: 1.1 }}>{t.name}</div>
-      <FoilTag size={14}>{tag}</FoilTag>
-      <div style={{ display: "flex", gap: 18, marginTop: 4 }}>
-        {facesOf(t).map(p => (
-          <span key={p.id} style={{ display: "grid", justifyItems: "center", gap: 3 }}>
-            <Face src={p.photo} name={p.name} size={64} ring={V.gold} />
-            <span style={{ ...display("chip", { fontSize: 14, color: V.text }) }}>{p.name}</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-  const logoList = (rows, color, tag) => (
-    <div style={{ ...card({ padding: "12px 10px" }), display: "grid", gap: 10 }}>
-      <div style={{ textAlign: "center" }}>{tag}</div>
+  const logoList = rows => (
+    <div>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(rows.length, 5)}, minmax(0, 1fr))`, gap: 6 }}>
         {rows.map(r => (
           <span key={r.id} style={{ display: "grid", justifyItems: "center", gap: 3, textAlign: "center", padding: "6px 2px", borderRadius: 10,
@@ -150,98 +172,172 @@ function buildCards(ctx, me) {
   );
 
   const cards = [];
-  const add = c => cards.push(c);
+  const add = c => cards.push({ ...c, body: <Plot steps={c.steps} /> });
+  const mateFirst = mate ? firstOf(mate.name) : "";
+  const p12 = playerRows[11], p13 = playerRows[12], second = playerRows[1];
+  const aboveAvg = myWeeks.filter(w => w.score > w.avg).length;
+  const avgRank = byAvg.findIndex(r => r.id === me.teamId) + 1;
+  const pic = (t, size = 96, glow = V.green) => show(<Logo src={t.logo} name={t.name} size={size} glow={glow} />);
+  const faces = t => show(
+    <div style={{ display: "flex", gap: 18, justifyContent: "center" }}>
+      {facesOf(t).map(p => (
+        <span key={p.id} style={{ display: "grid", justifyItems: "center", gap: 3 }}>
+          <Face src={p.photo} name={p.name} size={64} ring={V.gold} />
+          <span style={{ ...display("chip", { fontSize: 14, color: V.text }) }}>{p.name}</span>
+        </span>
+      ))}
+    </div>
+  );
 
   // You
-  add({ id: "you-place", group: "You", name: "You finished in this place", who: "Every player", gets: true, rec: "all", body: (
-    <div style={{ display: "grid", justifyItems: "center", gap: 10 }}>
-      <Face src={me.photo} name={me.name} size={148} ring={V.green} glow />
-      <div style={{ ...display("h1", { fontSize: 26, color: V.text }), textTransform: "uppercase" }}>{me.name}</div>
-      {big(`P${place}`, V.green)}
-      {place === 1 ? <FoilTag size={14}>World Driver Champion</FoilTag> : place <= 12 ? <FoilTag size={14}>Top 12</FoilTag> : null}
-      <div style={{ width: "100%" }}>{tiles(<><Tile k="Points" v={me.pts} /><Tile k="Points a race" v={me.avg.toFixed(1)} /><Tile k="Players" v={n} /></>)}</div>
-    </div>
-  ) });
-  if (duel) add({ id: "you-teammate", group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all",
-    body: <Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big /> });
-  add({ id: "you-counts", group: "You", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", gets: podiums >= 1, rec: "relevant",
-    body: tiles(<><Tile k="Wins" v={me.p1} color={V.gold} /><Tile k="Podiums" v={podiums} color={V.pink} /><Tile k="Top 10s" v={podiums + me.top10} color={V.blue} /></>) });
-  add({ id: "you-weeks", group: "You", name: "Your score each week against the league's average", who: "Players who finished in the top 12", gets: place <= 12, rec: "relevant",
-    body: <DeltaBars weeks={myWeeks} /> });
-  add({ id: "you-title", group: "You", name: "How close you came to the player championship", who: "The top 5", gets: place <= 5, rec: "relevant",
-    body: <FightRows items={withMe(playerRows.slice(0, 5), V.gold)} color={V.gold} /> });
-  add({ id: "you-top12", group: "You", name: "You and the top 12 line", who: "Places 9 to 15", gets: place >= 9 && place <= 15, rec: "relevant",
-    body: <FightRows items={withMe(playerRows.slice(8, 15), V.pink)} color={V.pink} cut={12} cutLabel={"↑ Top 12"} /> });
-  if (lastYear) add({ id: "you-last-year", group: "You", name: "This year's place against last year's", who: "Returning players. A rookie has no last year.", gets: true, rec: "relevant",
-    body: tiles(<><Tile k={String(LAST_YEAR)} v={`P${lastYear.place}`} /><Tile k="2026" v={`P${place}`} color={V.green} />
-      <Tile k={lastYear.place > place ? "Up" : lastYear.place < place ? "Down" : "Held"} v={Math.abs(lastYear.place - place)} color={lastYear.place >= place ? V.green : V.pink} /></>) });
-  if (bestW) add({ id: "you-best-week", group: "You", name: "Your best week", who: "Players with a week in the top 3", gets: myWeeks.some(w => w.place <= 3), rec: "no",
-    body: tiles(<><Tile k={RACE_LABEL[bestW.round] || `Round ${bestW.round}`} v={bestW.score} color={V.gold} /><Tile k="That week" v={`P${bestW.place}`} /></>) });
-  add({ id: "you-last", group: "You", name: "You finished in last place", who: "The player in last place", gets: place === n, rec: "relevant",
-    body: <FightRows items={withMe(playerRows.slice(-5), V.blue)} color={V.blue} /> });
+  add({ id: "you-place", group: "You", name: "You finished in this place", who: "Every player", gets: true, rec: "all", steps: [
+    show(<Face src={me.photo} name={me.name} size={132} ring={V.green} glow />),
+    say("You finished"),
+    big(`P${place}`),
+    say(`out of ${n} players`),
+    place === 1 ? show(<FoilTag size={14}>World Driver Champion</FoilTag>) : place <= 12 ? show(<FoilTag size={14}>Top 12</FoilTag>) : null,
+    wide(tiles(<><Tile k="Points" v={me.pts} /><Tile k="Points a race" v={me.avg.toFixed(1)} /></>)),
+  ] });
+  if (duel) {
+    const gap = me.pts - mate.pts;
+    add({ id: "you-teammate", group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
+      say(gap > 0 ? `You finished ahead of ${mateFirst} by` : gap < 0 ? `You finished behind ${mateFirst} by` : `You and ${mateFirst} finished`),
+      gap === 0 ? sign("Level", V.blue) : big(Math.abs(gap), gap > 0 ? V.green : V.pink),
+      gap === 0 ? null : say(plural(Math.abs(gap), "point", "points")),
+      wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big />),
+    ] });
+  }
+  add({ id: "you-counts", group: "You", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", gets: podiums >= 1, rec: "relevant", steps: [
+    say("You finished on the podium"),
+    big(podiums, V.gold),
+    say(plural(podiums, "time", "times")),
+    wide(tiles(<><Tile k="Wins" v={me.p1} color={V.gold} /><Tile k="Podiums" v={podiums} color={V.pink} /><Tile k="Top 10s" v={podiums + me.top10} color={V.blue} /></>)),
+  ] });
+  add({ id: "you-weeks", group: "You", name: "Your score each week against the league's average", who: "Players who finished in the top 12", gets: place <= 12, rec: "relevant", steps: [
+    say("You beat the league's average in"),
+    big(aboveAvg),
+    say(`of ${myWeeks.length} weeks`),
+    wide(<DeltaBars weeks={myWeeks} />),
+  ] });
+  add({ id: "you-title", group: "You", name: "How close you came to the player championship", who: "The top 5", gets: place <= 5, rec: "relevant", steps: [
+    say(place === 1 ? "You won the player championship by" : `${firstOf(champ.name)} won the player championship. You finished`),
+    big(place === 1 ? champ.pts - second.pts : champ.pts - me.pts, V.gold),
+    say(place === 1 ? "points" : "points behind"),
+    wide(<FightRows items={withMe(playerRows.slice(0, 5), V.gold)} color={V.gold} />),
+  ] });
+  add({ id: "you-top12", group: "You", name: "You and the top 12 line", who: "Places 9 to 15", gets: place >= 9 && place <= 15, rec: "relevant", steps: [
+    say(place <= 12 ? "You made the top 12 by" : "You missed the top 12 by"),
+    big(place <= 12 ? me.pts - p13.pts : p12.pts - me.pts, place <= 12 ? V.green : V.pink),
+    say("points"),
+    wide(<FightRows items={withMe(playerRows.slice(8, 15), V.pink)} color={V.pink} cut={12} cutLabel={"↑ Top 12"} />),
+  ] });
+  if (lastYear) add({ id: "you-last-year", group: "You", name: "This year's place against last year's", who: "Returning players. A rookie has no last year.", gets: true, rec: "relevant", steps: [
+    say(`Last year you finished P${lastYear.place}.`),
+    say("This year you finished"),
+    big(`P${place}`, lastYear.place >= place ? V.green : V.pink),
+    say(lastYear.place > place ? `Up ${lastYear.place - place} ${plural(lastYear.place - place, "place", "places")}`
+      : lastYear.place < place ? `Down ${place - lastYear.place} ${plural(place - lastYear.place, "place", "places")}` : "The same place"),
+  ] });
+  if (bestW) add({ id: "you-best-week", group: "You", name: "Your best week", who: "Players with a week in the top 3", gets: myWeeks.some(w => w.place <= 3), rec: "no", steps: [
+    say(`Your best week was ${RACE_LABEL[bestW.round] || `Round ${bestW.round}`}. You scored`),
+    big(bestW.score, V.gold),
+    say(`P${bestW.place} that week`),
+  ] });
+  add({ id: "you-last", group: "You", name: "You finished in last place", who: "The player in last place", gets: place === n, rec: "relevant", steps: [
+    say("You finished"),
+    big(`P${place}`, V.blue),
+    say(`out of ${n} players`),
+    wide(<FightRows items={withMe(playerRows.slice(-5), V.blue)} color={V.blue} />),
+  ] });
 
   // Your team
   if (team) {
-    add({ id: "team-place", group: "Your team", name: "Your team finished in this place in its division", who: "Every player", gets: true, rec: "all", body: <>
-      {what(DIV[myDiv])}
-      <FightRows items={divRows.map((r, i) => tRow(r, i, myDiv))} color={V.blue} />
-    </> });
-    add({ id: "team-next", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", body: (
-      <div style={{ ...card({ padding: "18px 12px" }), display: "grid", justifyItems: "center", gap: 10, textAlign: "center" }}>
-        <Logo src={team.logo} name={team.name} size={110} glow={goesUp ? V.green : null} />
-        <div style={{ ...display("h1", { fontSize: 24, color: V.text }), textTransform: "uppercase", lineHeight: 1.1 }}>{team.name}</div>
-        {goesUp ? <PromotedTag size={15} /> : goesDown ? <RelegatedTag size={15} /> : null}
-        <div style={{ ...label({ fontSize: 13, color: V.text }) }}>Next season</div>
-        <div style={{ ...display("h1", { fontSize: 28 }), ...textGlow(nextDiv === "championship" ? V.gold : V.blue, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{DIV[nextDiv]}</div>
-        <div style={{ ...body("body", { fontSize: 15, color: V.text }) }}>*Teams pending</div>
-      </div>
-    ) });
+    add({ id: "team-place", group: "Your team", name: "Your team finished in this place in its division", who: "Every player", gets: true, rec: "all", steps: [
+      pic(team),
+      say("Your team finished"),
+      big(ordinal(ti + 1), zoneTone(myDiv, ti + 1) || V.blue),
+      say(`in the ${DIV[myDiv]}`),
+      wide(<FightRows items={divRows.map((r, i) => tRow(r, i, myDiv))} color={V.blue} />),
+    ] });
+    add({ id: "team-next", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
+      pic(team, 96, goesUp ? V.green : null),
+      goesUp ? say("Your team is promoted.") : goesDown ? say("Your team is relegated.") : null,
+      goesUp ? show(<PromotedTag size={15} />) : goesDown ? show(<RelegatedTag size={15} />) : null,
+      say("Your team will start next season in the"),
+      sign(DIV[nextDiv], nextDiv === "championship" ? V.gold : V.blue),
+      say("*Teams pending"),
+    ] });
     const nearLine = (myDiv === "championship" && (ti <= 1 || (ti >= 6 && ti <= 9))) || (myDiv === "second" && ti >= 2 && ti <= 5);
-    add({ id: "team-line", group: "Your team", name: "Your team's champ points after each race", who: "Teams that finished next to a line: the title, promotion or relegation", gets: nearLine, rec: "relevant", body: <>
-      {what(DIV[myDiv])}
-      <PointsLines rows={divRows} mineId={me.teamId} />
-    </> });
+    add({ id: "team-line", group: "Your team", name: "Your team's champ points after each race", who: "Teams that finished next to a line: the title, promotion or relegation", gets: nearLine, rec: "relevant", steps: [
+      say("Your team scored"),
+      big(team.pts),
+      say("championship points"),
+      wide(<PointsLines rows={divRows} mineId={me.teamId} />),
+    ] });
     if (seasonTeam) {
-      add({ id: "team-record", group: "Your team", name: "Your team's record, week by week", who: "Teams with a winning record", gets: seasonTeam.w > seasonTeam.l, rec: "relevant", body: <>
-        {tiles(<><Tile k="Won" v={seasonTeam.w} color={V.green} /><Tile k="Lost" v={seasonTeam.l} color={V.pink} />{seasonTeam.d ? <Tile k="Level" v={seasonTeam.d} /> : null}</>)}
-        <RecordStrip weeks={seasonTeam.weeks} />
-      </> });
-      add({ id: "team-scoring", group: "Your team", name: "Your team's scoring average against all 24", who: "The eight highest scoring teams", gets: byAvg.findIndex(r => r.id === me.teamId) < 8, rec: "relevant", body: <>
-        {what("Season scoring average")}
-        <ScoreBars items={byAvg.map(r => ({ id: r.id, name: r.short, logo: r.logo, v: r.avgRaw }))} color={V.blue} mineId={me.teamId} />
-      </> });
+      add({ id: "team-record", group: "Your team", name: "Your team's record, week by week", who: "Teams with a winning record", gets: seasonTeam.w > seasonTeam.l, rec: "relevant", steps: [
+        say("Your team won"),
+        big(seasonTeam.w),
+        say(`of ${seasonTeam.weeks.length} matchups`),
+        wide(<RecordStrip weeks={seasonTeam.weeks} />),
+      ] });
+      add({ id: "team-scoring", group: "Your team", name: "Your team's scoring average against all 24", who: "The eight highest scoring teams", gets: avgRank <= 8, rec: "relevant", steps: [
+        say("Your team averaged"),
+        big(seasonTeam.avgRaw.toFixed(1), V.blue),
+        say(`points a week, ${ordinal(avgRank)} of ${byAvg.length} teams`),
+        wide(<ScoreBars items={byAvg.map(r => ({ id: r.id, name: r.short, logo: r.logo, v: r.avgRaw }))} color={V.blue} mineId={me.teamId} />),
+      ] });
     }
   }
 
   // Champs
-  add({ id: "champ-driver", group: "Champs", name: "World Driver Champion, with Watch the celebration video", who: "Every player", gets: true, rec: "all", body: (
-    <div style={{ ...card({ padding: "18px 12px" }), ...edgeGlow(V.gold, 0.6), display: "grid", justifyItems: "center", gap: 10, textAlign: "center" }}>
-      <Face src={champ.photo} name={champ.name} size={148} ring={V.gold} glow />
-      <div style={{ ...display("h1", { fontSize: 28, color: V.text }), textTransform: "uppercase", lineHeight: 1.1 }}>{champ.name}</div>
-      <FoilTag size={14}>World Driver Champion</FoilTag>
-      {tiles(<><Tile k="Points" v={champ.pts} color={V.gold} /><Tile k="Wins" v={champ.p1} /><Tile k="Podiums" v={champ.p1 + champ.p2 + champ.p3} /></>)}
-      <button onClick={openChampion} className="v-follow" data-ring={V.gold} style={{ "--fc": V.gold, width: "100%", cursor: "pointer", padding: "14px", borderRadius: 14,
+  add({ id: "champ-driver", group: "Champs", name: "World Driver Champion, with Watch the celebration video", who: "Every player", gets: true, rec: "all", steps: [
+    say(place === 1 ? "You are the World Driver Champion." : "The World Driver Champion is"),
+    show(<Face src={champ.photo} name={champ.name} size={132} ring={V.gold} glow />),
+    sign(champ.name),
+    show(<FoilTag size={14}>World Driver Champion</FoilTag>),
+    wide(tiles(<><Tile k="Points" v={champ.pts} color={V.gold} /><Tile k="Wins" v={champ.p1} /><Tile k="Podiums" v={champ.p1 + champ.p2 + champ.p3} /></>)),
+    wide(
+      <button onClick={e => { e.stopPropagation(); openChampion(); }} className="v-follow" data-ring={V.gold} style={{ "--fc": V.gold, width: "100%", cursor: "pointer", padding: "14px", borderRadius: 14,
         background: `${V.gold}12`, font: "inherit", ...edgeGlow(V.gold, 0.8) }}>
         <span style={{ ...display("h3", { fontSize: 18, letterSpacing: "0.06em" }), ...textGlow(V.gold, 0.8), textTransform: "uppercase" }}>Watch the celebration video</span>
-      </button>
-    </div>
-  ) });
-  if (C[0]) add({ id: "champ-team", group: "Champs", name: "World Team Champion", who: "Every player", gets: true, rec: "all", body: teamCard(C[0], "World Team Champion") });
-  if (S[0]) add({ id: "champ-second", group: "Champs", name: "Second Division winner", who: "Players in the Second Division", gets: myDiv === "second", rec: "all", body: teamCard(S[0], "Division Champion") });
-  add({ id: "champ-updown", group: "Champs", name: "Who goes up and who goes down", who: "Players on a team that moves", gets: !!(goesUp || goesDown), rec: "all", body: <>
-    {logoList(up, V.green, <PromotedTag size={15} />)}
-    {logoList(down, V.pink, <RelegatedTag size={15} />)}
-  </> });
-  add({ id: "champ-top12", group: "Champs", name: "The top 12", who: "The top 12", gets: place <= 12, rec: "all",
-    body: <FightRows items={playerRows.slice(0, 12).map(r => pRow(r, V.gold))} color={V.gold} /> });
-  add({ id: "champ-scoring", group: "Champs", name: "Highest scoring team of the season", who: "Players on that team", gets: byAvg[0] && byAvg[0].id === me.teamId, rec: "all", body: <>
-    {what("Season scoring average")}
-    <ScoreBars items={byAvg.map(r => ({ id: r.id, name: r.short, logo: r.logo, v: r.avgRaw }))} color={V.gold} mineId={me.teamId} />
-  </> });
-  add({ id: "champ-record", group: "Champs", name: "Best record of the season", who: "Players on that team", gets: byRecord[0] && byRecord[0].id === me.teamId, rec: "no",
-    body: <FightRows items={byRecord.slice(0, 5).map((r, i) => ({ id: r.id, name: r.short, place: i + 1, pts: r.pts, sub: `${r.w}-${r.l}${r.d ? `-${r.d}` : ""}`, mine: r.id === me.teamId, wrap: noWrap,
-      pic: <Logo src={r.logo} name={r.name} size={40} glow={r.id === me.teamId ? V.green : null} /> }))} color={V.gold} /> });
-  add({ id: "champ-song", group: "Champs", name: `${SONGS[0].name} plays on the last card`, who: "Every player", gets: true, rec: "all", body: <SongBox /> });
+      </button>),
+  ] });
+  const winner = (id, t, title, mineLine, line, who, gets) => add({ id, group: "Champs", name: title, who, gets, rec: "all", steps: [
+    say(t.id === me.teamId ? mineLine : line),
+    pic(t, 110, V.gold),
+    sign(t.name),
+    show(<FoilTag size={14}>{id === "champ-team" ? "World Team Champion" : "Division Champion"}</FoilTag>),
+    faces(t),
+  ] });
+  if (C[0]) winner("champ-team", C[0], "World Team Champion", "Your team is the World Team Champion.", "The World Team Champion is", "Every player", true);
+  if (S[0]) winner("champ-second", S[0], "Second Division winner", "Your team won the Second Division.", "The Second Division was won by", "Players in the Second Division", myDiv === "second");
+  add({ id: "champ-updown", group: "Champs", name: "Who goes up and who goes down", who: "Players on a team that moves", gets: !!(goesUp || goesDown), rec: "all", steps: [
+    say("Going up to the Championship Division"),
+    wide(logoList(up)),
+    say("Going down to the Second Division"),
+    wide(logoList(down)),
+  ] });
+  add({ id: "champ-top12", group: "Champs", name: "The top 12", who: "The top 12", gets: place <= 12, rec: "all", steps: [
+    say(place <= 12 ? "You are in the top 12." : "These players finished in the"),
+    sign("Top 12"),
+    wide(<FightRows items={playerRows.slice(0, 12).map(r => pRow(r, V.gold))} color={V.gold} />),
+  ] });
+  if (byAvg[0]) add({ id: "champ-scoring", group: "Champs", name: "Highest scoring team of the season", who: "Players on that team", gets: byAvg[0].id === me.teamId, rec: "all", steps: [
+    say(byAvg[0].id === me.teamId ? "Your team was the highest scoring team of the season." : "The highest scoring team of the season was"),
+    pic(byAvg[0], 96, V.gold),
+    sign(byAvg[0].name),
+    big(byAvg[0].avgRaw.toFixed(1), V.gold, 64),
+    say("points a week"),
+    wide(<ScoreBars items={byAvg.map(r => ({ id: r.id, name: r.short, logo: r.logo, v: r.avgRaw }))} color={V.gold} mineId={me.teamId} />),
+  ] });
+  if (byRecord[0]) add({ id: "champ-record", group: "Champs", name: "Best record of the season", who: "Players on that team", gets: byRecord[0].id === me.teamId, rec: "no", steps: [
+    say(byRecord[0].id === me.teamId ? "Your team had the best record of the season." : "The best record of the season belonged to"),
+    pic(byRecord[0], 96, V.gold),
+    sign(byRecord[0].name),
+    big(`${byRecord[0].w}-${byRecord[0].l}${byRecord[0].d ? `-${byRecord[0].d}` : ""}`, V.gold, 64),
+  ] });
+  add({ id: "champ-song", group: "Champs", name: `${SONGS[0].name} plays on the last card`, who: "Every player", gets: true, rec: "all", steps: [show(<SongBox />)] });
   return cards;
 }
 
@@ -250,10 +346,10 @@ function SongBox() {
   const [on, setOn] = useState(() => songSrc() === song.src);
   useEffect(() => onSong(() => setOn(songSrc() === song.src)), [song.src]);
   return (
-    <div style={{ ...card({ padding: "14px 12px" }), ...edgeGlow(V.gold, 0.6), display: "grid", justifyItems: "center", gap: 10, textAlign: "center" }}>
+    <div style={{ display: "grid", justifyItems: "center", gap: 10, textAlign: "center" }}>
       {song.cover && <img src={song.cover} alt="" style={{ width: 150, height: 150, borderRadius: 14, objectFit: "cover" }} />}
       <div style={{ ...display("h1", { fontSize: 24, color: V.text }), textTransform: "uppercase" }}>{song.name}</div>
-      <button onClick={() => (on ? pauseSong() : playSong(song.src))} style={{ ...display("h3", { fontSize: 16, color: V.bg }), background: V.gold, border: "none",
+      <button onClick={e => { e.stopPropagation(); if (on) pauseSong(); else playSong(song.src); }} style={{ ...display("h3", { fontSize: 16, color: V.bg }), background: V.gold, border: "none",
         borderRadius: 12, padding: "12px 18px", cursor: "pointer", textTransform: "uppercase" }}>{on ? `Pause ${song.name}` : `Listen to ${song.name}`}</button>
     </div>
   );
@@ -300,7 +396,7 @@ export default function DeckChecker({ currentUser }) {
 
   const wrap = inner => (
     <div style={{ background: V.bg, minHeight: "100vh", color: V.text }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}`}</style>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}${PLOT_CSS}`}</style>
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 16px 110px" }}>
         <div style={{ fontFamily: FM, fontSize: 30, lineHeight: 1.15, padding: "14px 0 10px" }}>
           <span style={textGlow(V.pink)}>DECK</span>{" "}<span style={textGlow(V.blue)}>CHECKER</span>
@@ -354,9 +450,9 @@ export default function DeckChecker({ currentUser }) {
               </div>
             )}
             <div style={{ padding: "18px 0 20px", borderBottom: `1px solid ${V.border}`, display: "grid", gap: 12 }}>
-              <div style={{ ...display("h2", { fontSize: 21, color: V.text }), lineHeight: 1.15 }}>{c.name}</div>
-              <div style={{ display: "grid", gap: 10 }}>{c.body}</div>
+              {c.body}
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <span style={{ ...body("bodySm", { fontSize: 13, color: V.bg, fontWeight: 600 }), background: V.blue, borderRadius: 10, padding: "5px 10px" }}>{c.name}</span>
                 <span style={{ ...body("bodySm", { fontSize: 13, color: V.bg, fontWeight: 600 }), background: V.gold, borderRadius: 10, padding: "5px 10px" }}>{`Relevant to: ${c.who}`}</span>
                 <span style={{ ...body("bodySm", { fontSize: 13, color: V.bg, fontWeight: 600 }), background: c.gets ? V.green : V.text, borderRadius: 10, padding: "5px 10px" }}>
                   {c.gets ? `${first(me.name)} gets it` : `${first(me.name)} would not get it`}</span>
@@ -380,3 +476,4 @@ export default function DeckChecker({ currentUser }) {
   );
 }
 const first = s => String(s || "").split(" ")[0];
+const firstOf = first;
