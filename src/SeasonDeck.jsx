@@ -542,7 +542,7 @@ function buildCards(ctx, me) {
   ) });
   const add = c => {
     const steps = c.steps.filter(Boolean), at = steps.findIndex(st => st.wide);
-    if (c.say) steps.splice(c.sayLast || at < 0 ? steps.length : at, 0, note(c.say));
+    if (c.say) steps.splice(c.sayLast === -1 ? steps.length - 1 : c.sayLast || at < 0 ? steps.length : at, 0, note(c.say));
     cards.push({ ...c, body: <Plot steps={steps} anim={ANIMS[cards.length % ANIMS.length]} /> });
   };
   // The Bot is "the Bot" in a sentence, never "Formula5".
@@ -614,9 +614,12 @@ function buildCards(ctx, me) {
         : gap === 0 ? "You two finished dead even. I don't know how you managed that."
         : gap > -50 ? one("m3", [`${MateFirst} got you this year, but barely. You can get ${mateFirst} back next season.`, `${MateFirst} finished ahead of you. I'd expect to hear about that from ${mateFirst} for a while.`])
         : one("m4", [`${MateFirst} carried you this year. You owe ${mateFirst} a thank you, and maybe dinner.`, `${MateFirst} did most of the work on this team. I'd be very nice to ${mateFirst} this offseason.`]), group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
-      say(`Going into the last race you were ${preGap > 0 ? `ahead of ${mateFirst} by ${preGap}` : preGap < 0 ? `behind ${mateFirst} by ${-preGap}` : `level with ${mateFirst}`}. You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
+      say(`Going into the last race you were ${preGap > 0 ? `ahead of ${mateFirst} by ${preGap}` : preGap < 0 ? `behind ${mateFirst} by ${-preGap}` : `level with ${mateFirst}`}.`),
+      wide(<Shift pre={[me, mate].sort((x, y) => preOf(y) - preOf(x))} fin={[me, mate].sort((x, y) => y.pts - x.pts)} id={me.id} label={k => ordinal(k + 1)} at={1} ptsOf={r => [preOf(r), r.pts]}
+        rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.green : V.blue} /> })} />),
+      say(`You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
       gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink, 64), roll: [preGap === gap ? 0 : Math.abs(preGap), Math.abs(gap)] },
-      wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} />),
+      say(`You outscored ${mateFirst} in ${duel.rounds.filter(r => (duel.a === me ? r.a > r.b : r.b > r.a)).length} of ${duel.rounds.length} races.`),
     ] });
   }
   const podW = myWeeks.filter(w => w.place <= 3);
@@ -767,12 +770,14 @@ function buildCards(ctx, me) {
   }
 
   // Champs
-  add({ id: "champ-driver", say: place === 1 ? "You're the World Driver Champion. Go watch your video again." : `Give ${firstOf(champ.name)} a hand. ${firstOf(champ.name)} was the best in the league this year.`, group: "Champs", name: "World Driver Champion, with Watch the celebration video", who: "Every player", gets: true, rec: "all", steps: [
+  add({ id: "champ-driver", sayLast: -1, say: place === 1 ? "You're the World Driver Champion. Go watch your video again." : `Give ${firstOf(champ.name)} a hand. ${firstOf(champ.name)} was the best in the league this year.`, group: "Champs", name: "World Driver Champion, with Watch the celebration video", who: "Every player", gets: true, rec: "all", steps: [
     say(place === 1 ? "You are the World Driver Champion." : "The World Driver Champion is"),
-    { pop: true, el: <Face src={champ.photo} name={champ.name} size={132} ring={V.gold} glow /> },
+    { pop: true, el: <Face src={champ.photo} name={champ.name} size={72} ring={V.gold} glow /> },
     sign(champ.name),
-    show(<FoilTag size={14}>World Driver Champion</FoilTag>),
-    wide(tiles(<><Tile k="Points" v={champ.pts} color={V.gold} /><Tile k="Wins" v={champ.p1} /><Tile k="Podiums" v={champ.p1 + champ.p2 + champ.p3} /></>)),
+    say(`Going into the last race ${place === 1 ? "you were" : `${firstOf(champ.name)} was`} ${preOrder[0] === champ ? `first by ${preOf(champ) - preOf(preOrder[1])}` : `P${preOrder.indexOf(champ) + 1}, ${preOf(preOrder[0]) - preOf(champ)} behind ${firstOf(preOrder[0].name)}`}.`),
+    wide(<Shift pre={preOrder} fin={playerRows} id={champ.id} label={k => `P${k + 1}`} at={4} ptsOf={r => [preOf(r), r.pts]}
+      rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.gold : V.blue} /> })} />),
+    say(`${place === 1 ? "You" : firstOf(champ.name)} scored ${champ.byRace[lastId] ?? 0} in ${RACE_LABEL[ctx.lastRound] || "the last race"} and won the league by ${champ.pts - second.pts}.`),
     wide(
       <button onClick={e => { e.stopPropagation(); openChampion(); }} className="v-follow" data-ring={V.gold} style={{ "--fc": V.gold, width: "100%", cursor: "pointer", padding: "14px", borderRadius: 14,
         background: `${V.gold}12`, font: "inherit", ...edgeGlow(V.gold, 0.8) }}>
@@ -1350,6 +1355,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 10", "The World Driver Champion card tells the last race: the lead going in, the top of the standings sliding to the finish with the points rolling, and the winning margin. The teammate card shows the two of you the same way, and says how many races you outscored your teammate in."],
   ["Dec 10", "On the cards that tell the last week, Andrew's line now comes last, after the result. The standings slide is labelled Going in, then At the finish. Play has a progress bar across the top. Season highlights is only given to a player who has one."],
   ["Dec 10", "The cards are cut down to fit an iPhone screen. Your last race, your team's last week and the teammate card each say it in one or two lines around the slide. The last ten laps are two cards now: the race, then the laps that changed a result. On a phone the checker's controls scroll away in Play."],
   ["Dec 10", "Points always roll now. Every whole number counts up, and each row in the standings slide shows its points rolling from the total going into the last week to the total at the finish."],
