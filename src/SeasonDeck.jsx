@@ -140,7 +140,9 @@ function Plot({ steps, anim = "slam" }) {
     <div ref={ref} key={run} className={run ? "sd-go" : undefined} onClick={() => setRun(r => r + 1)} style={{ ...card({ padding: "22px 14px 20px" }),
       display: "grid", justifyItems: "center", gap: 10, textAlign: "center", cursor: "pointer", overflow: "hidden" }}>
       {list.map((st, i) => {
-        const m = st.big && anim === "count" ? /^(P?)(\d+)$/.exec(String(st.v)) : null;
+        // A whole number is points or a count, and those always roll (Andrew,
+        // 2026-12-10: "the points should always roll"). A place keeps the variety.
+        const m = st.big && (anim === "count" || /^\d+$/.test(String(st.v))) ? /^(P?)(\d+)$/.exec(String(st.v)) : null;
         const kind = st.note ? "note" : st.pop ? "pop" : !st.big ? "" : anim === "count" && !m ? "drop" : anim;
         return (
           <div key={i} className={`sd-step${kind ? ` sd-${kind}` : ""}`} style={{ "--d": `${i * STEP}s`, width: st.wide ? "100%" : undefined, textAlign: st.wide ? "left" : "center" }}>
@@ -171,7 +173,7 @@ function Roll({ from, to, delay = 0, dur = 1200 }) {
 // in the two orders. A move of more than seven places is drawn as the one row
 // crossing between its two places.
 const SHIFT_H = 40;
-function Shift({ pre, fin, id, label, rowOf }) {
+function Shift({ pre, fin, id, label, rowOf, ptsOf, at = 0 }) {
   const a = pre.findIndex(r => r.id === id), b = fin.findIndex(r => r.id === id);
   if (a < 0 || b < 0) return null;
   const far = Math.abs(a - b) > 7;
@@ -193,7 +195,8 @@ function Shift({ pre, fin, id, label, rowOf }) {
             display: "flex", alignItems: "center", gap: 8, padding: "0 8px", borderRadius: 10, background: mine ? `${V.green}22` : V.bg3,
             border: `1.5px solid ${mine ? V.green : V.border2}`, boxShadow: mine ? `0 0 12px ${V.green}88` : "none", zIndex: mine ? 2 : 1 }}>
             {x.pic}
-            <span style={{ ...display("chip", { fontSize: 15, color: mine ? V.green : V.text }), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.name}</span>
+            <span style={{ ...display("chip", { fontSize: 15, color: mine ? V.green : V.text }), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>{x.name}</span>
+            {ptsOf && <span style={{ ...numeric("stat", { fontSize: 16, color: mine ? V.green : V.text }), flexShrink: 0 }}><Roll from={ptsOf(r)[0]} to={ptsOf(r)[1]} delay={at * STEP * 1000 + 1700} dur={1400} /></span>}
           </div>
         );
       })}
@@ -554,9 +557,9 @@ function buildCards(ctx, me) {
     const moved = prePlace - place;
     add({ id: "week-result", say: moved > 0 ? "The last race was good to you." : moved < 0 ? "The last race cost you. I'm sorry about that one." : "You held your place in the last race.",
       group: "You", name: "Your last race, and what it did to your place", who: "Every player who played the last race", gets: true, rec: "all", steps: [
-      say("You went into the last race in"),
+      say("Going into the last race you were"),
       big(`P${prePlace}`, V.blue),
-      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`}
+      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`} at={3} ptsOf={r => [preOf(r), r.pts]}
         rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={28} ring={mine ? V.green : V.blue} /> })} />),
       say(`You scored ${wk} in ${RACE_LABEL[ctx.lastRound] || "the last race"}, ${ordinal(me.placeByRace[lastId])} of ${n} that week, and you finished`),
       big(`P${place}`, moved >= 0 ? V.green : V.pink),
@@ -604,7 +607,7 @@ function buildCards(ctx, me) {
       say(preGap > 0 ? `You went into the last race ahead of ${mateFirst} by` : preGap < 0 ? `You went into the last race behind ${mateFirst} by` : `You and ${mateFirst} went into the last race`),
       preGap === 0 ? sign("Level", V.blue) : big(Math.abs(preGap), V.blue),
       say(`You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
-      gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink), roll: [Math.abs(preGap), Math.abs(gap)] },
+      gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink), roll: [preGap === gap ? 0 : Math.abs(preGap), Math.abs(gap)] },
       wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big />),
     ] });
   }
@@ -707,13 +710,13 @@ function buildCards(ctx, me) {
     const preRows = ctx.pre[myDiv] || [], pi = preRows.findIndex(r => r.id === me.teamId), preT = pi >= 0 ? preRows[pi] : null;
     const lastWk = team.weeks.find(w => w.round === ctx.lastRound);
     const need = (what, got) => `You needed a great result this week to ${what}, ${got ? "and your team did it." : "and it didn't happen."}`;
-    const held = (where, kept) => `You went into the last week ${where}, ${kept ? "and your team held it." : "and it got away."}`;
+    const held = (where, kept) => `Going into the last week you were ${where}, ${kept ? "and your team held it." : "and it got away."}`;
     let story = null;
     if (preT && preRows.length >= 9) {
       if (myDiv === "second") story = pi <= 3 ? held("in a promotion place", goesUp) : (goesUp || preRows[3].pts - preT.pts <= 25) ? need("get promoted", goesUp) : null;
       else story = pi >= 8 ? (!goesDown || preRows[7].pts - preT.pts <= 25 ? need("stay up", !goesDown) : null)
         : goesDown ? held("safe", false)
-        : pi === 0 ? held("in first", ti === 0)
+        : pi === 0 ? held("first", ti === 0)
         : preRows[0].pts - preT.pts <= 25 ? need("win the division", ti === 0)
         : preT.pts - preRows[8].pts <= 25 ? held("safe", true) : null;
     }
@@ -722,9 +725,9 @@ function buildCards(ctx, me) {
         : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
         : "You're staying in the Second Division. Promotion is there for you next year.", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
       pic(team, 96, goesUp ? V.green : null),
-      preT ? say("Your team went into the last week in") : null,
+      preT ? say("Going into the last week your team was") : null,
       preT ? big(ordinal(pi + 1), V.blue, 64) : null,
-      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)}
+      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)} at={4} ptsOf={r => [(preRows.find(x => x.id === r.id) || r).pts, r.pts]}
         rowOf={r => ({ name: r.short, pic: <Logo src={r.logo} name={r.name} size={28} /> })} />) : null,
       story ? say(story) : null,
       preT ? say(`Your team scored ${(lastWk && lastWk.teamPts) || 0} ${plural((lastWk && lastWk.teamPts) || 0, "point", "points")} in the last week and finished`) : null,
@@ -1334,6 +1337,8 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 10", "Points always roll now. Every whole number counts up, and each row in the standings slide shows its points rolling from the total going into the last week to the total at the finish."],
+  ["Dec 10", "A card no longer says you went into the last week in a place. It says what you were: Going into the last race you were P7."],
   ["Dec 10", "A card that says where you stood going into the last week and where you finished now shows it move: the rows start in the order they held going in and slide to the order they finished in, and the teammate gap rolls from one number to the other."],
   ["Dec 10", "A plain tap card had the word Next twice, on the button and under it. It now has the button only."],
   ["Dec 10", "The deck is nine cards in a set order: your last race, the World Driver Champion, what promotion and relegation mean, your team's last week, your season highlights, you and your teammate, the last ten laps, who goes up and down, and the song. Every other card is still in Every card, off unless it is marked in."],
