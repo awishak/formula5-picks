@@ -114,8 +114,12 @@ const PLOT_CSS = `
 .sd-go .sd-step.sd-note { animation: sdSay .5s ease-out var(--d, 0s) forwards; }
 @keyframes sdShift { from { transform: translateY(var(--from)); } to { transform: translateY(var(--to)); } }
 .sd-shift-row { transform: translateY(var(--to)); }
+@keyframes sdCapOut { to { opacity: 0; } }
+.sd-cap-a { opacity: 0; } .sd-cap-b { opacity: 1; }
+.sd-go .sd-cap-a { opacity: 1; animation: sdCapOut .3s linear calc(var(--d, 0s) + 1.7s) forwards; }
+.sd-go .sd-cap-b { opacity: 0; animation: sdFade .4s linear calc(var(--d, 0s) + 2.4s) forwards; }
 .sd-go .sd-shift-row { animation: sdShift 1.4s cubic-bezier(.5, 0, .2, 1) calc(var(--d, 0s) + 1.7s) both; }
-@media (prefers-reduced-motion: reduce) { .sd-step { opacity: 1; animation: none !important; } .sd-shift-row { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sd-step { opacity: 1; animation: none !important; } .sd-shift-row { animation: none !important; } .sd-go .sd-cap-a { opacity: 0; animation: none; } .sd-go .sd-cap-b { opacity: 1; animation: none; } }
 `;
 // The ways a big number can arrive, handed out in turn down the deck so no
 // two cards in a row reveal the same way (Andrew, 2026-12-08: "add some
@@ -182,8 +186,13 @@ function Shift({ pre, fin, id, label, rowOf, ptsOf, at = 0 }) {
   const rows = far ? [{ r: fin[b], from: a < b ? 0 : 3, to: a < b ? 3 : 0 }]
     : fin.map((r, i) => ({ r, from: pre.findIndex(x => x.id === r.id) - lo, to: i - lo }))
       .filter(x => (x.from >= 0 && x.from <= hi - lo) || (x.to >= 0 && x.to <= hi - lo));
-  const slots = far ? [label(Math.min(a, b)), "", "", label(Math.max(a, b))] : Array.from({ length: hi - lo + 1 }, (_, k) => label(lo + k));
+  const slots = far ? [label(Math.min(a, b)), "\u22EE", "\u22EE", label(Math.max(a, b))] : Array.from({ length: hi - lo + 1 }, (_, k) => label(lo + k));
   return (
+    <div>
+    <div style={{ position: "relative", height: 30 }}>
+      <span className="sd-cap-a" style={{ position: "absolute", left: 50, top: 0, ...chip(V.blue) }}>Going in</span>
+      <span className="sd-cap-b" style={{ position: "absolute", left: 50, top: 0, ...chip(V.green) }}>At the finish</span>
+    </div>
     <div style={{ position: "relative", height: slots.length * SHIFT_H, overflow: "hidden" }}>
       {slots.map((t, k) => (
         <span key={k} style={{ position: "absolute", left: 0, top: k * SHIFT_H, height: SHIFT_H - 4, width: 46, display: "flex", alignItems: "center", justifyContent: "center",
@@ -201,6 +210,7 @@ function Shift({ pre, fin, id, label, rowOf, ptsOf, at = 0 }) {
           </div>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -532,7 +542,7 @@ function buildCards(ctx, me) {
   ) });
   const add = c => {
     const steps = c.steps.filter(Boolean), at = steps.findIndex(st => st.wide);
-    if (c.say) steps.splice(at < 0 ? steps.length : at, 0, note(c.say));
+    if (c.say) steps.splice(c.sayLast || at < 0 ? steps.length : at, 0, note(c.say));
     cards.push({ ...c, body: <Plot steps={steps} anim={ANIMS[cards.length % ANIMS.length]} /> });
   };
   // The Bot is "the Bot" in a sentence, never "Formula5".
@@ -556,10 +566,10 @@ function buildCards(ctx, me) {
   const promotedMid = h1Div === "second" && myDiv === "championship";
   if (wk != null) {
     const moved = prePlace - place;
-    add({ id: "week-result", say: moved > 0 ? "The last race was good to you." : moved < 0 ? "The last race cost you. I'm sorry about that one." : "You held your place in the last race.",
+    add({ id: "week-result", sayLast: true, say: moved > 0 ? "The last race was good to you." : moved < 0 ? "The last race cost you. I'm sorry about that one." : "You held your place in the last race.",
       group: "You", name: "Your last race, and what it did to your place", who: "Every player who played the last race", gets: true, rec: "all", steps: [
       say(`Going into the last race you were P${prePlace}.`),
-      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`} at={2} ptsOf={r => [preOf(r), r.pts]}
+      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`} at={1} ptsOf={r => [preOf(r), r.pts]}
         rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.green : V.blue} /> })} />),
       say(`You scored ${wk} in ${RACE_LABEL[ctx.lastRound] || "the last race"}, ${ordinal(me.placeByRace[lastId])} of ${n} that week, and you finished`),
       big(`P${place}`, moved >= 0 ? V.green : V.pink, 64),
@@ -598,7 +608,7 @@ function buildCards(ctx, me) {
   ] });
   if (duel) {
     const gap = me.pts - mate.pts, preGap = preOf(me) - preOf(mate);
-    add({ id: "you-teammate", say: iAmMate ? (gap > 0 ? "You beat me this year. I won't forget that." : gap === 0 ? "You and I finished dead even. I'm calling that a win for me." : "I carried you this year. You're welcome.")
+    add({ id: "you-teammate", sayLast: true, say: iAmMate ? (gap > 0 ? "You beat me this year. I won't forget that." : gap === 0 ? "You and I finished dead even. I'm calling that a win for me." : "I carried you this year. You're welcome.")
         : gap >= 50 ? one("m1", [`You carried ${mateFirst} this year. I hope ${mateFirst} bought you dinner.`, `You did most of the work on this team. ${MateFirst} should send you a thank you card.`])
         : gap > 0 ? one("m2", [`You beat ${mateFirst}, but not by much. I'd keep an eye on ${mateFirst} next year.`, `You finished ahead of ${mateFirst}. I wouldn't let ${mateFirst} forget that.`])
         : gap === 0 ? "You two finished dead even. I don't know how you managed that."
@@ -612,7 +622,8 @@ function buildCards(ctx, me) {
   const podW = myWeeks.filter(w => w.place <= 3);
   add({ id: "you-highlights", say: me.p1 >= 1 ? "You won a race this year. Nobody can take that week away from you."
       : podiums >= 1 ? "You stood on the podium. Next year I want to see you on the top step."
-      : bestSt ? `You were as high as P${bestSt.place}. I want to see that again next year.` : null, group: "You", name: "Your season highlights", who: "Every player", gets: true, rec: "all", steps: [
+      : bestSt ? `You were as high as P${bestSt.place}. I want to see that again next year.` : null, group: "You", name: "Your season highlights", who: "Players with a podium, a place in the standings above where they finished, a promotion or a half won",
+    gets: podW.length > 0 || !!(bestSt && bestSt.place < place) || promotedMid || wonH1 || !!(team && ti === 0), rec: "relevant", steps: [
     say("Your season highlights"),
     wide(<div style={{ display: "grid", gap: 8, textAlign: "left" }}>
       {[
@@ -719,12 +730,12 @@ function buildCards(ctx, me) {
         : preRows[0].pts - preT.pts <= 25 ? need("win the division", ti === 0)
         : preT.pts - preRows[8].pts <= 25 ? held("safe", true) : null;
     }
-    add({ id: "team-next", go: preT && ti < pi ? "left" : preT && ti > pi ? "down" : null, say: goesUp ? "You're going up. Enjoy this, because you earned the move."
+    add({ id: "team-next", sayLast: true, go: preT && ti < pi ? "left" : preT && ti > pi ? "down" : null, say: goesUp ? "You're going up. Enjoy this, because you earned the move."
         : goesDown ? "You're going down. I want to see you come back up."
         : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
         : "You're staying in the Second Division. Promotion is there for you next year.", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
       preT ? say(`Going into the last week your team was ${ordinal(pi + 1)}.`) : pic(team, 96, goesUp ? V.green : null),
-      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)} at={2} ptsOf={r => [(preRows.find(x => x.id === r.id) || r).pts, r.pts]}
+      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)} at={1} ptsOf={r => [(preRows.find(x => x.id === r.id) || r).pts, r.pts]}
         rowOf={r => ({ name: r.short, pic: <Logo src={r.logo} name={r.name} size={24} /> })} />) : null,
       preT ? say(story || `Your team scored ${(lastWk && lastWk.teamPts) || 0} ${plural((lastWk && lastWk.teamPts) || 0, "point", "points")} in the last week and finished ${ordinal(ti + 1)}.`) : null,
       goesUp ? show(<PromotedTag size={15} />) : goesDown ? show(<RelegatedTag size={15} />) : null,
@@ -1302,6 +1313,9 @@ function Play({ deck, me, team, marks, mark, pill, slot }) {
   );
   return (
     <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
+      {idx >= 0 && <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>
+        {deck.map((x, i) => <span key={x.id} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= idx ? V.gold : V.border2, boxShadow: i === idx ? `0 0 8px ${V.gold}` : "none" }} />)}
+      </div>}
       <Stage ph={ph} k={idx} drag={drag} lift={lift} handlers={kind === "left" && !ph ? dragFns(onCard, "left", () => go("left"), setDrag, false, false) : null}>
         {c ? c.body : (
           <div style={{ ...card({ padding: "30px 14px" }), display: "grid", justifyItems: "center", gap: 14, textAlign: "center" }}>
@@ -1336,6 +1350,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 10", "On the cards that tell the last week, Andrew's line now comes last, after the result. The standings slide is labelled Going in, then At the finish. Play has a progress bar across the top. Season highlights is only given to a player who has one."],
   ["Dec 10", "The cards are cut down to fit an iPhone screen. Your last race, your team's last week and the teammate card each say it in one or two lines around the slide. The last ten laps are two cards now: the race, then the laps that changed a result. On a phone the checker's controls scroll away in Play."],
   ["Dec 10", "Points always roll now. Every whole number counts up, and each row in the standings slide shows its points rolling from the total going into the last week to the total at the finish."],
   ["Dec 10", "A card no longer says you went into the last week in a place. It says what you were: Going into the last race you were P7."],
