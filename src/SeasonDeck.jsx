@@ -470,7 +470,7 @@ function buildCards(ctx, me) {
       say(`in the ${DIV[myDiv]}`),
       wide(<FightRows items={divRows.map((r, i) => tRow(r, i, myDiv))} color={V.blue} />),
     ] });
-    add({ id: "team-next", say: goesUp ? "You're going up. Enjoy this, because you earned the move."
+    add({ id: "team-next", go: goesUp ? "up" : goesDown ? "down" : null, say: goesUp ? "You're going up. Enjoy this, because you earned the move."
         : goesDown ? "You're going down. I want to see you come back up."
         : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
         : "You're staying in the Second Division. Promotion is there for you next year.", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
@@ -643,6 +643,307 @@ function SongBox() {
   );
 }
 
+// How one card hands off to the next (Andrew, 2026-12-09: "make the transition
+// from one card to the next to be different? on one it's swipe, another swipe
+// left, another press a button (with animation), another with a click your
+// face, etc, have reasons for this", then "think about the theme. vegas race").
+// Thirteen moves, each a thing a hand does at a race or in a casino, and each
+// tied to what the NEXT card is about, which is its reason. A move is a control
+// (Go) and a way for the card to leave and the next to arrive (go-out, go-in).
+// The names, labels and reasons are Claude's and his to change.
+const GO_CSS = `
+@keyframes goLeftOut { to { transform: translateX(-115%) skewX(-12deg); opacity: .4; } }
+@keyframes goLeftIn { from { transform: translateX(115%) skewX(-12deg); } }
+@keyframes goUpOut { to { transform: translateY(-110%); opacity: .3; } }
+@keyframes goUpIn { from { transform: translateY(60%); opacity: 0; } }
+@keyframes goDownOut { to { transform: translateY(110%); opacity: .3; } }
+@keyframes goDownIn { from { transform: translateY(-60%); opacity: 0; } }
+@keyframes goDealOut { to { transform: perspective(900px) rotateY(90deg); } }
+@keyframes goDealIn { from { transform: perspective(900px) rotateY(-90deg); } }
+@keyframes goReelOut { to { transform: translateY(110%); filter: blur(6px); } }
+@keyframes goReelIn { 0% { transform: translateY(-110%); filter: blur(6px); } 70% { transform: translateY(14px); filter: none; } 100% { transform: none; } }
+@keyframes goFadeOut { to { opacity: 0; transform: scale(.92); } }
+@keyframes goFadeIn { from { opacity: 0; } }
+@keyframes goGrowIn { 0% { opacity: 0; transform: scale(.15); } 70% { opacity: 1; transform: scale(1.04); } 100% { transform: none; } }
+@keyframes goLaunchOut { to { transform: scale(1.7); opacity: 0; filter: blur(10px); } }
+@keyframes goLaunchIn { from { transform: scale(.7); opacity: 0; } }
+@keyframes goSpinOut { to { transform: rotate(240deg) scale(.2); opacity: 0; } }
+@keyframes goSpinIn { from { transform: rotate(-240deg) scale(.2); opacity: 0; } }
+@keyframes goJackOut { 40% { transform: translateY(-14px); } 100% { transform: translate(115%, -14px); } }
+@keyframes goJackIn { 0% { transform: translate(-115%, -14px); } 70% { transform: translateY(-14px); } 100% { transform: none; } }
+@keyframes goOffOut { 0% { opacity: 1; } 30% { opacity: .2; } 45% { opacity: .8; } 100% { opacity: 0; } }
+@keyframes goFlagWipe { from { transform: translateX(-140%) skewX(-18deg); } to { transform: translateX(140%) skewX(-18deg); } }
+.go-out { animation: goFadeOut .42s ease-in forwards; }
+.go-in { animation: goFadeIn .5s ease-out both; }
+.go-out.go-left { animation-name: goLeftOut; } .go-in.go-left { animation-name: goLeftIn; }
+.go-out.go-up { animation-name: goUpOut; } .go-in.go-up { animation-name: goUpIn; }
+.go-out.go-down { animation-name: goDownOut; } .go-in.go-down { animation-name: goDownIn; }
+.go-out.go-deal { animation-name: goDealOut; } .go-in.go-deal { animation-name: goDealIn; }
+.go-out.go-lever { animation-name: goReelOut; } .go-in.go-lever { animation: goReelIn .6s ease-out both; }
+.go-in.go-face, .go-in.go-logo { animation: goGrowIn .6s ease-out both; transform-origin: 50% 110%; }
+.go-out.go-lights { animation-name: goLaunchOut; } .go-in.go-lights, .go-in.go-record { animation-name: goLaunchIn; }
+.go-out.go-wheel { animation-name: goSpinOut; } .go-in.go-wheel { animation: goSpinIn .6s ease-out both; }
+.go-out.go-hold { animation-name: goJackOut; } .go-in.go-hold { animation: goJackIn .6s ease-out both; }
+.go-out.go-switch { animation-name: goOffOut; } .go-in.go-switch { animation: sdIgnite 1s steps(1, end) both; }
+.go-flagwipe { position: absolute; inset: -10% -20%; z-index: 5; pointer-events: none; animation: goFlagWipe .95s ease-in-out both; }
+@keyframes goReel { to { transform: translateY(-87.5%); } }
+.go-reel { animation: goReel .8s cubic-bezier(.2, .7, .3, 1) var(--i, 0s) both; }
+@keyframes goWheel { to { transform: rotate(1020deg); } }
+.go-wheel { animation: goWheel 1.15s cubic-bezier(.15, .6, .2, 1) both; }
+@keyframes goBeat { 50% { transform: scale(1.08); } }
+.go-beat { animation: goBeat 1.4s ease-in-out infinite; }
+@keyframes goNudge { 50% { transform: translateX(-10px); opacity: .5; } }
+.go-nudge { animation: goNudge 1.1s ease-in-out infinite; }
+@keyframes goFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.go-fill { animation: goFill 1.1s linear forwards; }
+@keyframes goWave { 50% { transform: skewY(-8deg) rotate(-4deg); } }
+.go-wave { animation: goWave 1.2s ease-in-out infinite; }
+@keyframes goTurn { to { transform: rotate(360deg); } }
+.go-turn { animation: goTurn 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .go-out, .go-in, .go-beat, .go-nudge, .go-wave, .go-turn, .go-flagwipe { animation: none !important; } .go-flagwipe { display: none; } }
+`;
+const MOVES = {
+  lights: { name: "Lights out", label: "Start the race", why: "A race starts when the five lights go out, so the deck starts that way, and so does the card on the title race." },
+  deal: { name: "Deal the card", label: "Deal", why: "The next card is a head to head, and a head to head is a hand turned over on the table." },
+  lever: { name: "Pull the lever", label: "Pull the lever", why: "The next card is a count the reader has not seen, so the reels spin before the number lands." },
+  face: { name: "Tap your face", label: "Tap your face", why: "The next card is about the reader's own weeks, so the reader's face is the button and the card grows out of it." },
+  logo: { name: "Tap your team", label: "Tap your team", why: "The deck turns from the reader to the team here, so the team's logo is the button." },
+  left: { name: "Overtake", label: "Swipe left", why: "The next card is one thing passing another, this year against last year or a lead being built, so the card is passed like a car." },
+  up: { name: "Climb", label: "Swipe up", why: "The next card is a climb up the standings or a promotion, so the thumb moves the way the team did." },
+  down: { name: "Drop", label: "Swipe down", why: "The next card is a relegation or a last place, so the thumb moves the way the team did." },
+  wheel: { name: "Spin the wheel", label: "Spin", why: "The next card says which side of a line the reader landed on, so the wheel spins and stops." },
+  hold: { name: "Pit stop", label: "Hold for the pit stop", why: "The next card is one week or one number out of the whole season, so the reader holds for the length of a pit stop and the card is sent back out." },
+  flag: { name: "Checkered flag", label: "Wave the flag", why: "The reader's own season ends here and the champions start, so the checkered flag crosses the screen between them." },
+  switch: { name: "Switch on the sign", label: "Switch on the sign", why: "The next card is a list of names, so the reader turns the sign on and the names light." },
+  record: { name: "Drop the needle", label: "Drop the needle", why: "The last card is the song, so the reader puts the record on." },
+};
+// Which move leads INTO a card. A card can carry its own (`go`, as team-next
+// does: up when promoted, down when relegated). The first card always starts
+// on the lights, and two cards in a row never use the same move.
+const INTO = {
+  "you-teammate": "deal", "you-counts": "lever", "you-weeks": "face", "you-title": "hold", "you-top12": "wheel", "you-last-year": "left",
+  "you-best-week": "hold", "you-last": "down", "team-place": "logo", "team-next": "wheel", "team-line": "left", "team-record": "deal",
+  "team-scoring": "lever", "champ-driver": "flag", "champ-climb": "up", "champ-lead": "left", "champ-race": "lights", "champ-rise": "up",
+  "champ-updown": "wheel", "champ-top12": "switch", "champ-scoring": "lever", "champ-record": "deal", "champ-song": "record",
+};
+const ROT = ["left", "deal", "lever", "face", "wheel", "hold", "switch"];
+const moveInto = c => c.go || INTO[c.id] || null;
+const kindsFor = deck => {
+  const out = [];
+  deck.forEach((c, i) => {
+    let k = i === 0 ? "lights" : moveInto(c) || ROT[i % ROT.length];
+    if (i && k === out[i - 1]) k = ROT.find(r => r !== k);
+    out.push(k);
+  });
+  return out;
+};
+const REEL = ["7", "3", "9", "1", "5", "2", "8", "7"];
+const BTN = { background: "none", border: "none", padding: 0, margin: 0, cursor: "pointer", color: V.text, font: "inherit" };
+
+// The control for one move. It plays its own animation first (the lights come
+// on, the reels spin), then calls onGo and the card leaves.
+function Go({ kind, me, team, onGo, busy }) {
+  const [on, setOn] = useState(0);
+  const [held, setHeld] = useState(false);
+  const timers = useRef([]), drag = useRef(null);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const after = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+  const done = () => { onGo(); after(1300, () => { setOn(0); setHeld(false); }); };
+  const fire = (pre = 0) => { if (on || busy) return; setOn(1); after(pre, done); };
+  const lights = () => {
+    if (on || busy) return;
+    setOn(1);
+    [2, 3, 4, 5].forEach(n => after((n - 1) * 230, () => setOn(n)));
+    after(1500, () => setOn(6));
+    after(1620, done);
+  };
+  const press = e => { drag.current = { x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* a tap still works */ } };
+  const release = (dir, pre) => e => {
+    const d = drag.current; drag.current = null;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y, tap = Math.abs(dx) < 8 && Math.abs(dy) < 8;
+    if (tap || (dir === "left" ? dx < -36 : dir === "up" ? dy < -36 : dy > 36)) fire(pre);
+  };
+  const m = MOVES[kind];
+  let ctl = null;
+  if (kind === "lights") ctl = (
+    <button onClick={lights} aria-label={m.label} style={{ ...BTN, display: "flex", gap: 8, padding: "10px 14px", borderRadius: 16, background: V.bg3, border: `1.5px solid ${V.border2}` }}>
+      {[1, 2, 3, 4, 5].map(n => { const lit = on >= n && on < 6; return <span key={n} style={{ width: 30, height: 30, borderRadius: "50%", background: lit ? V.red : V.bg, border: `2px solid ${lit ? V.red : V.border2}`, boxShadow: lit ? `0 0 16px ${V.red}` : "none" }} />; })}
+    </button>
+  );
+  else if (kind === "deal") ctl = (
+    <button onClick={() => fire(320)} aria-label={m.label} style={{ ...BTN, position: "relative", width: 74, height: 100 }}>
+      {[0, 1, 2].map(i => <span key={i} style={{ position: "absolute", inset: 0, borderRadius: 10, background: `repeating-linear-gradient(45deg, ${V.pink} 0 6px, ${V.bg3} 6px 12px)`, border: `2px solid ${V.text}`,
+        transform: i === 2 && on ? "translate(40px, -26px) rotate(14deg)" : `translate(${i * 4 - 4}px, ${4 - i * 4}px)`, transition: "transform .3s ease-out" }} />)}
+    </button>
+  );
+  else if (kind === "lever") ctl = (
+    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ display: "flex", gap: 6, padding: 8, borderRadius: 14, background: V.bg3, border: `2px solid ${V.gold}` }}>
+        {[0, 1, 2].map(i => (
+          <span key={i} style={{ display: "block", width: 38, height: 46, overflow: "hidden", borderRadius: 8, background: V.bg }}>
+            <span className={on ? "go-reel" : undefined} style={{ display: "block", "--i": `${i * 0.12}s` }}>
+              {REEL.map((d, j) => <span key={j} style={{ height: 46, display: "grid", placeItems: "center", ...numeric("hero", { fontSize: 30, color: V.gold }) }}>{d}</span>)}
+            </span>
+          </span>
+        ))}
+      </div>
+      <button onPointerDown={press} onPointerUp={release("down", 900)} aria-label={m.label} style={{ ...BTN, touchAction: "none", position: "relative", width: 34, height: 92 }}>
+        <span style={{ position: "absolute", left: 14, top: 14, bottom: 6, width: 6, borderRadius: 3, background: V.border2 }} />
+        <span style={{ position: "absolute", left: 3, top: 0, width: 28, height: 28, borderRadius: "50%", background: V.red, boxShadow: `0 0 14px ${V.red}`, transform: on ? "translateY(58px)" : "none", transition: "transform .25s ease-in" }} />
+      </button>
+    </div>
+  );
+  else if (kind === "face" || (kind === "logo" && !team)) ctl = (
+    <button onClick={() => fire(0)} aria-label={m.label} className="go-beat" style={{ ...BTN, borderRadius: "50%" }}><Face src={me.photo} name={me.name} size={84} ring={V.green} glow /></button>
+  );
+  else if (kind === "logo") ctl = (
+    <button onClick={() => fire(0)} aria-label={m.label} className="go-beat" style={BTN}><Logo src={team.logo} name={team.name} size={84} glow={V.green} /></button>
+  );
+  else if (kind === "left" || kind === "up" || kind === "down") ctl = (
+    <button onPointerDown={press} onPointerUp={release(kind, 0)} aria-label={m.label} style={{ ...BTN, touchAction: "none", width: "100%", height: 84, borderRadius: 16, background: V.bg3, border: `1.5px dashed ${V.blue}`, display: "grid", placeItems: "center" }}>
+      <span style={{ display: "block", transform: kind === "up" ? "rotate(90deg)" : kind === "down" ? "rotate(-90deg)" : "none" }}>
+        <svg className="go-nudge" width="64" height="40" viewBox="0 0 64 40" style={{ display: "block" }}>
+          {[0, 16, 32].map(x => <polyline key={x} points={`${22 + x},6 ${8 + x},20 ${22 + x},34`} fill="none" stroke={V.blue} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />)}
+        </svg>
+      </span>
+    </button>
+  );
+  else if (kind === "wheel") ctl = (
+    <button onClick={() => fire(1150)} aria-label={m.label} style={{ ...BTN, position: "relative", width: 92, height: 92 }}>
+      <span className={on ? "go-wheel" : undefined} style={{ position: "absolute", inset: 0, borderRadius: "50%", background: `repeating-conic-gradient(${V.red} 0 20deg, ${V.bg} 20deg 40deg)`, border: `4px solid ${V.gold}`, boxShadow: `0 0 16px ${V.gold}` }} />
+      <span style={{ position: "absolute", inset: 34, borderRadius: "50%", background: V.gold }} />
+      <span style={{ position: "absolute", left: "50%", top: -6, width: 0, height: 0, marginLeft: -7, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderTop: `14px solid ${V.text}` }} />
+    </button>
+  );
+  else if (kind === "hold") {
+    const let_go = () => { if (!on) setHeld(false); };
+    ctl = (
+      <button onPointerDown={() => { if (!on && !busy) setHeld(true); }} onPointerUp={let_go} onPointerLeave={let_go} onContextMenu={e => e.preventDefault()} aria-label={m.label}
+        style={{ ...BTN, touchAction: "none", userSelect: "none", WebkitUserSelect: "none", position: "relative", overflow: "hidden", width: "100%", height: 60, borderRadius: 16, background: V.bg3, border: `2px solid ${V.gold}` }}>
+        {held && <span className="go-fill" onAnimationEnd={() => fire(0)} style={{ position: "absolute", inset: 0, background: V.gold, transformOrigin: "left" }} />}
+      </button>
+    );
+  }
+  else if (kind === "flag") ctl = (
+    <button onClick={() => fire(0)} aria-label={m.label} style={{ ...BTN, display: "flex", alignItems: "flex-start" }}>
+      <span style={{ width: 4, height: 84, background: V.text, borderRadius: 2 }} />
+      <span className="go-wave" style={{ width: 84, height: 56, background: `repeating-conic-gradient(${V.text} 0 25%, ${V.bg} 0 50%) 0 0 / 28px 28px`, border: `1.5px solid ${V.text}`, transformOrigin: "left center" }} />
+    </button>
+  );
+  else if (kind === "switch") ctl = (
+    <button onClick={() => fire(300)} role="switch" aria-checked={!!on} aria-label={m.label} style={{ ...BTN, position: "relative", width: 96, height: 48, borderRadius: 999, background: on ? V.pink : V.bg3, border: `2px solid ${V.pink}`, boxShadow: on ? `0 0 18px ${V.pink}` : "none", transition: "background .25s" }}>
+      <span style={{ position: "absolute", top: 4, left: 4, width: 36, height: 36, borderRadius: "50%", background: V.text, transform: on ? "translateX(48px)" : "none", transition: "transform .25s" }} />
+    </button>
+  );
+  else ctl = (
+    <button onClick={() => fire(500)} aria-label={m.label} style={{ ...BTN, position: "relative", width: 100, height: 92 }}>
+      <span className="go-turn" style={{ position: "absolute", left: 0, top: 0, width: 92, height: 92, borderRadius: "50%", background: `repeating-radial-gradient(circle, ${V.bg} 0 3px, ${V.bg3} 3px 5px)`, border: `2px solid ${V.border2}` }} />
+      <span style={{ position: "absolute", left: 32, top: 32, width: 28, height: 28, borderRadius: "50%", background: V.gold }} />
+      <span style={{ position: "absolute", right: 0, top: -2, width: 5, height: 52, borderRadius: 3, background: V.text, transformOrigin: "top center", transform: on ? "rotate(28deg)" : "rotate(4deg)", transition: "transform .45s" }} />
+    </button>
+  );
+  return (
+    <div style={{ display: "grid", justifyItems: "center", gap: 10, padding: "14px 0 6px" }}>
+      {ctl}
+      <div style={{ ...display("chip", { fontSize: 15, color: V.text }), textTransform: "uppercase", letterSpacing: "0.06em" }}>{m.label}</div>
+    </div>
+  );
+}
+
+// One card leaves, the next arrives, both the way the move says.
+function useSwap(advance) {
+  const [ph, setPh] = useState(null);
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const go = kind => {
+    if (ph) return;
+    setPh({ p: "out", kind });
+    timers.current.push(setTimeout(() => {
+      advance(); setPh({ p: "in", kind });
+      timers.current.push(setTimeout(() => setPh(null), 1050));
+    }, 420));
+  };
+  return [ph, go];
+}
+function Stage({ ph, k, children }) {
+  return (
+    <div style={{ position: "relative", overflow: "hidden", borderRadius: 18 }}>
+      <div key={k} className={ph ? `go-${ph.p} go-${ph.kind}` : undefined}>{children}</div>
+      {ph && ph.kind === "flag" && <div className="go-flagwipe" aria-hidden="true" style={{ background: `repeating-conic-gradient(${V.text} 0 25%, ${V.bg} 0 50%) 0 0 / 56px 56px` }} />}
+    </div>
+  );
+}
+const GO_MARKS = [["keep", "Keep", V.green], ["no", "No", V.pink]];
+const chip = c => ({ ...body("bodySm", { fontSize: 13, color: V.bg, fontWeight: 600 }), background: c, borderRadius: 10, padding: "5px 10px" });
+function MoveMarks({ kind, into, marks, mark, pill }) {
+  const id = `go:${kind}`, m = marks[id] || {}, mv = MOVES[kind];
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <span style={chip(V.blue)}>{mv.name}</span>
+        {into && <span style={chip(V.green)}>{`Leads into: ${into}`}</span>}
+        <span style={chip(V.gold)}>{mv.why}</span>
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {GO_MARKS.map(([p, t, col]) => (
+          <button key={p} onClick={() => mark(id, { pick: m.pick === p ? "" : p, card: mv.name })} aria-pressed={m.pick === p} style={pill(m.pick === p, col)}>{t}</button>
+        ))}
+      </div>
+      <input type="text" value={m.note || ""} onChange={e => mark(id, { note: e.target.value, card: mv.name })} aria-label={`Note on ${mv.name}`}
+        style={{ ...body("body", { fontSize: 15, color: V.text }), background: V.bg3, border: `1px solid ${V.border2}`, borderRadius: 10, padding: "10px 12px", width: "100%", boxSizing: "border-box" }} />
+    </div>
+  );
+}
+// The player's deck one card at a time, each handed to the next by its move.
+function Play({ deck, me, team, marks, mark, pill }) {
+  const [idx, setIdx] = useState(-1);
+  const [ph, go] = useSwap(() => setIdx(i => i + 1));
+  const kinds = kindsFor(deck);
+  const c = deck[idx], next = deck[idx + 1], kind = next ? kinds[idx + 1] : null;
+  return (
+    <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
+      <Stage ph={ph} k={idx}>
+        {c ? c.body : (
+          <div style={{ ...card({ padding: "30px 14px" }), display: "grid", justifyItems: "center", gap: 14, textAlign: "center" }}>
+            <Face src={me.photo} name={me.name} size={148} ring={V.green} glow />
+            <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(V.gold, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{me.name}</div>
+          </div>
+        )}
+      </Stage>
+      {kind && <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={() => go(kind)} />}
+      {kind && <MoveMarks kind={kind} into={next.name} marks={marks} mark={mark} pill={pill} />}
+      {idx >= 0 && <div><button onClick={() => setIdx(-1)} style={pill(false, V.blue)}>Start over</button></div>}
+    </div>
+  );
+}
+// Every move on its own, to try without walking a deck.
+function MoveDemo({ kind, me, team }) {
+  const [n, setN] = useState(0);
+  const [ph, go] = useSwap(() => setN(x => x + 1));
+  return (
+    <>
+      <Stage ph={ph} k={n}>
+        <div style={{ ...card({ padding: "34px 14px" }), display: "grid", placeItems: "center", minHeight: 150, textAlign: "center" }}>
+          <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(n % 2 ? V.blue : V.pink, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{MOVES[kind].name}</div>
+        </div>
+      </Stage>
+      <Go kind={kind} me={me} team={team} busy={!!ph} onGo={() => go(kind)} />
+    </>
+  );
+}
+
+// What has changed on the checker, newest first, in plain sentences (his
+// standing rule, 2026-12-09: every tool keeps a running list of its changes).
+const UPDATES = [
+  ["Dec 9", "Play the deck is new. It shows the selected player's deck one card at a time, and each card hands off to the next with its own move."],
+  ["Dec 9", "Transitions is new. It lists all thirteen moves on their own to try, each with the reason for it, the cards it leads into, Keep or No, and a note."],
+  ["Dec 9", "The moves follow the Vegas race theme: starting lights, a dealt card, a slot lever, your face, your team's logo, an overtake, a climb, a drop, a roulette wheel, a pit stop hold, the checkered flag, a sign switch and a record."],
+  ["Dec 8", "The Championship Division race, TNT Roku's climb and the champion's path to first were added to Champs."],
+  ["Dec 8", "Every card got a line in Andrew's voice, a stepped reveal and one of six ways for the big number to arrive."],
+  ["Dec 8", "The checker opened with every candidate card drawn for any player, three marks and a note on each."],
+];
+
 const MARKS = [["all", "All", V.green], ["relevant", "Relevant to player", V.blue], ["no", "No", V.pink]];
 const readMarks = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } };
 
@@ -650,7 +951,8 @@ export default function DeckChecker({ currentUser }) {
   const [state, setState] = useState({ loading: true });
   const [who, setWho] = useState(() => new URLSearchParams(window.location.search).get("player") || currentUser || "");
   const [marks, setMarks] = useState(readMarks);
-  const [only, setOnly] = useState(false);
+  const [view, setView] = useState("all");
+  const only = view === "deck";
   const [whoIs, setWhoIs] = useState(() => { try { return JSON.parse(localStorage.getItem(WHO_LS) || "{}"); } catch (e) { return {}; } });
   const sayWho = (name, text) => setWhoIs(w => {
     const next = { ...w, [name]: text };
@@ -710,7 +1012,7 @@ export default function DeckChecker({ currentUser }) {
 
   const wrap = inner => (
     <div style={{ background: V.bg, minHeight: "100vh", color: V.text }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}${PLOT_CSS}`}</style>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}${PLOT_CSS}${GO_CSS}`}</style>
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 16px 110px" }}>
         <div style={{ fontFamily: FM, fontSize: 30, lineHeight: 1.15, padding: "14px 0 10px" }}>
           <span style={textGlow(V.pink)}>DECK</span>{" "}<span style={textGlow(V.blue)}>CHECKER</span>
@@ -727,6 +1029,7 @@ export default function DeckChecker({ currentUser }) {
   const pickOf = c => (marks[c.id] && marks[c.id].pick) || "";
   const inDeck = c => { const p = pickOf(c) || c.rec; return p === "all" || (p === "relevant" && c.gets); };
   const shown = only ? cards.filter(inDeck) : cards;
+  const myTeam = ctx.season.find(r => r.id === me.teamId) || null;
   const count = p => cards.filter(c => pickOf(c) === p).length;
   const pill = (on, c) => ({ ...label({ fontSize: 13, color: on ? V.bg : V.text }), padding: "9px 13px", borderRadius: 999, cursor: "pointer",
     border: `1.5px solid ${on ? c : V.border2}`, background: on ? c : V.bg3, boxShadow: on ? `0 0 14px ${c}` : "none" });
@@ -749,8 +1052,11 @@ export default function DeckChecker({ currentUser }) {
             style={{ flex: 1, minWidth: 0, ...body("body", { fontSize: 15, color: V.text }), background: V.bg3, border: `1px solid ${V.border2}`, borderRadius: 10, padding: "7px 10px" }} />
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          <button onClick={() => setOnly(false)} style={pill(!only, V.blue)}>{`Every card ${cards.length}`}</button>
-          <button onClick={() => setOnly(true)} style={pill(only, V.green)}>{`${first(me.name)}'s deck ${cards.filter(inDeck).length}`}</button>
+          <button onClick={() => setView("all")} style={pill(view === "all", V.blue)}>{`Every card ${cards.length}`}</button>
+          <button onClick={() => setView("deck")} style={pill(only, V.green)}>{`${first(me.name)}'s deck ${cards.filter(inDeck).length}`}</button>
+          <button onClick={() => setView("play")} style={pill(view === "play", V.gold)}>{`Play ${first(me.name)}'s deck`}</button>
+          <button onClick={() => setView("moves")} style={pill(view === "moves", V.pink)}>{`Transitions ${Object.keys(MOVES).length}`}</button>
+          <button onClick={() => setView("updates")} style={pill(view === "updates", V.text)}>Updates</button>
         </div>
         <div style={{ display: "flex", gap: 6 }}>
           <Tile k="All" v={count("all")} color={V.green} /><Tile k="Relevant" v={count("relevant")} color={V.blue} />
@@ -758,7 +1064,25 @@ export default function DeckChecker({ currentUser }) {
         </div>
       </div>
 
-      {shown.map(c => {
+      {view === "play" && <Play key={me.id} deck={cards.filter(inDeck)} me={me} team={myTeam} marks={marks} mark={mark} pill={pill} />}
+      {view === "updates" && (
+        <div style={{ display: "grid", gap: 10, paddingTop: 18 }}>
+          {UPDATES.map(([day, text], i) => (
+            <div key={i} style={{ ...card({ padding: "12px 14px" }), display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <span style={{ ...chip(V.blue), flexShrink: 0 }}>{day}</span>
+              <span style={{ ...body("body", { fontSize: 16, color: V.text, lineHeight: 1.35 }) }}>{text}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {view === "moves" && Object.keys(MOVES).map(kind => (
+        <div key={`${me.id}_${kind}`} style={{ padding: "18px 0 20px", borderBottom: `1px solid ${V.border}`, display: "grid", gap: 12 }}>
+          <MoveDemo kind={kind} me={me} team={myTeam} />
+          <MoveMarks kind={kind} marks={marks} mark={mark} pill={pill}
+            into={[kind === "lights" ? "The first card" : null, ...cards.filter(c => moveInto(c) === kind).map(c => c.name)].filter(Boolean).join(", ")} />
+        </div>
+      ))}
+      {(view === "all" || view === "deck") && shown.map(c => {
         const head = c.group !== group ? (group = c.group) : null;
         const m = marks[c.id] || {};
         return (
