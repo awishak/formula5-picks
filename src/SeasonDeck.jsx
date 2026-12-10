@@ -28,6 +28,7 @@ import { FinFace as Face, FinLogo as Logo, FightRows, Duel, DeltaBars, Tile, Sco
 import Loading from "./Loading.jsx";
 import { tone } from "./motion.js";
 import LATE from "./lateLaps.json";
+import { createPortal } from "react-dom";
 
 const LAST_YEAR = 2025;
 
@@ -482,6 +483,30 @@ function buildCards(ctx, me) {
   const mateFirst = mate ? (REL[mate.name] && REL[mate.name].kind === "bot" ? "the Bot" : firstOf(mate.name)) : "";
   const MateFirst = mateFirst.charAt(0).toUpperCase() + mateFirst.slice(1);
   const p12 = playerRows[11], p13 = playerRows[12], second = playerRows[1];
+  // The last week: where everybody stood going into it.
+  const lastId = Object.keys(roundOf).find(id => roundOf[id] === ctx.lastRound);
+  const wk = lastId != null && me.byRace[lastId] != null ? me.byRace[lastId] : null;
+  const preOf = r => r.pts - (r.byRace[lastId] || 0);
+  const prePlace = 1 + playerRows.filter(r => preOf(r) > preOf(me)).length;
+  const meRun = topRace.players.find(p => p.id === me.id);
+  let bestSt = null;
+  if (meRun) topRace.rounds.forEach((rd, i) => {
+    const pl = 1 + topRace.players.filter(p => p.run[i] > meRun.run[i]).length;
+    if (!bestSt || pl <= bestSt.place) bestSt = { place: pl, round: rd };
+  });
+  const h1Div = Object.keys(ctx.h1).find(d => ctx.h1[d].some(r => r.id === me.teamId));
+  const wonH1 = h1Div ? ctx.h1[h1Div][0].id === me.teamId : false;
+  const promotedMid = h1Div === "second" && myDiv === "championship";
+  if (wk != null) {
+    const moved = prePlace - place;
+    add({ id: "week-result", say: moved > 0 ? "The last race was good to you." : moved < 0 ? "The last race cost you. I'm sorry about that one." : "You held your place in the last race.",
+      group: "You", name: "Your last race, and what it did to your place", who: "Every player who played the last race", gets: true, rec: "all", steps: [
+      say("You went into the last race in"),
+      big(`P${prePlace}`, V.blue),
+      say(`You scored ${wk} in ${RACE_LABEL[ctx.lastRound] || "the last race"}, ${ordinal(me.placeByRace[lastId])} of ${n} that week, and you finished`),
+      big(`P${place}`, moved >= 0 ? V.green : V.pink),
+    ] });
+  }
   const aboveAvg = myWeeks.filter(w => w.score > w.avg).length;
   const avgRank = byAvg.findIndex(r => r.id === me.teamId) + 1;
   const pic = (t, size = 96, glow = V.green) => ({ pop: true, el: <Logo src={t.logo} name={t.name} size={size} glow={glow} /> });
@@ -514,19 +539,40 @@ function buildCards(ctx, me) {
     wide(tiles(<><Tile k="Points" v={me.pts} /><Tile k="Points a race" v={me.avg.toFixed(1)} /></>)),
   ] });
   if (duel) {
-    const gap = me.pts - mate.pts;
+    const gap = me.pts - mate.pts, preGap = preOf(me) - preOf(mate);
     add({ id: "you-teammate", say: iAmMate ? (gap > 0 ? "You beat me this year. I won't forget that." : gap === 0 ? "You and I finished dead even. I'm calling that a win for me." : "I carried you this year. You're welcome.")
         : gap >= 50 ? one("m1", [`You carried ${mateFirst} this year. I hope ${mateFirst} bought you dinner.`, `You did most of the work on this team. ${MateFirst} should send you a thank you card.`])
         : gap > 0 ? one("m2", [`You beat ${mateFirst}, but not by much. I'd keep an eye on ${mateFirst} next year.`, `You finished ahead of ${mateFirst}. I wouldn't let ${mateFirst} forget that.`])
         : gap === 0 ? "You two finished dead even. I don't know how you managed that."
         : gap > -50 ? one("m3", [`${MateFirst} got you this year, but barely. You can get ${mateFirst} back next season.`, `${MateFirst} finished ahead of you. I'd expect to hear about that from ${mateFirst} for a while.`])
         : one("m4", [`${MateFirst} carried you this year. You owe ${mateFirst} a thank you, and maybe dinner.`, `${MateFirst} did most of the work on this team. I'd be very nice to ${mateFirst} this offseason.`]), group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
-      say(gap > 0 ? `You finished ahead of ${mateFirst} by` : gap < 0 ? `You finished behind ${mateFirst} by` : `You and ${mateFirst} finished`),
+      say(preGap > 0 ? `You went into the last race ahead of ${mateFirst} by` : preGap < 0 ? `You went into the last race behind ${mateFirst} by` : `You and ${mateFirst} went into the last race`),
+      preGap === 0 ? sign("Level", V.blue) : big(Math.abs(preGap), V.blue),
+      say(`You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
       gap === 0 ? sign("Level", V.blue) : big(Math.abs(gap), gap > 0 ? V.green : V.pink),
-      gap === 0 ? null : say(plural(Math.abs(gap), "point", "points")),
       wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big />),
     ] });
   }
+  const podW = myWeeks.filter(w => w.place <= 3);
+  add({ id: "you-highlights", say: me.p1 >= 1 ? "You won a race this year. Nobody can take that week away from you."
+      : podiums >= 1 ? "You stood on the podium. Next year I want to see you on the top step."
+      : bestSt ? `You were as high as P${bestSt.place}. I want to see that again next year.` : null, group: "You", name: "Your season highlights", who: "Every player", gets: true, rec: "all", steps: [
+    say("Your season highlights"),
+    wide(<div style={{ display: "grid", gap: 8, textAlign: "left" }}>
+      {[
+        ...podW.map(w => [`P${w.place}`, w.place === 1 ? V.gold : V.pink, `${w.place === 1 ? "You won" : `You finished ${ordinal(w.place)}`} in ${RACE_LABEL[w.round] || `round ${w.round}`} with ${w.score} points.`]),
+        bestSt && bestSt.place < place ? [`P${bestSt.place}`, V.blue, `You were as high as ${ordinal(bestSt.place)} in the season standings.`] : null,
+        promotedMid ? ["UP", V.green, "Your team was promoted at the halfway point."] : null,
+        wonH1 ? ["1st", V.gold, `Your team won the first half of the ${DIV[h1Div]}.`] : null,
+        team && ti === 0 ? ["1st", V.gold, `Your team won the second half of the ${DIV[myDiv]}.`] : null,
+      ].filter(Boolean).map(([v, c, t], i) => (
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 14, background: V.bg3, border: `1px solid ${V.border2}` }}>
+          <span style={{ ...numeric("stat", { fontSize: 26, color: c }), ...textGlow(c, 0.7), minWidth: 58, textAlign: "center", flexShrink: 0 }}>{v}</span>
+          <span style={{ ...body("body", { fontSize: 17, color: V.text, lineHeight: 1.3 }) }}>{t}</span>
+        </div>
+      ))}
+    </div>),
+  ] });
   add({ id: "you-counts", say: me.p1 >= 1 ? one("c1", ["You won a race this year. Nobody can take that week away from you.", "You won a race. I hope you took a screenshot."])
       : podiums >= 1 ? one("c2", ["You stood on the podium. Next year I want to see you on the top step.", "You got on the podium this year. I hope you took a picture."])
       : one("c3", ["You didn't get a podium this year. There's plenty of room up there for you next season.", "You didn't get a podium. I'm saving you a spot for next year."]), group: "You", name: "Your wins, podiums and top 10s", who: "Players with at least one podium", gets: podiums >= 1, rec: "relevant", steps: [
@@ -599,12 +645,33 @@ function buildCards(ctx, me) {
       say("next year, because you have a better chance of winning the championship if you're in the Championship Division to start next season."),
       wide(<UpDownRule />),
     ] });
-    add({ id: "team-next", go: goesUp ? "up" : goesDown ? "down" : null, say: goesUp ? "You're going up. Enjoy this, because you earned the move."
+    // The last week as a story (Andrew, 2026-12-10: "you needed x in this week
+    // to get promoted, and your team did it. or the opposite", and "if you
+    // can't make it clear, go with you needed a great result this week"). A
+    // team is in reach of a line when it was within one week's best score, 25.
+    const preRows = ctx.pre[myDiv] || [], pi = preRows.findIndex(r => r.id === me.teamId), preT = pi >= 0 ? preRows[pi] : null;
+    const lastWk = team.weeks.find(w => w.round === ctx.lastRound);
+    const need = (what, got) => `You needed a great result this week to ${what}, ${got ? "and your team did it." : "and it didn't happen."}`;
+    const held = (where, kept) => `You went into the last week ${where}, ${kept ? "and your team held it." : "and it got away."}`;
+    let story = null;
+    if (preT && preRows.length >= 9) {
+      if (myDiv === "second") story = pi <= 3 ? held("in a promotion place", goesUp) : (goesUp || preRows[3].pts - preT.pts <= 25) ? need("get promoted", goesUp) : null;
+      else story = pi >= 8 ? (!goesDown || preRows[7].pts - preT.pts <= 25 ? need("stay up", !goesDown) : null)
+        : goesDown ? held("safe", false)
+        : pi === 0 ? held("in first", ti === 0)
+        : preRows[0].pts - preT.pts <= 25 ? need("win the division", ti === 0)
+        : preT.pts - preRows[8].pts <= 25 ? held("safe", true) : null;
+    }
+    add({ id: "team-next", go: preT && ti < pi ? "left" : preT && ti > pi ? "down" : null, say: goesUp ? "You're going up. Enjoy this, because you earned the move."
         : goesDown ? "You're going down. I want to see you come back up."
         : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
         : "You're staying in the Second Division. Promotion is there for you next year.", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
       pic(team, 96, goesUp ? V.green : null),
-      goesUp ? say("Your team is promoted.") : goesDown ? say("Your team is relegated.") : null,
+      preT ? say("Your team went into the last week in") : null,
+      preT ? big(ordinal(pi + 1), V.blue, 64) : null,
+      story ? say(story) : null,
+      preT ? say(`Your team scored ${(lastWk && lastWk.teamPts) || 0} ${plural((lastWk && lastWk.teamPts) || 0, "point", "points")} in the last week and finished`) : null,
+      preT ? big(ordinal(ti + 1), ti <= pi ? V.green : V.pink, 64) : null,
       goesUp ? show(<PromotedTag size={15} />) : goesDown ? show(<RelegatedTag size={15} />) : null,
       say("Your team will start next season in the"),
       sign(DIV[nextDiv], nextDiv === "championship" ? V.gold : V.blue),
@@ -813,6 +880,7 @@ function buildCards(ctx, me) {
     big(`${byRecord[0].w}-${byRecord[0].l}${byRecord[0].d ? `-${byRecord[0].d}` : ""}`, V.gold, 64),
   ] });
   add({ id: "champ-song", say: place === 1 ? "You get a song for winning. Turn the volume up." : `${firstOf(champ.name)} gets a song for winning. Turn the volume up.`, group: "Champs", name: `${SONGS[0].name} plays on the last card`, who: "Every player", gets: true, rec: "all", steps: [show(<SongBox />)] });
+  cards.forEach(c => { if (!STORY.includes(c.id)) c.rec = "no"; });
   return cards;
 }
 
@@ -838,6 +906,23 @@ function SongBox() {
 // tied to what the NEXT card is about, which is its reason. A move is a control
 // (Go) and a way for the card to leave and the next to arrive (go-out, go-in).
 // The names, labels and reasons are Claude's and his to change.
+const SHELL_CSS = `
+.sd-shell{max-width:480px;margin:0 auto;padding:0 16px 110px}
+.sd-side{position:sticky;top:0;z-index:20}
+@media (min-width:900px){
+  .sd-shell{max-width:880px;display:grid;grid-template-columns:340px minmax(0,480px);grid-template-rows:auto 1fr;column-gap:32px;align-items:start}
+  .sd-title{grid-column:1;grid-row:1}
+  .sd-side{grid-column:1;grid-row:2;border-bottom:none!important;max-height:100vh;overflow-y:auto;padding-bottom:20px!important}
+  .sd-main{grid-column:2;grid-row:1 / span 2;min-width:0;padding-top:14px}
+  .sd-slot{padding-top:14px;display:grid;gap:12px}
+}
+`;
+const useWide = () => {
+  const q = "(min-width:900px)";
+  const [w, setW] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q), f = () => setW(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  return w;
+};
 const GO_CSS = `
 @keyframes goLeftOut { from { transform: translateX(var(--dx, 0px)); } to { transform: translateX(-115%) skewX(-12deg); opacity: .4; } }
 @keyframes goLeftIn { from { transform: translateX(115%) skewX(-12deg); } }
@@ -917,42 +1002,27 @@ const GO_CSS = `
 @media (prefers-reduced-motion: reduce) { .go-out, .go-in, .go-pre, .go-beat, .go-nudge, .go-wave, .go-turn, .go-flagwipe { animation: none !important; } .go-flagwipe, .go-streak, .go-ring { display: none; } }
 `;
 const MOVES = {
-  lights: { name: "Lights out", label: "Start the race", why: "A race starts when the five lights go out, so the deck starts that way, and so does the card on the title race." },
-  deal: { name: "Deal the card", label: "Deal", why: "The next card is a head to head, and a head to head is a hand turned over on the table." },
-  lever: { name: "Pull the lever", label: "Pull the lever", why: "The next card is a count the reader has not seen, so the reels spin before the number lands." },
-  face: { name: "Tap your face", label: "Tap your face", why: "The next card is about the reader's own weeks, so the reader's face is the button and the card grows out of it." },
-  logo: { name: "Tap your team", label: "Tap your team", why: "The deck turns from the reader to the team here, so the team's logo is the button." },
-  left: { name: "Overtake", label: "Swipe left", why: "The next card is one thing passing another, this year against last year or a lead being built, so the card is passed like a car." },
-  up: { name: "Climb", label: "Swipe up", why: "The next card is a climb up the standings or a promotion, so the thumb moves the way the team did." },
-  down: { name: "Drop", label: "Swipe down", why: "The next card is a relegation or a last place, so the thumb moves the way the team did." },
-  wheel: { name: "Spin the wheel", label: "Spin", why: "The next card says which side of a line the reader landed on, so the wheel spins and stops." },
-  hold: { name: "Pit stop", label: "Hold for the pit stop", why: "The next card is one week or one number out of the whole season, so the reader holds for the length of a pit stop and the card is sent back out." },
-  flag: { name: "Checkered flag", label: "Wave the flag", why: "The reader's own season ends here and the champions start, so the checkered flag crosses the screen between them." },
-  switch: { name: "Switch on the sign", label: "Switch on the sign", why: "The next card is a list of names, so the reader turns the sign on and the names light." },
-  chips: { name: "Push your chips in", label: "Push your chips in", why: "The next card is what is at stake, so the reader pushes chips in before seeing which way the team went." },
-  rewind: { name: "Rewind the race", label: "Rewind the race", why: "The next card goes back to ten laps before the finish, so the reader winds the race back." },
+  lights: { name: "Lights out", label: "Start the race", why: "A race starts when the five lights go out, so the deck starts that way." },
+  flag: { name: "Checkered flag", label: "Wave the flag", why: "The next card is the champion, so the checkered flag crosses the screen first." },
+  left: { name: "Overtake", label: "Swipe left", why: "The team gained a place in the last week, so the card is passed like a car." },
+  down: { name: "Drop", label: "Swipe down", why: "The team lost a place in the last week, so the thumb moves the way the team did." },
   record: { name: "Drop the needle", label: "Drop the needle", why: "The last card is the song, so the reader puts the record on." },
+  tap: { name: "Next", label: "Next", why: "Every other card is a plain tap, so the moves that mean something stand out." },
 };
 // Which move leads INTO a card. A card can carry its own (`go`, as team-next
-// does: up when promoted, down when relegated). The first card always starts
-// on the lights, and two cards in a row never use the same move.
-const INTO = {
-  "you-teammate": "deal", "you-counts": "lever", "you-weeks": "face", "you-title": "hold", "you-top12": "wheel", "you-last-year": "left",
-  "you-best-week": "hold", "you-last": "down", "team-place": "logo", "team-why": "chips", "team-next": "wheel", "team-line": "left", "team-record": "deal",
-  "team-scoring": "lever", "champ-driver": "flag", "champ-late": "rewind", "champ-late-if": "wheel", "champ-top": "lights", "champ-climb": "up", "champ-lead": "left", "champ-race": "lights", "champ-rise": "up",
-  "champ-updown": "wheel", "champ-top12": "switch", "champ-scoring": "lever", "champ-record": "deal", "champ-song": "record",
-};
-const ROT = ["left", "deal", "lever", "face", "wheel", "hold", "switch"];
+// does: an overtake when the team gained a place in the last week, a drop when
+// it lost one). The first card always starts on the lights and every card
+// without a move of its own is a plain tap (Andrew, 2026-12-10: the moves were
+// "random", "remove the vegas ones").
+const INTO = { "champ-driver": "flag", "champ-song": "record" };
 const moveInto = c => c.go || INTO[c.id] || null;
-const kindsFor = deck => {
-  const out = [];
-  deck.forEach((c, i) => {
-    let k = i === 0 ? "lights" : moveInto(c) || ROT[i % ROT.length];
-    if (i && k === out[i - 1]) k = ROT.find(r => r !== k);
-    out.push(k);
-  });
-  return out;
-};
+const kindsFor = deck => deck.map((c, i) => (i === 0 ? "lights" : moveInto(c) || "tap"));
+// The deck, in order (Andrew, 2026-12-10: "give people what's most relevant
+// first", "start with the results card for this week, then harold being
+// champ", "tell stories", and the team champion is left out for now). Every
+// other card stays in Every card as a candidate, off unless he marks it in.
+const STORY = ["week-result", "champ-driver", "team-why", "team-next", "you-highlights", "you-teammate", "champ-late", "champ-updown", "champ-song"];
+const storyAt = c => { const k = STORY.indexOf(c.id); return k < 0 ? 99 : k; };
 const REEL = ["7", "3", "9", "1", "5", "2", "8", "7"];
 const BTN = { background: "none", border: "none", padding: 0, margin: 0, cursor: "pointer", color: V.text, font: "inherit" };
 
@@ -1036,6 +1106,9 @@ function Go({ kind, me, team, onGo, onDrag, onHold, busy }) {
       </button>
     );
   }
+  else if (kind === "tap") ctl = (
+    <button onClick={() => fire(0)} aria-label={m.label} style={{ ...BTN, ...display("chip", { fontSize: 16, color: V.bg }), background: V.text, borderRadius: 999, padding: "12px 30px" }}>Next</button>
+  );
   else if (kind === "flag") ctl = (
     <button onClick={() => fire(0)} aria-label={m.label} style={{ ...BTN, display: "flex", alignItems: "flex-start" }}>
       <span style={{ width: 4, height: 84, background: V.text, borderRadius: 2 }} />
@@ -1152,7 +1225,8 @@ function MoveMarks({ kind, into, marks, mark, pill }) {
   );
 }
 // The player's deck one card at a time, each handed to the next by its move.
-function Play({ deck, me, team, marks, mark, pill }) {
+function Play({ deck, me, team, marks, mark, pill, slot }) {
+  const wide = useWide();
   const [idx, setIdx] = useState(-1);
   const [drag, setDrag] = useState(null);
   const [lift, setLift] = useState(false);
@@ -1160,6 +1234,13 @@ function Play({ deck, me, team, marks, mark, pill }) {
   const [ph, go] = useSwap(() => { setIdx(i => i + 1); setDrag(null); setLift(false); });
   const kinds = kindsFor(deck);
   const c = deck[idx], next = deck[idx + 1], kind = next ? kinds[idx + 1] : null;
+  const panel = (
+    <>
+      {idx >= 0 && <div><span style={chip(V.pink)}>{`Card ${idx + 1} of ${deck.length}: ${c.name}`}</span></div>}
+      {kind && <MoveMarks kind={kind} into={next.name} marks={marks} mark={mark} pill={pill} />}
+      {idx >= 0 && <div><button onClick={() => setIdx(-1)} style={pill(false, V.blue)}>Start over</button></div>}
+    </>
+  );
   return (
     <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
       <Stage ph={ph} k={idx} drag={drag} lift={lift} handlers={kind === "left" && !ph ? dragFns(onCard, "left", () => go("left"), setDrag, false, false) : null}>
@@ -1171,8 +1252,7 @@ function Play({ deck, me, team, marks, mark, pill }) {
         )}
       </Stage>
       {kind && <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={pre => go(kind, pre)} onDrag={setDrag} onHold={setLift} />}
-      {kind && <MoveMarks kind={kind} into={next.name} marks={marks} mark={mark} pill={pill} />}
-      {idx >= 0 && <div><button onClick={() => setIdx(-1)} style={pill(false, V.blue)}>Start over</button></div>}
+      {wide && slot ? createPortal(panel, slot) : panel}
     </div>
   );
 }
@@ -1197,6 +1277,11 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 10", "The deck is nine cards in a set order: your last race, the World Driver Champion, what promotion and relegation mean, your team's last week, your season highlights, you and your teammate, the last ten laps, who goes up and down, and the song. Every other card is still in Every card, off unless it is marked in."],
+  ["Dec 10", "Three cards now tell the last week as a story. Your last race shows your place going in and at the finish. The teammate card shows the gap going into the last race and where it ended. The team card says what the team needed in the last week and whether it happened."],
+  ["Dec 10", "Season highlights is new and takes the place of the podium count: best place in the standings, every podium week, a promotion at the halfway point, and a half the team won."],
+  ["Dec 10", "The Vegas moves are gone. Six moves are left and each means one thing: the lights start the deck, the flag brings the champion, an overtake or a drop follows what the team did in the last week, the needle starts the song, and every other card is a plain tap."],
+  ["Dec 10", "On a wide screen the player picker, the views, the counts and a transition's reason, marks and note sit in a column on the left, and the card has the right side to itself. Play the deck also says which card of the deck is showing, and a link can open straight into it."],
   ["Dec 9", "A new card in Champs shows the last ten laps of the Abu Dhabi Grand Prix: where Verstappen ran lap by lap, and the lap each result in the league changed."],
   ["Dec 9", "The card after it shows the league with ten laps left, with five left and at the finish: the player's own place, the team's place, and who would have won what."],
   ["Dec 9", "A new card in Champs draws the race to the top as a line graph: points behind the leader after each race for the top three and the selected player, with the rest of the top 12 behind."],
@@ -1219,7 +1304,8 @@ export default function DeckChecker({ currentUser }) {
   const [state, setState] = useState({ loading: true });
   const [who, setWho] = useState(() => new URLSearchParams(window.location.search).get("player") || currentUser || "");
   const [marks, setMarks] = useState(readMarks);
-  const [view, setView] = useState("all");
+  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get("view") || "all");
+  const [slot, setSlot] = useState(null);
   const only = view === "deck";
   const [whoIs, setWhoIs] = useState(() => { try { return JSON.parse(localStorage.getItem(WHO_LS) || "{}"); } catch (e) { return {}; } });
   const sayWho = (name, text) => setWhoIs(w => {
@@ -1270,7 +1356,11 @@ export default function DeckChecker({ currentUser }) {
       return { round: roundOf[id], place: 1 + playerRows.filter(r => cum[r.id] > mine).length, lead: mine - Math.max(...playerRows.filter(r => r !== champ).map(r => cum[r.id])) };
     });
     const topRace = { rounds: ids.map(id => roundOf[id]), players: playerRows.map(r => ({ id: r.id, name: r.name, short: r.name, photo: r.photo, run: runOf[r.id] })) };
-    return { roundOf, season: buildTeamTable(db), playerRows, titleRace, champRun, topRace,
+    const lastRound = rounds[rounds.length - 1] || 0;
+    const split = t => ({ championship: t.filter(r => r.division === "championship"), second: t.filter(r => r.division === "second") });
+    return { roundOf, season: buildTeamTable(db), playerRows, titleRace, champRun, topRace, lastRound,
+      pre: split(buildTeamTable(db, { fromRound: FIRST_H2_ROUND, toRound: lastRound - 1 })),
+      h1: split(buildTeamTable(db, { fromRound: 1, toRound: FIRST_H2_ROUND - 1 })),
       divisions: { championship: table.filter(r => r.division === "championship"), second: table.filter(r => r.division === "second") } };
   }, [state.db]);
 
@@ -1282,9 +1372,9 @@ export default function DeckChecker({ currentUser }) {
 
   const wrap = inner => (
     <div style={{ background: V.bg, minHeight: "100vh", color: V.text }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}${PLOT_CSS}${GO_CSS}`}</style>
-      <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 16px 110px" }}>
-        <div style={{ fontFamily: FM, fontSize: 30, lineHeight: 1.15, padding: "14px 0 10px" }}>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}${PLOT_CSS}${GO_CSS}${SHELL_CSS}`}</style>
+      <div className="sd-shell">
+        <div className="sd-title" style={{ fontFamily: FM, fontSize: 30, lineHeight: 1.15, padding: "14px 0 10px" }}>
           <span style={textGlow(V.pink)}>DECK</span>{" "}<span style={textGlow(V.blue)}>CHECKER</span>
         </div>
         {inner}
@@ -1298,7 +1388,8 @@ export default function DeckChecker({ currentUser }) {
   const cards = buildCards(ctx, me);
   const pickOf = c => (marks[c.id] && marks[c.id].pick) || "";
   const inDeck = c => { const p = pickOf(c) || c.rec; return p === "all" || (p === "relevant" && c.gets); };
-  const shown = only ? cards.filter(inDeck) : cards;
+  const deck = cards.filter(inDeck).sort((a, b) => storyAt(a) - storyAt(b));
+  const shown = only ? deck : cards;
   const myTeam = ctx.season.find(r => r.id === me.teamId) || null;
   const count = p => cards.filter(c => pickOf(c) === p).length;
   const pill = (on, c) => ({ ...label({ fontSize: 13, color: on ? V.bg : V.text }), padding: "9px 13px", borderRadius: 999, cursor: "pointer",
@@ -1307,7 +1398,7 @@ export default function DeckChecker({ currentUser }) {
 
   return wrap(
     <>
-      <div style={{ position: "sticky", top: 0, zIndex: 20, background: `${V.bg}f2`, backdropFilter: "blur(8px)", padding: "8px 0 10px", borderBottom: `1px solid ${V.border}`, display: "grid", gap: 8 }}>
+      <div className="sd-side" style={{ background: `${V.bg}f2`, backdropFilter: "blur(8px)", padding: "8px 0 10px", borderBottom: `1px solid ${V.border}`, display: "grid", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Face src={me.photo} name={me.name} size={44} ring={V.green} glow />
           <select value={me.name} onChange={e => setWho(e.target.value)} aria-label="Viewing as" style={{ flex: 1, minWidth: 0, ...display("chip", { fontSize: 17, color: V.text }),
@@ -1323,7 +1414,7 @@ export default function DeckChecker({ currentUser }) {
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button onClick={() => setView("all")} style={pill(view === "all", V.blue)}>{`Every card ${cards.length}`}</button>
-          <button onClick={() => setView("deck")} style={pill(only, V.green)}>{`${first(me.name)}'s deck ${cards.filter(inDeck).length}`}</button>
+          <button onClick={() => setView("deck")} style={pill(only, V.green)}>{`${first(me.name)}'s deck ${deck.length}`}</button>
           <button onClick={() => setView("play")} style={pill(view === "play", V.gold)}>{`Play ${first(me.name)}'s deck`}</button>
           <button onClick={() => setView("moves")} style={pill(view === "moves", V.pink)}>{`Transitions ${Object.keys(MOVES).length}`}</button>
           <button onClick={() => setView("updates")} style={pill(view === "updates", V.text)}>Updates</button>
@@ -1332,9 +1423,11 @@ export default function DeckChecker({ currentUser }) {
           <Tile k="All" v={count("all")} color={V.green} /><Tile k="Relevant" v={count("relevant")} color={V.blue} />
           <Tile k="No" v={count("no")} color={V.pink} /><Tile k="Unmarked" v={cards.length - count("all") - count("relevant") - count("no")} color={V.gold} />
         </div>
+        <div className="sd-slot" ref={setSlot} />
       </div>
 
-      {view === "play" && <Play key={me.id} deck={cards.filter(inDeck)} me={me} team={myTeam} marks={marks} mark={mark} pill={pill} />}
+      <div className="sd-main">
+      {view === "play" && <Play key={me.id} deck={deck} me={me} team={myTeam} marks={marks} mark={mark} pill={pill} slot={slot} />}
       {view === "updates" && (
         <div style={{ display: "grid", gap: 10, paddingTop: 18 }}>
           {UPDATES.map(([day, text], i) => (
@@ -1353,7 +1446,7 @@ export default function DeckChecker({ currentUser }) {
         </div>
       ))}
       {(view === "all" || view === "deck") && shown.map(c => {
-        const head = c.group !== group ? (group = c.group) : null;
+        const head = view === "all" && c.group !== group ? (group = c.group) : null;
         const m = marks[c.id] || {};
         return (
           <div key={`${me.id}_${c.id}`}>
@@ -1386,6 +1479,7 @@ export default function DeckChecker({ currentUser }) {
           </div>
         );
       })}
+      </div>
     </>
   );
 }

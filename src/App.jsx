@@ -1252,6 +1252,7 @@ export default function App() {
         // Admin is a tool with tables in it, used at a desk. 480px is right for
         // every page somebody reads on a phone and wrong for this one.
         ...(activePage === "admin" ? { maxWidth: 900 } : {}),
+        ...(activePage === "deckcheck" ? { maxWidth: 940 } : {}),
       }}>
         {/* One header for every page: logo left, who you are looking as right.
             The picker used to be inside HomePage, which made switching player
