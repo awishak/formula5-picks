@@ -170,14 +170,15 @@ function Roll({ from, to, delay = 0, dur = 1200 }) {
 // into the last one in 2nd, then ended in 3rd, show that through an animation.
 // always"). The rows start in the order they held going into the last week
 // and slide to the order they finished in. `pre` and `fin` are the same rows
-// in the two orders. A move of more than seven places is drawn as the one row
+// in the two orders. A move of more than six places is drawn as the one row
 // crossing between its two places.
-const SHIFT_H = 40;
+const SHIFT_H = 34;
 function Shift({ pre, fin, id, label, rowOf, ptsOf, at = 0 }) {
   const a = pre.findIndex(r => r.id === id), b = fin.findIndex(r => r.id === id);
   if (a < 0 || b < 0) return null;
-  const far = Math.abs(a - b) > 7;
-  const lo = far ? 0 : Math.max(0, Math.min(a, b) - 1), hi = far ? 3 : Math.min(fin.length - 1, Math.max(a, b) + 1);
+  const far = Math.abs(a - b) > 6;
+  const pad = Math.abs(a - b) < 2 ? 1 : 0;
+  const lo = far ? 0 : Math.max(0, Math.min(a, b) - pad), hi = far ? 3 : Math.min(fin.length - 1, Math.max(a, b) + pad);
   const rows = far ? [{ r: fin[b], from: a < b ? 0 : 3, to: a < b ? 3 : 0 }]
     : fin.map((r, i) => ({ r, from: pre.findIndex(x => x.id === r.id) - lo, to: i - lo }))
       .filter(x => (x.from >= 0 && x.from <= hi - lo) || (x.to >= 0 && x.to <= hi - lo));
@@ -557,12 +558,11 @@ function buildCards(ctx, me) {
     const moved = prePlace - place;
     add({ id: "week-result", say: moved > 0 ? "The last race was good to you." : moved < 0 ? "The last race cost you. I'm sorry about that one." : "You held your place in the last race.",
       group: "You", name: "Your last race, and what it did to your place", who: "Every player who played the last race", gets: true, rec: "all", steps: [
-      say("Going into the last race you were"),
-      big(`P${prePlace}`, V.blue),
-      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`} at={3} ptsOf={r => [preOf(r), r.pts]}
-        rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={28} ring={mine ? V.green : V.blue} /> })} />),
+      say(`Going into the last race you were P${prePlace}.`),
+      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`} at={2} ptsOf={r => [preOf(r), r.pts]}
+        rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.green : V.blue} /> })} />),
       say(`You scored ${wk} in ${RACE_LABEL[ctx.lastRound] || "the last race"}, ${ordinal(me.placeByRace[lastId])} of ${n} that week, and you finished`),
-      big(`P${place}`, moved >= 0 ? V.green : V.pink),
+      big(`P${place}`, moved >= 0 ? V.green : V.pink, 64),
     ] });
   }
   const aboveAvg = myWeeks.filter(w => w.score > w.avg).length;
@@ -604,11 +604,9 @@ function buildCards(ctx, me) {
         : gap === 0 ? "You two finished dead even. I don't know how you managed that."
         : gap > -50 ? one("m3", [`${MateFirst} got you this year, but barely. You can get ${mateFirst} back next season.`, `${MateFirst} finished ahead of you. I'd expect to hear about that from ${mateFirst} for a while.`])
         : one("m4", [`${MateFirst} carried you this year. You owe ${mateFirst} a thank you, and maybe dinner.`, `${MateFirst} did most of the work on this team. I'd be very nice to ${mateFirst} this offseason.`]), group: "You", name: "You against your teammate", who: "Every player", gets: true, rec: "all", steps: [
-      say(preGap > 0 ? `You went into the last race ahead of ${mateFirst} by` : preGap < 0 ? `You went into the last race behind ${mateFirst} by` : `You and ${mateFirst} went into the last race`),
-      preGap === 0 ? sign("Level", V.blue) : big(Math.abs(preGap), V.blue),
-      say(`You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
-      gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink), roll: [preGap === gap ? 0 : Math.abs(preGap), Math.abs(gap)] },
-      wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big />),
+      say(`Going into the last race you were ${preGap > 0 ? `ahead of ${mateFirst} by ${preGap}` : preGap < 0 ? `behind ${mateFirst} by ${-preGap}` : `level with ${mateFirst}`}. You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
+      gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink, 64), roll: [preGap === gap ? 0 : Math.abs(preGap), Math.abs(gap)] },
+      wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} />),
     ] });
   }
   const podW = myWeeks.filter(w => w.place <= 3);
@@ -618,15 +616,16 @@ function buildCards(ctx, me) {
     say("Your season highlights"),
     wide(<div style={{ display: "grid", gap: 8, textAlign: "left" }}>
       {[
-        ...podW.map(w => [`P${w.place}`, w.place === 1 ? V.gold : V.pink, `${w.place === 1 ? "You won" : `You finished ${ordinal(w.place)}`} in ${RACE_LABEL[w.round] || `round ${w.round}`} with ${w.score} points.`]),
+        ...podW.slice().sort((x, y) => x.place - y.place || y.score - x.score).slice(0, 3).map(w => [`P${w.place}`, w.place === 1 ? V.gold : V.pink, `${w.place === 1 ? "You won" : `You finished ${ordinal(w.place)}`} in ${RACE_LABEL[w.round] || `round ${w.round}`} with ${w.score} points.`]),
+        podW.length > 3 ? [`${podW.length}`, V.pink, `You finished on the podium ${podW.length} times in all.`] : null,
         bestSt && bestSt.place < place ? [`P${bestSt.place}`, V.blue, `You were as high as ${ordinal(bestSt.place)} in the season standings.`] : null,
         promotedMid ? ["UP", V.green, "Your team was promoted at the halfway point."] : null,
         wonH1 ? ["1st", V.gold, `Your team won the first half of the ${DIV[h1Div]}.`] : null,
         team && ti === 0 ? ["1st", V.gold, `Your team won the second half of the ${DIV[myDiv]}.`] : null,
       ].filter(Boolean).map(([v, c, t], i) => (
-        <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 14, background: V.bg3, border: `1px solid ${V.border2}` }}>
-          <span style={{ ...numeric("stat", { fontSize: 26, color: c }), ...textGlow(c, 0.7), minWidth: 58, textAlign: "center", flexShrink: 0 }}>{v}</span>
-          <span style={{ ...body("body", { fontSize: 17, color: V.text, lineHeight: 1.3 }) }}>{t}</span>
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "7px 12px", borderRadius: 14, background: V.bg3, border: `1px solid ${V.border2}` }}>
+          <span style={{ ...numeric("stat", { fontSize: 24, color: c }), ...textGlow(c, 0.7), minWidth: 58, textAlign: "center", flexShrink: 0 }}>{v}</span>
+          <span style={{ ...body("body", { fontSize: 16, color: V.text, lineHeight: 1.25 }) }}>{t}</span>
         </div>
       ))}
     </div>),
@@ -724,17 +723,13 @@ function buildCards(ctx, me) {
         : goesDown ? "You're going down. I want to see you come back up."
         : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
         : "You're staying in the Second Division. Promotion is there for you next year.", group: "Your team", name: "Promoted or relegated, and the division your team starts next season in", who: "Every player", gets: true, rec: "all", steps: [
-      pic(team, 96, goesUp ? V.green : null),
-      preT ? say("Going into the last week your team was") : null,
-      preT ? big(ordinal(pi + 1), V.blue, 64) : null,
-      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)} at={4} ptsOf={r => [(preRows.find(x => x.id === r.id) || r).pts, r.pts]}
-        rowOf={r => ({ name: r.short, pic: <Logo src={r.logo} name={r.name} size={28} /> })} />) : null,
-      story ? say(story) : null,
-      preT ? say(`Your team scored ${(lastWk && lastWk.teamPts) || 0} ${plural((lastWk && lastWk.teamPts) || 0, "point", "points")} in the last week and finished`) : null,
-      preT ? big(ordinal(ti + 1), ti <= pi ? V.green : V.pink, 64) : null,
+      preT ? say(`Going into the last week your team was ${ordinal(pi + 1)}.`) : pic(team, 96, goesUp ? V.green : null),
+      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)} at={2} ptsOf={r => [(preRows.find(x => x.id === r.id) || r).pts, r.pts]}
+        rowOf={r => ({ name: r.short, pic: <Logo src={r.logo} name={r.name} size={24} /> })} />) : null,
+      preT ? say(story || `Your team scored ${(lastWk && lastWk.teamPts) || 0} ${plural((lastWk && lastWk.teamPts) || 0, "point", "points")} in the last week and finished ${ordinal(ti + 1)}.`) : null,
       goesUp ? show(<PromotedTag size={15} />) : goesDown ? show(<RelegatedTag size={15} />) : null,
       say("Your team will start next season in the"),
-      sign(DIV[nextDiv], nextDiv === "championship" ? V.gold : V.blue),
+      { big: true, el: <div style={{ ...display("h1", { fontSize: 21 }), ...textGlow(nextDiv === "championship" ? V.gold : V.blue, 0.8), textTransform: "uppercase", whiteSpace: "nowrap", lineHeight: 1.1 }}>{DIV[nextDiv]}</div> },
       say("*Teams pending"),
     ] });
     const nearLine = (myDiv === "championship" && (ti <= 1 || (ti >= 6 && ti <= 9))) || (myDiv === "second" && ti >= 2 && ti <= 5);
@@ -797,11 +792,14 @@ function buildCards(ctx, me) {
       : hit.key === "up" ? `Your team was staying down until lap ${hit.lap}. You owe ${thanks} a thank you card.`
       : `That was somebody else's until lap ${hit.lap}. You owe ${thanks} a thank you card.`;
     const mine = (w, k) => (k === "p" ? w.players[me.name] : team && w.teams[team.id]) || null;
-    add({ id: "champ-late", say: line, group: "Champs", name: "The last ten laps of the last race, and what they changed", who: "Every player", gets: true, rec: "all", steps: [
+    add({ id: "champ-late", say: null, group: "Champs", name: "The last ten laps of the last race, and what they changed", who: "Every player", gets: true, rec: "all", steps: [
       say(`With ten laps left in the ${LATE.race}, Max Verstappen was`),
       big(`P${w10.verstappen}`, V.pink),
       say(`He took the lead on lap ${lead + 1} of ${N} and won.`),
       wide(<PlaceLine places={ver} rounds={[...lapsRun, N]} max={Math.max(...ver, 5)} unit="Lap" />),
+    ] });
+    add({ id: "champ-late-turns", say: line, group: "Champs", name: "The laps that changed a result in the league", who: "Every player", gets: true, rec: "all", steps: [
+      say("Those laps changed the league."),
       wide(<Turns turns={LATE.turns} isMe={isMe} />),
     ] });
     const p10 = mine(w10, "p"), p5 = mine(w5, "p"), pF = mine(fin, "p");
@@ -969,6 +967,7 @@ function SongBox() {
 const SHELL_CSS = `
 .sd-shell{max-width:480px;margin:0 auto;padding:0 16px 110px}
 .sd-side{position:sticky;top:0;z-index:20}
+@media (max-width:899px){.sd-side.sd-play{position:static}}
 @media (min-width:900px){
   .sd-shell{max-width:880px;display:grid;grid-template-columns:340px minmax(0,480px);grid-template-rows:auto 1fr;column-gap:32px;align-items:start}
   .sd-title{grid-column:1;grid-row:1}
@@ -1081,7 +1080,7 @@ const kindsFor = deck => deck.map((c, i) => (i === 0 ? "lights" : moveInto(c) ||
 // first", "start with the results card for this week, then harold being
 // champ", "tell stories", and the team champion is left out for now). Every
 // other card stays in Every card as a candidate, off unless he marks it in.
-const STORY = ["week-result", "champ-driver", "team-why", "team-next", "you-highlights", "you-teammate", "champ-late", "champ-updown", "champ-song"];
+const STORY = ["week-result", "champ-driver", "team-why", "team-next", "you-highlights", "you-teammate", "champ-late", "champ-late-turns", "champ-updown", "champ-song"];
 const storyAt = c => { const k = STORY.indexOf(c.id); return k < 0 ? 99 : k; };
 const REEL = ["7", "3", "9", "1", "5", "2", "8", "7"];
 const BTN = { background: "none", border: "none", padding: 0, margin: 0, cursor: "pointer", color: V.text, font: "inherit" };
@@ -1337,6 +1336,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 10", "The cards are cut down to fit an iPhone screen. Your last race, your team's last week and the teammate card each say it in one or two lines around the slide. The last ten laps are two cards now: the race, then the laps that changed a result. On a phone the checker's controls scroll away in Play."],
   ["Dec 10", "Points always roll now. Every whole number counts up, and each row in the standings slide shows its points rolling from the total going into the last week to the total at the finish."],
   ["Dec 10", "A card no longer says you went into the last week in a place. It says what you were: Going into the last race you were P7."],
   ["Dec 10", "A card that says where you stood going into the last week and where you finished now shows it move: the rows start in the order they held going in and slide to the order they finished in, and the teammate gap rolls from one number to the other."],
@@ -1462,7 +1462,7 @@ export default function DeckChecker({ currentUser }) {
 
   return wrap(
     <>
-      <div className="sd-side" style={{ background: `${V.bg}f2`, backdropFilter: "blur(8px)", padding: "8px 0 10px", borderBottom: `1px solid ${V.border}`, display: "grid", gap: 8 }}>
+      <div className={`sd-side${view === "play" ? " sd-play" : ""}`} style={{ background: `${V.bg}f2`, backdropFilter: "blur(8px)", padding: "8px 0 10px", borderBottom: `1px solid ${V.border}`, display: "grid", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Face src={me.photo} name={me.name} size={44} ring={V.green} glow />
           <select value={me.name} onChange={e => setWho(e.target.value)} aria-label="Viewing as" style={{ flex: 1, minWidth: 0, ...display("chip", { fontSize: 17, color: V.text }),
