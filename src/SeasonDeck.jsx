@@ -112,7 +112,10 @@ const PLOT_CSS = `
 .sd-go .sd-step.sd-count { animation: sdFade .2s linear var(--d, 0s) forwards; }
 .sd-go .sd-step.sd-pop { animation: sdPop .6s cubic-bezier(.3, 1.5, .5, 1) var(--d, 0s) forwards; }
 .sd-go .sd-step.sd-note { animation: sdSay .5s ease-out var(--d, 0s) forwards; }
-@media (prefers-reduced-motion: reduce) { .sd-step { opacity: 1; animation: none !important; } }
+@keyframes sdShift { from { transform: translateY(var(--from)); } to { transform: translateY(var(--to)); } }
+.sd-shift-row { transform: translateY(var(--to)); }
+.sd-go .sd-shift-row { animation: sdShift 1.4s cubic-bezier(.5, 0, .2, 1) calc(var(--d, 0s) + 1.7s) both; }
+@media (prefers-reduced-motion: reduce) { .sd-step { opacity: 1; animation: none !important; } .sd-shift-row { animation: none !important; } }
 `;
 // The ways a big number can arrive, handed out in turn down the deck so no
 // two cards in a row reveal the same way (Andrew, 2026-12-08: "add some
@@ -141,7 +144,56 @@ function Plot({ steps, anim = "slam" }) {
         const kind = st.note ? "note" : st.pop ? "pop" : !st.big ? "" : anim === "count" && !m ? "drop" : anim;
         return (
           <div key={i} className={`sd-step${kind ? ` sd-${kind}` : ""}`} style={{ "--d": `${i * STEP}s`, width: st.wide ? "100%" : undefined, textAlign: st.wide ? "left" : "center" }}>
-            {m && run ? st.draw(<Count key={run} to={Number(m[2])} dur={1100} delay={i * STEP * 1000} format={v => `${m[1]}${v}`} />) : st.el}
+            {st.roll && run ? st.draw(<Roll key={run} from={st.roll[0]} to={st.roll[1]} delay={i * STEP * 1000 + 900} />) : m && run ? st.draw(<Count key={run} to={Number(m[2])} dur={1100} delay={i * STEP * 1000} format={v => `${m[1]}${v}`} />) : st.el}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+// A number that starts on one value and rolls to another, for a card that says
+// where something stood and where it ended.
+function Roll({ from, to, delay = 0, dur = 1200 }) {
+  const [n, setN] = useState(from);
+  useEffect(() => {
+    if (from === to || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { setN(to); return undefined; }
+    let raf = 0, start = 0;
+    const tick = ts => { if (!start) start = ts; const k = Math.min(1, (ts - start) / dur); setN(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
+    const t = setTimeout(() => { raf = requestAnimationFrame(tick); }, delay);
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); };
+  }, [from, to, delay, dur]);
+  return n;
+}
+// Going in and at the finish, moved (Andrew, 2026-12-10: "if you say i went
+// into the last one in 2nd, then ended in 3rd, show that through an animation.
+// always"). The rows start in the order they held going into the last week
+// and slide to the order they finished in. `pre` and `fin` are the same rows
+// in the two orders. A move of more than seven places is drawn as the one row
+// crossing between its two places.
+const SHIFT_H = 40;
+function Shift({ pre, fin, id, label, rowOf }) {
+  const a = pre.findIndex(r => r.id === id), b = fin.findIndex(r => r.id === id);
+  if (a < 0 || b < 0) return null;
+  const far = Math.abs(a - b) > 7;
+  const lo = far ? 0 : Math.max(0, Math.min(a, b) - 1), hi = far ? 3 : Math.min(fin.length - 1, Math.max(a, b) + 1);
+  const rows = far ? [{ r: fin[b], from: a < b ? 0 : 3, to: a < b ? 3 : 0 }]
+    : fin.map((r, i) => ({ r, from: pre.findIndex(x => x.id === r.id) - lo, to: i - lo }))
+      .filter(x => (x.from >= 0 && x.from <= hi - lo) || (x.to >= 0 && x.to <= hi - lo));
+  const slots = far ? [label(Math.min(a, b)), "", "", label(Math.max(a, b))] : Array.from({ length: hi - lo + 1 }, (_, k) => label(lo + k));
+  return (
+    <div style={{ position: "relative", height: slots.length * SHIFT_H, overflow: "hidden" }}>
+      {slots.map((t, k) => (
+        <span key={k} style={{ position: "absolute", left: 0, top: k * SHIFT_H, height: SHIFT_H - 4, width: 46, display: "flex", alignItems: "center", justifyContent: "center",
+          ...numeric("stat", { fontSize: 16, color: V.text }) }}>{t}</span>
+      ))}
+      {rows.map(({ r, from, to }) => {
+        const mine = r.id === id, x = rowOf(r, mine);
+        return (
+          <div key={r.id} className="sd-shift-row" style={{ "--from": `${from * SHIFT_H}px`, "--to": `${to * SHIFT_H}px`, position: "absolute", left: 50, right: 0, top: 0, height: SHIFT_H - 4,
+            display: "flex", alignItems: "center", gap: 8, padding: "0 8px", borderRadius: 10, background: mine ? `${V.green}22` : V.bg3,
+            border: `1.5px solid ${mine ? V.green : V.border2}`, boxShadow: mine ? `0 0 12px ${V.green}88` : "none", zIndex: mine ? 2 : 1 }}>
+            {x.pic}
+            <span style={{ ...display("chip", { fontSize: 15, color: mine ? V.green : V.text }), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.name}</span>
           </div>
         );
       })}
@@ -487,7 +539,8 @@ function buildCards(ctx, me) {
   const lastId = Object.keys(roundOf).find(id => roundOf[id] === ctx.lastRound);
   const wk = lastId != null && me.byRace[lastId] != null ? me.byRace[lastId] : null;
   const preOf = r => r.pts - (r.byRace[lastId] || 0);
-  const prePlace = 1 + playerRows.filter(r => preOf(r) > preOf(me)).length;
+  const preOrder = playerRows.slice().sort((x, y) => preOf(y) - preOf(x));
+  const prePlace = preOrder.indexOf(me) + 1;
   const meRun = topRace.players.find(p => p.id === me.id);
   let bestSt = null;
   if (meRun) topRace.rounds.forEach((rd, i) => {
@@ -503,6 +556,8 @@ function buildCards(ctx, me) {
       group: "You", name: "Your last race, and what it did to your place", who: "Every player who played the last race", gets: true, rec: "all", steps: [
       say("You went into the last race in"),
       big(`P${prePlace}`, V.blue),
+      wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`}
+        rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={28} ring={mine ? V.green : V.blue} /> })} />),
       say(`You scored ${wk} in ${RACE_LABEL[ctx.lastRound] || "the last race"}, ${ordinal(me.placeByRace[lastId])} of ${n} that week, and you finished`),
       big(`P${place}`, moved >= 0 ? V.green : V.pink),
     ] });
@@ -549,7 +604,7 @@ function buildCards(ctx, me) {
       say(preGap > 0 ? `You went into the last race ahead of ${mateFirst} by` : preGap < 0 ? `You went into the last race behind ${mateFirst} by` : `You and ${mateFirst} went into the last race`),
       preGap === 0 ? sign("Level", V.blue) : big(Math.abs(preGap), V.blue),
       say(`You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
-      gap === 0 ? sign("Level", V.blue) : big(Math.abs(gap), gap > 0 ? V.green : V.pink),
+      gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink), roll: [Math.abs(preGap), Math.abs(gap)] },
       wide(<Duel a={duel.a} b={duel.b} team={team} pA={null} rounds={duel.rounds} mine={me.name} big />),
     ] });
   }
@@ -669,6 +724,8 @@ function buildCards(ctx, me) {
       pic(team, 96, goesUp ? V.green : null),
       preT ? say("Your team went into the last week in") : null,
       preT ? big(ordinal(pi + 1), V.blue, 64) : null,
+      preT ? wide(<Shift pre={preRows} fin={divRows} id={me.teamId} label={k => ordinal(k + 1)}
+        rowOf={r => ({ name: r.short, pic: <Logo src={r.logo} name={r.name} size={28} /> })} />) : null,
       story ? say(story) : null,
       preT ? say(`Your team scored ${(lastWk && lastWk.teamPts) || 0} ${plural((lastWk && lastWk.teamPts) || 0, "point", "points")} in the last week and finished`) : null,
       preT ? big(ordinal(ti + 1), ti <= pi ? V.green : V.pink, 64) : null,
@@ -1142,7 +1199,7 @@ function Go({ kind, me, team, onGo, onDrag, onHold, busy }) {
   return (
     <div style={{ display: "grid", justifyItems: "center", gap: 10, padding: "14px 0 6px" }}>
       {ctl}
-      <div style={{ ...display("chip", { fontSize: 15, color: V.text }), textTransform: "uppercase", letterSpacing: "0.06em" }}>{m.label}</div>
+      {kind !== "tap" && <div style={{ ...display("chip", { fontSize: 15, color: V.text }), textTransform: "uppercase", letterSpacing: "0.06em" }}>{m.label}</div>}
     </div>
   );
 }
@@ -1277,6 +1334,8 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 10", "A card that says where you stood going into the last week and where you finished now shows it move: the rows start in the order they held going in and slide to the order they finished in, and the teammate gap rolls from one number to the other."],
+  ["Dec 10", "A plain tap card had the word Next twice, on the button and under it. It now has the button only."],
   ["Dec 10", "The deck is nine cards in a set order: your last race, the World Driver Champion, what promotion and relegation mean, your team's last week, your season highlights, you and your teammate, the last ten laps, who goes up and down, and the song. Every other card is still in Every card, off unless it is marked in."],
   ["Dec 10", "Three cards now tell the last week as a story. Your last race shows your place going in and at the finish. The teammate card shows the gap going into the last race and where it ended. The team card says what the team needed in the last week and whether it happened."],
   ["Dec 10", "Season highlights is new and takes the place of the podium count: best place in the standings, every podium week, a promotion at the halfway point, and a half the team won."],
