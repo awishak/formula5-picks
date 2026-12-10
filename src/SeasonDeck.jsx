@@ -26,6 +26,8 @@ import { openChampion } from "./ChampionCard.jsx";
 import { Count } from "./Weekly.jsx";
 import { FinFace as Face, FinLogo as Logo, FightRows, Duel, DeltaBars, Tile, ScoreBars, FINISH_CSS, zoneTone } from "./FinishPage.jsx";
 import Loading from "./Loading.jsx";
+import { tone } from "./motion.js";
+import LATE from "./lateLaps.json";
 
 const LAST_YEAR = 2025;
 
@@ -123,7 +125,9 @@ function Plot({ steps, anim = "slam" }) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") { setRun(1); return undefined; }
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setRun(r => r || 1); io.disconnect(); } }, { threshold: 0.35 });
+    // 35% of the card on screen, or for a card taller than the screen, a third of the screen filled by it.
+    const seen = e => e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= (e.rootBounds ? e.rootBounds.height : window.innerHeight) * 0.33);
+    const io = new IntersectionObserver(es => { if (es.some(seen)) { setRun(r => r || 1); io.disconnect(); } }, { threshold: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -181,16 +185,16 @@ const SVG_NUM = { fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fon
 // Champ points after each race, one line a team. `lit` teams are drawn in
 // their colour and named under the chart with their final points; the rest of
 // the division is drawn behind them.
-function RaceLines({ teams, rounds, lit }) {
+function RaceLines({ teams, rounds, lit, step = 50, pic, label = "Champ points after each race" }) {
   const W = 320, H = 200, L = 36, R = 10, T = 10, B = 26, n = rounds.length;
-  const top = Math.ceil(Math.max(...teams.map(t => t.run[n - 1]), 25) / 50) * 50;
+  const top = Math.ceil(Math.max(...teams.map(t => t.run[n - 1]), 25) / step) * step;
   const px = i => L + (i / n) * (W - L - R), py = v => T + (1 - v / top) * (H - T - B);
   const d = t => [`M${px(0)} ${py(0)}`, ...t.run.map((v, i) => `L${px(i + 1).toFixed(1)} ${py(v).toFixed(1)}`)].join(" ");
   const colorOf = id => (lit.find(x => x.id === id) || {}).color;
-  const ticks = []; for (let v = 0; v <= top; v += 50) ticks.push(v);
+  const ticks = []; for (let v = 0; v <= top; v += step) ticks.push(v);
   return (
     <div style={{ ...card({ padding: "12px 10px 10px" }) }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%" }} role="img" aria-label="Champ points after each race">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%" }} role="img" aria-label={label}>
         {ticks.map(v => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke={V.bg4} strokeWidth="1" />
@@ -212,7 +216,7 @@ function RaceLines({ teams, rounds, lit }) {
         {lit.map(x => { const t = teams.find(q => q.id === x.id); return t && (
           <div key={t.id} style={{ display: "grid", gridTemplateColumns: "22px 26px minmax(0, 1fr) auto", alignItems: "center", gap: 8, textAlign: "left" }}>
             <span style={{ height: 5, borderRadius: 3, background: x.color, boxShadow: `0 0 8px ${x.color}` }} />
-            <Logo src={t.logo} name={t.name} size={26} />
+            {pic ? pic(t) : <Logo src={t.logo} name={t.name} size={26} />}
             <span style={{ ...display("chip", { fontSize: 17, color: x.color === V.green ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.1 }}>{t.short}</span>
             <span style={{ ...numeric("stat", { fontSize: 20, color: V.text }) }}>{t.run[n - 1]} pts</span>
           </div>
@@ -222,21 +226,67 @@ function RaceLines({ teams, rounds, lit }) {
   );
 }
 
+// The race to the top: how far each player was behind the leader after each
+// race, the leader along the top. Points alone put every line on top of the
+// next (1,040 against 932 after 23 races), so the gap is what is drawn.
+function GapLines({ players, rounds, lit, leader, pic }) {
+  const W = 320, H = 210, L = 50, R = 10, T = 12, B = 26, n = rounds.length;
+  const gap = (t, i) => t.run[i] - leader[i];
+  const low = Math.min(...lit.map(x => players.find(q => q.id === x.id)).filter(Boolean).flatMap(t => t.run.map((v, i) => gap(t, i))), -25);
+  const step = low >= -100 ? 25 : low >= -250 ? 50 : low >= -500 ? 100 : 200, bottom = Math.floor(low / step) * step;
+  const px = i => L + (i / (n - 1)) * (W - L - R), py = v => T + (v / bottom) * (H - T - B);
+  const d = t => t.run.map((v, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(Math.max(gap(t, i), bottom)).toFixed(1)}`).join(" ");
+  const colorOf = id => (lit.find(x => x.id === id) || {}).color;
+  const ticks = []; for (let v = 0; v >= bottom; v -= step) ticks.push(v);
+  return (
+    <div style={{ ...card({ padding: "12px 10px 10px" }) }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%" }} role="img" aria-label="Points behind the leader after each race">
+        {ticks.map(v => (
+          <g key={v}>
+            <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke={v ? V.bg4 : V.border2} strokeWidth="1" strokeDasharray={v ? undefined : "3 5"} />
+            <text x={L - 6} y={py(v) + 5} textAnchor="end" fill={V.text} style={SVG_NUM}>{v ? v : "Lead"}</text>
+          </g>
+        ))}
+        {players.filter(t => !colorOf(t.id)).map(t => <path key={t.id} d={d(t)} fill="none" stroke={V.border2} strokeWidth="1.5" />)}
+        {lit.map((x, i) => { const t = players.find(q => q.id === x.id); return t && (
+          <g key={t.id}>
+            <path className="sd-line" pathLength="1" d={d(t)} fill="none" stroke={x.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"
+              style={{ "--i": `${i * 0.35}s`, filter: `drop-shadow(0 0 4px ${x.color})` }} />
+            <circle cx={px(n - 1)} cy={py(Math.max(gap(t, n - 1), bottom))} r="4.5" fill={x.color} />
+          </g>
+        ); })}
+        <text x={L} y={H - 4} textAnchor="middle" fill={V.text} style={SVG_NUM}>Race {rounds[0]}</text>
+        <text x={W - R} y={H - 4} textAnchor="end" fill={V.text} style={SVG_NUM}>Race {rounds[n - 1]}</text>
+      </svg>
+      <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
+        {lit.map(x => { const t = players.find(q => q.id === x.id); return t && (
+          <div key={t.id} style={{ display: "grid", gridTemplateColumns: "22px 26px minmax(0, 1fr) auto", alignItems: "center", gap: 8, textAlign: "left" }}>
+            <span style={{ height: 5, borderRadius: 3, background: x.color, boxShadow: `0 0 8px ${x.color}` }} />
+            {pic(t)}
+            <span style={{ ...display("chip", { fontSize: 17, color: x.color === V.green ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.1 }}>{t.name}</span>
+            <span style={{ ...numeric("stat", { fontSize: 20, color: V.text }) }}>{t.run[n - 1]} pts</span>
+          </div>
+        ); })}
+      </div>
+    </div>
+  );
+}
+
 // A place after each race, drawn as a line with 1st at the top.
-function PlaceLine({ places, rounds, max, color = V.gold }) {
+function PlaceLine({ places, rounds, max, color = V.gold, unit = "Race" }) {
   const W = 320, H = 190, L = 44, R = 12, T = 14, B = 28, n = rounds.length;
   const px = i => L + (i / (n - 1)) * (W - L - R), py = p => T + ((p - 1) / (max - 1)) * (H - T - B);
   const d = places.map((p, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(p).toFixed(1)}`).join(" ");
   return (
     <div style={{ ...card({ padding: "12px 10px 8px" }) }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", overflow: "visible" }} role="img" aria-label="Place after each race">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", overflow: "visible" }} role="img" aria-label={`Place after each ${unit.toLowerCase()}`}>
         <line x1={L} x2={W - R} y1={py(1)} y2={py(1)} stroke={V.border2} strokeDasharray="3 5" />
         <text x={L - 8} y={py(1) + 5} textAnchor="end" fill={V.text} style={SVG_NUM}>1st</text>
         <text x={L - 8} y={py(max) + 5} textAnchor="end" fill={V.text} style={SVG_NUM}>{ordinal(max)}</text>
         <path className="sd-line" pathLength="1" d={d} fill="none" stroke={color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 6px ${color})` }} />
         {places.map((p, i) => <circle key={rounds[i]} cx={px(i)} cy={py(p)} r={p === 1 ? 4 : 3} fill={p === 1 ? color : V.bg} stroke={color} strokeWidth="2" />)}
-        <text x={L} y={H - 4} textAnchor="middle" fill={V.text} style={SVG_NUM}>Race {rounds[0]}</text>
-        <text x={W - R} y={H - 4} textAnchor="end" fill={V.text} style={SVG_NUM}>Race {rounds[n - 1]}</text>
+        <text x={L} y={H - 4} textAnchor="middle" fill={V.text} style={SVG_NUM}>{unit} {rounds[0]}</text>
+        <text x={W - R} y={H - 4} textAnchor="end" fill={V.text} style={SVG_NUM}>{unit} {rounds[n - 1]}</text>
       </svg>
     </div>
   );
@@ -263,6 +313,76 @@ function LeadBars({ items }) {
   );
 }
 
+// The two divisions and what moves between them.
+function UpDownRule() {
+  const box = (t, c) => <div style={{ ...display("h3", { fontSize: 18, letterSpacing: "0.05em" }), ...textGlow(c, 0.8), ...edgeGlow(c, 0.7), textTransform: "uppercase", textAlign: "center", padding: "14px 10px", borderRadius: 14 }}>{t}</div>;
+  const arrow = (up, c, t) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
+      <svg width="22" height="44" viewBox="0 0 22 44" style={{ flexShrink: 0, transform: up ? "none" : "rotate(180deg)" }}><path d="M11 42 V6 M3 14 L11 4 L19 14" fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 4px ${c})` }} /></svg>
+      <span style={{ ...body("body", { fontSize: 15, color: V.text, lineHeight: 1.25 }), textAlign: "left" }}>{t}</span>
+    </div>
+  );
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      {box(DIV.championship, V.gold)}
+      <div style={{ display: "flex", gap: 10, padding: "0 4px" }}>
+        {arrow(true, V.green, "The top 4 of the Second Division go up.")}
+        {arrow(false, V.pink, "The bottom 4 of the Championship Division go down.")}
+      </div>
+      {box(DIV.second, V.blue)}
+    </div>
+  );
+}
+// The league three ways: with ten laps left, with five left, and at the finish.
+const less = (a, b) => a.filter(x => !b.includes(x));
+function WhatIf({ cols, isMe }) {
+  const ws = cols.map(c => c[1]), all = k => ws[0][k].filter(x => ws.every(w => w[k].includes(x)));
+  const rows = [["World Driver Champion", w => [w.champion]], ["World Team Champion", w => [w.title]], ["Second Division winner", w => [w.second]],
+    ["Promoted", w => less(w.up, all("up"))], ["Relegated", w => less(w.down, all("down"))], ["In the top 12", w => less(w.top12, all("top12"))]]
+    .map(([k, f]) => [k, ws.map(f)]).filter(([, v]) => v.some(x => x.length));
+  const same = v => v.every(x => x.join() === v[0].join());
+  return (
+    <div style={{ ...card({ padding: "10px 10px 12px" }), display: "grid", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
+        {cols.map(([t], i) => <span key={t} style={{ ...display("chip", { fontSize: 13, color: V.bg }), background: [V.pink, V.blue, V.green][i], borderRadius: 8, padding: "5px 4px", textAlign: "center" }}>{t}</span>)}
+      </div>
+      {rows.map(([k, v]) => (
+        <div key={k} style={{ display: "grid", gap: 4 }}>
+          <div style={{ ...body("bodySm", { fontSize: 14, color: V.text, fontWeight: 600 }), textAlign: "left" }}>{k}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
+            {v.map((names, i) => { const me = names.some(isMe), c = same(v) ? V.border2 : [V.pink, V.blue, V.green][i]; return (
+              <span key={i} style={{ ...display("chip", { fontSize: 15, color: me ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.15, textAlign: "center", padding: "8px 4px", borderRadius: 10,
+                background: V.bg3, border: `1.5px solid ${me ? V.green : c}`, boxShadow: me ? `0 0 10px ${V.green}` : "none", overflowWrap: "anywhere" }}>{names.join(", ")}</span>
+            ); })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+// The lap each result became what it is, and the pass made on that lap.
+const TURN_SAYS = { champion: ["won the player championship", "won"], title: ["won the Championship Division", "won"], second: ["won the Second Division", "won"],
+  up: ["were promoted", "were"], down: ["were relegated", "were"], top12: ["made the top 12", "made"] };
+const drv = n => n.replace(/^Andrea /, "");
+function Turns({ turns, isMe }) {
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      {turns.map(t => { const lit = t.before.concat(t.after).some(isMe); return (
+        <div key={t.key} style={{ ...card({ padding: "10px 12px" }), display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", gap: 12, alignItems: "center", textAlign: "left", ...(lit ? { boxShadow: `0 0 0 1.5px ${V.green}` } : {}) }}>
+          <div style={{ display: "grid", justifyItems: "center" }}>
+            <span style={{ ...body("bodySm", { fontSize: 13, color: V.text, fontWeight: 600 }) }}>Lap</span>
+            <span style={{ ...numeric("stat", { fontSize: 34, color: V.gold }), ...textGlow(V.gold, 0.7), lineHeight: 1 }}>{t.lap}</span>
+          </div>
+          <div style={{ ...body("body", { fontSize: 15, color: V.text, lineHeight: 1.3 }) }}>
+            {t.passes.map(x => `${drv(x.driver)} passed ${drv(x.passed)} for ${ordinal(x.to)}.`).join(" ")}{" "}
+            <b style={{ color: lit ? V.green : V.gold }}>{`${t.after.join(" and ")} ${TURN_SAYS[t.key][0]}, not ${t.before.join(" and ")}.`}</b>
+          </div>
+        </div>
+      ); })}
+    </div>
+  );
+}
+
 // A team's weeks as a strip: won, lost, level.
 function RecordStrip({ weeks }) {
   const ws = weeks.slice().sort((a, b) => a.round - b.round);
@@ -284,7 +404,7 @@ function RecordStrip({ weeks }) {
 
 // Every candidate card for one player. Each is { id, group, name, who, gets, rec, body }.
 function buildCards(ctx, me) {
-  const { playerRows, divisions, season, roundOf, titleRace, champRun } = ctx;
+  const { playerRows, divisions, season, roundOf, titleRace, champRun, topRace } = ctx;
   const k = playerRows.indexOf(me), place = k + 1, n = playerRows.length;
   const myDiv = Object.keys(divisions).find(d => divisions[d].some(r => r.id === me.teamId));
   const divRows = myDiv ? divisions[myDiv] : [];
@@ -470,6 +590,15 @@ function buildCards(ctx, me) {
       say(`in the ${DIV[myDiv]}`),
       wide(<FightRows items={divRows.map((r, i) => tRow(r, i, myDiv))} color={V.blue} />),
     ] });
+    // What promotion and relegation mean, ahead of the card that says which way
+    // the reader's team went (Andrew, 2026-12-09). The sentence is his; the two
+    // lines in the drawing are his rules in Claude's words.
+    add({ id: "team-why", group: "Your team", name: "What promotion and relegation mean", who: "Every player", gets: true, rec: "all", steps: [
+      say("You want to start in the"),
+      sign(DIV.championship, V.gold),
+      say("next year, because you have a better chance of winning the championship if you're in the Championship Division to start next season."),
+      wide(<UpDownRule />),
+    ] });
     add({ id: "team-next", go: goesUp ? "up" : goesDown ? "down" : null, say: goesUp ? "You're going up. Enjoy this, because you earned the move."
         : goesDown ? "You're going down. I want to see you come back up."
         : myDiv === "championship" ? "You're staying in the Championship Division. I'll take staying up over the alternative."
@@ -517,8 +646,66 @@ function buildCards(ctx, me) {
         <span style={{ ...display("h3", { fontSize: 18, letterSpacing: "0.06em" }), ...textGlow(V.gold, 0.8), textTransform: "uppercase" }}>Watch the celebration video</span>
       </button>),
   ] });
-  // How the champion got there (Andrew, 2026-12-08: "gotta show how harold got where he is").
   const cf = firstOf(champ.name), iWon = place === 1;
+  // The last laps of the last race (Andrew, 2026-12-09: "a card about how
+  // verstappens climb in the last few laps changed who won. calculate
+  // everything if the race ended with the order on lap 5 laps from the finish,
+  // and maybe 10, and see when the results would have been different"). Every
+  // number is from src/lateLaps.json, which scripts/late-laps.mjs writes.
+  if (LATE && LATE.laps && LATE.actual.players[me.name]) {
+    const N = LATE.total, w10 = LATE.laps[N - 10], w5 = LATE.laps[N - 5], fin = LATE.actual;
+    const lapsRun = Object.keys(LATE.laps).map(Number).sort((a, b) => a - b);
+    const ver = [...lapsRun.map(L => LATE.laps[L].verstappen), fin.verstappen];
+    let lead = N; while (lead > lapsRun[0] && (lead === N ? fin : LATE.laps[lead]).verstappen === 1) lead--;
+    const myT = team ? team.short : null, isMe = x => x === me.name || x === myT;
+    const hit = LATE.turns.find(t => t.before.some(isMe) || t.after.some(isMe));
+    const thanks = hit && hit.passes[0] ? firstOf(hit.passes[0].driver) : "Max";
+    const we = iAmMate || me.name === "Andrew Ishak";
+    const line = !hit ? "A lot of this league was decided in the last ten laps. Look at what moved."
+      : hit.before.some(isMe) ? (hit.key === "title" ? (we ? `We were winning the title until lap ${hit.lap}. I don't want to talk about it.` : `Your team was winning the title until lap ${hit.lap}. I'm sorry.`)
+        : hit.key === "top12" ? `You were in the top 12 until lap ${hit.lap}. I'm sorry, and I mean it.`
+        : hit.key === "up" ? `Your team was going up until lap ${hit.lap}. I'm sorry.`
+        : `That was yours until lap ${hit.lap}. I'm sorry.`)
+      : hit.key === "top12" ? `You were outside the top 12 until lap ${hit.lap}. You owe ${thanks} a thank you card.`
+      : hit.key === "up" ? `Your team was staying down until lap ${hit.lap}. You owe ${thanks} a thank you card.`
+      : `That was somebody else's until lap ${hit.lap}. You owe ${thanks} a thank you card.`;
+    const mine = (w, k) => (k === "p" ? w.players[me.name] : team && w.teams[team.id]) || null;
+    add({ id: "champ-late", say: line, group: "Champs", name: "The last ten laps of the last race, and what they changed", who: "Every player", gets: true, rec: "all", steps: [
+      say(`With ten laps left in the ${LATE.race}, Max Verstappen was`),
+      big(`P${w10.verstappen}`, V.pink),
+      say(`He took the lead on lap ${lead + 1} of ${N} and won.`),
+      wide(<PlaceLine places={ver} rounds={[...lapsRun, N]} max={Math.max(...ver, 5)} unit="Lap" />),
+      wide(<Turns turns={LATE.turns} isMe={isMe} />),
+    ] });
+    const p10 = mine(w10, "p"), p5 = mine(w5, "p"), pF = mine(fin, "p");
+    add({ id: "champ-late-if", say: p10.place > pF.place ? "The last ten laps were good to you." : p10.place < pF.place ? "The last ten laps cost you. I'm sorry." : "Ten laps changed nothing for you.",
+      group: "Champs", name: "The league with ten laps left, with five left and at the finish", who: "Every player", gets: true, rec: "all", steps: [
+      say("If the race had ended with ten laps left, you would have finished the season"),
+      big(`P${p10.place}`, V.pink),
+      say(p10.place === pF.place ? "That is where you finished." : `You finished P${pF.place}.`),
+      wide(tiles(<><Tile k="10 laps left" v={`P${p10.place}`} color={V.pink} /><Tile k="5 laps left" v={`P${p5.place}`} color={V.blue} /><Tile k="The finish" v={`P${pF.place}`} color={V.green} /></>)),
+      mine(w10, "t") ? say("Your team's place in its division") : null,
+      mine(w10, "t") ? wide(tiles(<><Tile k="10 laps left" v={`P${mine(w10, "t").place}`} color={V.pink} /><Tile k="5 laps left" v={`P${mine(w5, "t").place}`} color={V.blue} /><Tile k="The finish" v={`P${mine(fin, "t").place}`} color={V.green} /></>)) : null,
+      wide(<WhatIf cols={[["10 laps left", w10], ["5 laps left", w5], ["The finish", fin]]} isMe={isMe} />),
+    ] });
+  }
+  // The race to the top as a line graph (Andrew, 2026-12-09): points after
+  // each race, the top three and the reader lit, the rest of the top 12 behind.
+  if (topRace.rounds.length > 2) {
+    const hues = [V.gold, V.blue, V.pink];
+    const lit = playerRows.slice(0, 3).map((r, i) => ({ id: r.id, color: r.id === me.id ? V.green : hues[i] }));
+    if (!lit.some(x => x.id === me.id)) lit.push({ id: me.id, color: V.green });
+    const field = topRace.players.filter((t, i) => i < 12 || t.id === me.id);
+    const end = topRace.players[0].run[topRace.rounds.length - 1];
+    add({ id: "champ-top", say: iWon ? "The top line is yours. I'm a little jealous of it." : place <= 3 ? "You're one of the lines at the top of this chart. That's a good season." : "Your line is the green one. I want to see it closer to the top next year.",
+      group: "Champs", name: "The race to the top, points behind the leader after each race", who: "Every player", gets: true, rec: "all", steps: [
+      say(iWon ? "You finished the season on" : `${cf} finished the season on`),
+      big(end, V.gold),
+      say("points. This is the race to the top: how far each player was behind the leader after each race."),
+      wide(<GapLines players={field} rounds={topRace.rounds} lit={lit} leader={topRace.rounds.map((r, i) => Math.max(...topRace.players.map(t => t.run[i])))} pic={t => <Face src={t.photo} name={t.name} size={26} />} />),
+    ] });
+  }
+  // How the champion got there (Andrew, 2026-12-08: "gotta show how harold got where he is").
   if (champRun.length > 2) {
     const worst = champRun.reduce((a, w) => (w.place >= a.place ? w : a), champRun[0]);
     let tk = champRun.length - 1; while (tk > 0 && champRun[tk - 1].place === 1) tk--;
@@ -647,21 +834,21 @@ function SongBox() {
 // from one card to the next to be different? on one it's swipe, another swipe
 // left, another press a button (with animation), another with a click your
 // face, etc, have reasons for this", then "think about the theme. vegas race").
-// Thirteen moves, each a thing a hand does at a race or in a casino, and each
+// Fifteen moves, each a thing a hand does at a race or in a casino, and each
 // tied to what the NEXT card is about, which is its reason. A move is a control
 // (Go) and a way for the card to leave and the next to arrive (go-out, go-in).
 // The names, labels and reasons are Claude's and his to change.
 const GO_CSS = `
-@keyframes goLeftOut { to { transform: translateX(-115%) skewX(-12deg); opacity: .4; } }
+@keyframes goLeftOut { from { transform: translateX(var(--dx, 0px)); } to { transform: translateX(-115%) skewX(-12deg); opacity: .4; } }
 @keyframes goLeftIn { from { transform: translateX(115%) skewX(-12deg); } }
-@keyframes goUpOut { to { transform: translateY(-110%); opacity: .3; } }
+@keyframes goUpOut { from { transform: translateY(var(--dy, 0px)); } to { transform: translateY(-110%); opacity: .3; } }
 @keyframes goUpIn { from { transform: translateY(60%); opacity: 0; } }
-@keyframes goDownOut { to { transform: translateY(110%); opacity: .3; } }
+@keyframes goDownOut { from { transform: translateY(var(--dy, 0px)); } to { transform: translateY(110%); opacity: .3; } }
 @keyframes goDownIn { from { transform: translateY(-60%); opacity: 0; } }
-@keyframes goDealOut { to { transform: perspective(900px) rotateY(90deg); } }
-@keyframes goDealIn { from { transform: perspective(900px) rotateY(-90deg); } }
+@keyframes goDealOut { to { transform: translate(-120%, 10%) rotate(-14deg); opacity: .5; } }
+@keyframes goDealIn { 0% { transform: translate(70%, 90%) rotate(28deg) scale(.5); opacity: 0; } 70% { transform: translate(-1%, -1%) rotate(-2deg) scale(1.02); opacity: 1; } 100% { transform: none; } }
 @keyframes goReelOut { to { transform: translateY(110%); filter: blur(6px); } }
-@keyframes goReelIn { 0% { transform: translateY(-110%); filter: blur(6px); } 70% { transform: translateY(14px); filter: none; } 100% { transform: none; } }
+@keyframes goReelIn { 0% { transform: translateY(-120%); filter: blur(8px); } 55% { transform: translateY(18px); filter: none; } 78% { transform: translateY(-7px); } 100% { transform: none; } }
 @keyframes goFadeOut { to { opacity: 0; transform: scale(.92); } }
 @keyframes goFadeIn { from { opacity: 0; } }
 @keyframes goGrowIn { 0% { opacity: 0; transform: scale(.15); } 70% { opacity: 1; transform: scale(1.04); } 100% { transform: none; } }
@@ -685,6 +872,33 @@ const GO_CSS = `
 .go-out.go-wheel { animation-name: goSpinOut; } .go-in.go-wheel { animation: goSpinIn .6s ease-out both; }
 .go-out.go-hold { animation-name: goJackOut; } .go-in.go-hold { animation: goJackIn .6s ease-out both; }
 .go-out.go-switch { animation-name: goOffOut; } .go-in.go-switch { animation: sdIgnite 1s steps(1, end) both; }
+@keyframes goDiscOut { to { transform: rotate(540deg) scale(.15); border-radius: 50%; opacity: 0; } }
+@keyframes goPotOut { to { transform: perspective(900px) translateY(-45%) rotateX(50deg) scale(.5); opacity: 0; } }
+@keyframes goPotIn { from { transform: translateY(60%) scale(.8); opacity: 0; } }
+@keyframes goBackOut { to { transform: translateX(115%) skewX(12deg); filter: blur(4px); opacity: .4; } }
+@keyframes goBackIn { from { transform: translateX(-115%) skewX(12deg); filter: blur(4px); } }
+.go-out.go-deal, .go-in.go-deal { animation-duration: .5s; } .go-in.go-deal { animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+.go-out.go-record { animation-name: goDiscOut; }
+.go-out.go-chips { animation-name: goPotOut; } .go-in.go-chips { animation-name: goPotIn; }
+.go-out.go-rewind { animation-name: goBackOut; } .go-in.go-rewind { animation-name: goBackIn; }
+@keyframes goRev { 50% { transform: translate(1.5px, -1px); } }
+@keyframes goJit { 50% { transform: translateY(6px); } }
+@keyframes goWob { 30% { transform: rotate(-3deg); } 70% { transform: rotate(3deg); } }
+@keyframes goDark { to { filter: brightness(.12); } }
+@keyframes goLean { to { transform: perspective(900px) rotateX(9deg) scale(.97); } }
+@keyframes goScrub { 50% { transform: translateX(7px); } }
+.go-pre.go-lights { animation: goRev .09s linear infinite; }
+.go-pre.go-lever { animation: goJit .12s linear infinite; filter: blur(1.5px); }
+.go-pre.go-wheel, .go-pre.go-record { animation: goWob 1.1s ease-in-out both; }
+.go-pre.go-switch { animation: goDark .3s ease-out forwards; }
+.go-out.go-switch { filter: brightness(.12); }
+.go-pre.go-chips { animation: goLean .45s ease-out forwards; }
+.go-pre.go-rewind { animation: goScrub .1s linear infinite; filter: blur(1px); }
+@keyframes goStreak { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.go-streak { position: absolute; inset: 0 -50%; z-index: 5; pointer-events: none; opacity: .55; animation: goStreak .7s linear both; }
+.go-streak.go-back { animation-direction: reverse; }
+@keyframes goRing { from { transform: translate(-50%, 50%) scale(0); opacity: 1; } to { transform: translate(-50%, 50%) scale(9); opacity: 0; } }
+.go-ring { position: absolute; left: 50%; bottom: 0; width: 80px; height: 80px; border-radius: 50%; z-index: 5; pointer-events: none; animation: goRing .8s ease-out both; }
 .go-flagwipe { position: absolute; inset: -10% -20%; z-index: 5; pointer-events: none; animation: goFlagWipe .95s ease-in-out both; }
 @keyframes goReel { to { transform: translateY(-87.5%); } }
 .go-reel { animation: goReel .8s cubic-bezier(.2, .7, .3, 1) var(--i, 0s) both; }
@@ -700,7 +914,7 @@ const GO_CSS = `
 .go-wave { animation: goWave 1.2s ease-in-out infinite; }
 @keyframes goTurn { to { transform: rotate(360deg); } }
 .go-turn { animation: goTurn 3s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .go-out, .go-in, .go-beat, .go-nudge, .go-wave, .go-turn, .go-flagwipe { animation: none !important; } .go-flagwipe { display: none; } }
+@media (prefers-reduced-motion: reduce) { .go-out, .go-in, .go-pre, .go-beat, .go-nudge, .go-wave, .go-turn, .go-flagwipe { animation: none !important; } .go-flagwipe, .go-streak, .go-ring { display: none; } }
 `;
 const MOVES = {
   lights: { name: "Lights out", label: "Start the race", why: "A race starts when the five lights go out, so the deck starts that way, and so does the card on the title race." },
@@ -715,6 +929,8 @@ const MOVES = {
   hold: { name: "Pit stop", label: "Hold for the pit stop", why: "The next card is one week or one number out of the whole season, so the reader holds for the length of a pit stop and the card is sent back out." },
   flag: { name: "Checkered flag", label: "Wave the flag", why: "The reader's own season ends here and the champions start, so the checkered flag crosses the screen between them." },
   switch: { name: "Switch on the sign", label: "Switch on the sign", why: "The next card is a list of names, so the reader turns the sign on and the names light." },
+  chips: { name: "Push your chips in", label: "Push your chips in", why: "The next card is what is at stake, so the reader pushes chips in before seeing which way the team went." },
+  rewind: { name: "Rewind the race", label: "Rewind the race", why: "The next card goes back to ten laps before the finish, so the reader winds the race back." },
   record: { name: "Drop the needle", label: "Drop the needle", why: "The last card is the song, so the reader puts the record on." },
 };
 // Which move leads INTO a card. A card can carry its own (`go`, as team-next
@@ -722,8 +938,8 @@ const MOVES = {
 // on the lights, and two cards in a row never use the same move.
 const INTO = {
   "you-teammate": "deal", "you-counts": "lever", "you-weeks": "face", "you-title": "hold", "you-top12": "wheel", "you-last-year": "left",
-  "you-best-week": "hold", "you-last": "down", "team-place": "logo", "team-next": "wheel", "team-line": "left", "team-record": "deal",
-  "team-scoring": "lever", "champ-driver": "flag", "champ-climb": "up", "champ-lead": "left", "champ-race": "lights", "champ-rise": "up",
+  "you-best-week": "hold", "you-last": "down", "team-place": "logo", "team-why": "chips", "team-next": "wheel", "team-line": "left", "team-record": "deal",
+  "team-scoring": "lever", "champ-driver": "flag", "champ-late": "rewind", "champ-late-if": "wheel", "champ-top": "lights", "champ-climb": "up", "champ-lead": "left", "champ-race": "lights", "champ-rise": "up",
   "champ-updown": "wheel", "champ-top12": "switch", "champ-scoring": "lever", "champ-record": "deal", "champ-song": "record",
 };
 const ROT = ["left", "deal", "lever", "face", "wheel", "hold", "switch"];
@@ -742,28 +958,23 @@ const BTN = { background: "none", border: "none", padding: 0, margin: 0, cursor:
 
 // The control for one move. It plays its own animation first (the lights come
 // on, the reels spin), then calls onGo and the card leaves.
-function Go({ kind, me, team, onGo, busy }) {
+function Go({ kind, me, team, onGo, onDrag, onHold, busy }) {
   const [on, setOn] = useState(0);
   const [held, setHeld] = useState(false);
   const timers = useRef([]), drag = useRef(null);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const after = (ms, fn) => timers.current.push(setTimeout(fn, ms));
-  const done = () => { onGo(); after(1300, () => { setOn(0); setHeld(false); }); };
-  const fire = (pre = 0) => { if (on || busy) return; setOn(1); after(pre, done); };
+  // The stage is told the moment the move starts, with how long the control's
+  // own animation runs, so the card can wind up with it.
+  const fire = (pre = 0) => { if (on || busy) return; setOn(1); onGo(pre); after(pre + 1500, () => { setOn(0); setHeld(false); }); };
   const lights = () => {
     if (on || busy) return;
-    setOn(1);
+    setOn(1); onGo(1620);
     [2, 3, 4, 5].forEach(n => after((n - 1) * 230, () => setOn(n)));
     after(1500, () => setOn(6));
-    after(1620, done);
+    after(3100, () => setOn(0));
   };
-  const press = e => { drag.current = { x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* a tap still works */ } };
-  const release = (dir, pre) => e => {
-    const d = drag.current; drag.current = null;
-    if (!d) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y, tap = Math.abs(dx) < 8 && Math.abs(dy) < 8;
-    if (tap || (dir === "left" ? dx < -36 : dir === "up" ? dy < -36 : dy > 36)) fire(pre);
-  };
+  const pad = (dir, pre, follow) => dragFns(drag, dir, () => fire(pre), follow ? onDrag : null, true, true);
   const m = MOVES[kind];
   let ctl = null;
   if (kind === "lights") ctl = (
@@ -788,7 +999,7 @@ function Go({ kind, me, team, onGo, busy }) {
           </span>
         ))}
       </div>
-      <button onPointerDown={press} onPointerUp={release("down", 900)} aria-label={m.label} style={{ ...BTN, touchAction: "none", position: "relative", width: 34, height: 92 }}>
+      <button {...pad("down", 900, false)} aria-label={m.label} style={{ ...BTN, touchAction: "none", position: "relative", width: 34, height: 92 }}>
         <span style={{ position: "absolute", left: 14, top: 14, bottom: 6, width: 6, borderRadius: 3, background: V.border2 }} />
         <span style={{ position: "absolute", left: 3, top: 0, width: 28, height: 28, borderRadius: "50%", background: V.red, boxShadow: `0 0 14px ${V.red}`, transform: on ? "translateY(58px)" : "none", transition: "transform .25s ease-in" }} />
       </button>
@@ -801,7 +1012,7 @@ function Go({ kind, me, team, onGo, busy }) {
     <button onClick={() => fire(0)} aria-label={m.label} className="go-beat" style={BTN}><Logo src={team.logo} name={team.name} size={84} glow={V.green} /></button>
   );
   else if (kind === "left" || kind === "up" || kind === "down") ctl = (
-    <button onPointerDown={press} onPointerUp={release(kind, 0)} aria-label={m.label} style={{ ...BTN, touchAction: "none", width: "100%", height: 84, borderRadius: 16, background: V.bg3, border: `1.5px dashed ${V.blue}`, display: "grid", placeItems: "center" }}>
+    <button {...pad(kind, 0, true)} aria-label={m.label} style={{ ...BTN, touchAction: "none", width: "100%", height: 84, borderRadius: 16, background: V.bg3, border: `1.5px dashed ${V.blue}`, display: "grid", placeItems: "center" }}>
       <span style={{ display: "block", transform: kind === "up" ? "rotate(90deg)" : kind === "down" ? "rotate(-90deg)" : "none" }}>
         <svg className="go-nudge" width="64" height="40" viewBox="0 0 64 40" style={{ display: "block" }}>
           {[0, 16, 32].map(x => <polyline key={x} points={`${22 + x},6 ${8 + x},20 ${22 + x},34`} fill="none" stroke={V.blue} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />)}
@@ -817,11 +1028,11 @@ function Go({ kind, me, team, onGo, busy }) {
     </button>
   );
   else if (kind === "hold") {
-    const let_go = () => { if (!on) setHeld(false); };
+    const let_go = () => { if (!on) { setHeld(false); if (onHold) onHold(false); } };
     ctl = (
-      <button onPointerDown={() => { if (!on && !busy) setHeld(true); }} onPointerUp={let_go} onPointerLeave={let_go} onContextMenu={e => e.preventDefault()} aria-label={m.label}
+      <button onPointerDown={() => { if (!on && !busy) { setHeld(true); if (onHold) onHold(true); } }} onPointerUp={let_go} onPointerLeave={let_go} onContextMenu={e => e.preventDefault()} aria-label={m.label}
         style={{ ...BTN, touchAction: "none", userSelect: "none", WebkitUserSelect: "none", position: "relative", overflow: "hidden", width: "100%", height: 60, borderRadius: 16, background: V.bg3, border: `2px solid ${V.gold}` }}>
-        {held && <span className="go-fill" onAnimationEnd={() => fire(0)} style={{ position: "absolute", inset: 0, background: V.gold, transformOrigin: "left" }} />}
+        {held && <span className="go-fill" onAnimationEnd={() => { if (onHold) onHold(false); fire(0); }} style={{ position: "absolute", inset: 0, background: V.gold, transformOrigin: "left" }} />}
       </button>
     );
   }
@@ -834,6 +1045,18 @@ function Go({ kind, me, team, onGo, busy }) {
   else if (kind === "switch") ctl = (
     <button onClick={() => fire(300)} role="switch" aria-checked={!!on} aria-label={m.label} style={{ ...BTN, position: "relative", width: 96, height: 48, borderRadius: 999, background: on ? V.pink : V.bg3, border: `2px solid ${V.pink}`, boxShadow: on ? `0 0 18px ${V.pink}` : "none", transition: "background .25s" }}>
       <span style={{ position: "absolute", top: 4, left: 4, width: 36, height: 36, borderRadius: "50%", background: V.text, transform: on ? "translateX(48px)" : "none", transition: "transform .25s" }} />
+    </button>
+  );
+  else if (kind === "chips") ctl = (
+    <button onClick={() => fire(450)} aria-label={m.label} style={{ ...BTN, position: "relative", width: 116, height: 78 }}>
+      {[V.gold, V.pink, V.blue].map((c, i) => <span key={c} style={{ position: "absolute", left: 18 + i * 14, bottom: i * 9, width: 52, height: 52, borderRadius: "50%", background: c, border: `4px dashed ${V.bg}`,
+        boxShadow: `0 0 0 3px ${c}, 0 0 12px ${c}`, transform: on ? `translate(${(i - 1) * 28}px, -${22 + i * 6}px) scale(.85)` : "none", transition: `transform .4s cubic-bezier(.2, .8, .3, 1) ${i * 0.06}s` }} />)}
+    </button>
+  );
+  else if (kind === "rewind") ctl = (
+    <button {...pad("left", 550, false)} aria-label={m.label} style={{ ...BTN, touchAction: "none", position: "relative", width: "100%", height: 56, borderRadius: 16, background: V.bg3, border: `1.5px solid ${V.purple}` }}>
+      <span style={{ position: "absolute", left: 18, right: 18, top: 26, height: 4, borderRadius: 2, background: `repeating-linear-gradient(90deg, ${V.text} 0 2px, ${V.border2} 2px 10%)` }} />
+      <span style={{ position: "absolute", top: 12, right: on ? "calc(100% - 46px)" : 14, width: 32, height: 32, borderRadius: "50%", background: V.purple, boxShadow: `0 0 14px ${V.purple}`, transition: "right .5s cubic-bezier(.3, .1, .2, 1)" }} />
     </button>
   );
   else ctl = (
@@ -851,26 +1074,59 @@ function Go({ kind, me, team, onGo, busy }) {
   );
 }
 
-// One card leaves, the next arrives, both the way the move says.
+// A drag in one direction: the card follows the thumb (setDrag), a release far
+// enough fires, a short one lets the card spring back. The control's own pad
+// captures the pointer and also answers a tap; the card itself does neither,
+// so a tap on it still replays its plot and a button inside it still works.
+const dragFns = (ref, dir, fire, setDrag, tapOk, capture) => {
+  const end = () => { ref.current = null; if (setDrag) setDrag(null); };
+  return {
+    onPointerDown: e => { ref.current = { x: e.clientX, y: e.clientY }; if (capture) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* a tap still works */ } } },
+    onPointerMove: e => {
+      const d = ref.current; if (!d || !setDrag) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      setDrag(dir === "left" ? { x: Math.min(0, dx), y: 0 } : dir === "up" ? { x: 0, y: Math.min(0, dy) } : { x: 0, y: Math.max(0, dy) });
+    },
+    onPointerUp: e => {
+      const d = ref.current; ref.current = null; if (!d) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y, far = dir === "left" ? dx < -48 : dir === "up" ? dy < -48 : dy > 48;
+      if (far || (tapOk && Math.abs(dx) < 8 && Math.abs(dy) < 8)) fire(); else if (setDrag) setDrag(null);
+    },
+    onPointerCancel: end, onPointerLeave: capture ? undefined : end,
+  };
+};
+// One card leaves, the next arrives, both the way the move says. A move with a
+// wind-up (the lights, the reels, the wheel) holds the card in "pre" first.
 function useSwap(advance) {
   const [ph, setPh] = useState(null);
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const go = kind => {
+  const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+  const go = (kind, pre = 0) => {
     if (ph) return;
-    setPh({ p: "out", kind });
-    timers.current.push(setTimeout(() => {
-      advance(); setPh({ p: "in", kind });
-      timers.current.push(setTimeout(() => setPh(null), 1050));
-    }, 420));
+    const out = () => {
+      setPh({ p: "out", kind });
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* no motor */ }
+      tone(kind === "switch" ? "sign" : kind === "flag" ? "win" : "lock");
+      later(kind === "deal" ? 500 : 420, () => { advance(); setPh({ p: "in", kind }); later(1050, () => setPh(null)); });
+    };
+    if (pre) { setPh({ p: "pre", kind }); later(pre, out); } else out();
   };
   return [ph, go];
 }
-function Stage({ ph, k, children }) {
+function Stage({ ph, k, drag, lift, handlers, children }) {
+  const moving = ph && ph.p !== "pre";
+  const style = ph ? { "--dx": `${drag ? drag.x : 0}px`, "--dy": `${drag ? drag.y : 0}px` }
+    : drag ? { transform: `translate(${drag.x}px, ${drag.y}px) rotate(${drag.x / 40}deg)` }
+    : { transform: lift ? "translateY(-10px) scale(1.015)" : "none", transition: "transform .25s ease-out" };
+  const lines = c => `repeating-linear-gradient(0deg, transparent 0 26px, ${c} 26px 28px)`;
   return (
-    <div style={{ position: "relative", overflow: "hidden", borderRadius: 18 }}>
-      <div key={k} className={ph ? `go-${ph.p} go-${ph.kind}` : undefined}>{children}</div>
-      {ph && ph.kind === "flag" && <div className="go-flagwipe" aria-hidden="true" style={{ background: `repeating-conic-gradient(${V.text} 0 25%, ${V.bg} 0 50%) 0 0 / 56px 56px` }} />}
+    <div {...(handlers || {})} style={{ position: "relative", overflow: "hidden", borderRadius: 18, touchAction: handlers ? "pan-y" : undefined }}>
+      <div key={k} className={ph ? `go-${ph.p} go-${ph.kind}` : undefined} style={style}>{children}</div>
+      {moving && ph.kind === "flag" && <div className="go-flagwipe" aria-hidden="true" style={{ background: `repeating-conic-gradient(${V.text} 0 25%, ${V.bg} 0 50%) 0 0 / 56px 56px` }} />}
+      {moving && ph.kind === "left" && <div className="go-streak" aria-hidden="true" style={{ background: lines(V.blue) }} />}
+      {moving && ph.kind === "rewind" && <div className="go-streak go-back" aria-hidden="true" style={{ background: lines(V.purple) }} />}
+      {moving && (ph.kind === "face" || ph.kind === "logo") && <div className="go-ring" aria-hidden="true" style={{ border: `3px solid ${V.green}`, boxShadow: `0 0 18px ${V.green}` }} />}
     </div>
   );
 }
@@ -898,12 +1154,15 @@ function MoveMarks({ kind, into, marks, mark, pill }) {
 // The player's deck one card at a time, each handed to the next by its move.
 function Play({ deck, me, team, marks, mark, pill }) {
   const [idx, setIdx] = useState(-1);
-  const [ph, go] = useSwap(() => setIdx(i => i + 1));
+  const [drag, setDrag] = useState(null);
+  const [lift, setLift] = useState(false);
+  const onCard = useRef(null);
+  const [ph, go] = useSwap(() => { setIdx(i => i + 1); setDrag(null); setLift(false); });
   const kinds = kindsFor(deck);
   const c = deck[idx], next = deck[idx + 1], kind = next ? kinds[idx + 1] : null;
   return (
     <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
-      <Stage ph={ph} k={idx}>
+      <Stage ph={ph} k={idx} drag={drag} lift={lift} handlers={kind === "left" && !ph ? dragFns(onCard, "left", () => go("left"), setDrag, false, false) : null}>
         {c ? c.body : (
           <div style={{ ...card({ padding: "30px 14px" }), display: "grid", justifyItems: "center", gap: 14, textAlign: "center" }}>
             <Face src={me.photo} name={me.name} size={148} ring={V.green} glow />
@@ -911,7 +1170,7 @@ function Play({ deck, me, team, marks, mark, pill }) {
           </div>
         )}
       </Stage>
-      {kind && <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={() => go(kind)} />}
+      {kind && <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={pre => go(kind, pre)} onDrag={setDrag} onHold={setLift} />}
       {kind && <MoveMarks kind={kind} into={next.name} marks={marks} mark={mark} pill={pill} />}
       {idx >= 0 && <div><button onClick={() => setIdx(-1)} style={pill(false, V.blue)}>Start over</button></div>}
     </div>
@@ -920,15 +1179,17 @@ function Play({ deck, me, team, marks, mark, pill }) {
 // Every move on its own, to try without walking a deck.
 function MoveDemo({ kind, me, team }) {
   const [n, setN] = useState(0);
-  const [ph, go] = useSwap(() => setN(x => x + 1));
+  const [drag, setDrag] = useState(null);
+  const [lift, setLift] = useState(false);
+  const [ph, go] = useSwap(() => { setN(x => x + 1); setDrag(null); setLift(false); });
   return (
     <>
-      <Stage ph={ph} k={n}>
+      <Stage ph={ph} k={n} drag={drag} lift={lift}>
         <div style={{ ...card({ padding: "34px 14px" }), display: "grid", placeItems: "center", minHeight: 150, textAlign: "center" }}>
           <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(n % 2 ? V.blue : V.pink, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{MOVES[kind].name}</div>
         </div>
       </Stage>
-      <Go kind={kind} me={me} team={team} busy={!!ph} onGo={() => go(kind)} />
+      <Go kind={kind} me={me} team={team} busy={!!ph} onGo={pre => go(kind, pre)} onDrag={setDrag} onHold={setLift} />
     </>
   );
 }
@@ -936,6 +1197,13 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 9", "A new card in Champs shows the last ten laps of the Abu Dhabi Grand Prix: where Verstappen ran lap by lap, and the lap each result in the league changed."],
+  ["Dec 9", "The card after it shows the league with ten laps left, with five left and at the finish: the player's own place, the team's place, and who would have won what."],
+  ["Dec 9", "A new card in Champs draws the race to the top as a line graph: points behind the leader after each race for the top three and the selected player, with the rest of the top 12 behind."],
+  ["Dec 9", "A new card in Your team says what promotion and relegation mean, in Andrew's sentence, ahead of the card that says which way the team went."],
+  ["Dec 9", "The transitions are fuller. A swiped card follows the thumb and springs back if let go early, and Overtake can be swiped on the card itself. The card winds up with its control: it shakes under the starting lights, blurs while the reels spin, goes dark before the sign comes on and lifts while the pit stop is held."],
+  ["Dec 9", "There are two new moves, which makes fifteen: Push your chips in, ahead of the promotion and relegation card, and Rewind the race, ahead of the last ten laps."],
+  ["Dec 9", "A dealt card now flies in from the deck, an overtake leaves speed lines, and a tap on your face or your team sends a ring up the screen."],
   ["Dec 9", "Play the deck is new. It shows the selected player's deck one card at a time, and each card hands off to the next with its own move."],
   ["Dec 9", "Transitions is new. It lists all thirteen moves on their own to try, each with the reason for it, the cards it leads into, Keep or No, and a note."],
   ["Dec 9", "The moves follow the Vegas race theme: starting lights, a dealt card, a slot lever, your face, your team's logo, an overtake, a climb, a drop, a roulette wheel, a pit stop hold, the checkered flag, a sign switch and a record."],
@@ -995,12 +1263,14 @@ export default function DeckChecker({ currentUser }) {
     // The champion's place in the standings and lead after every race.
     const champ = playerRows[0], ids = champ ? Object.keys(champ.byRace).sort((a, b) => roundOf[a] - roundOf[b]) : [];
     const cum = Object.fromEntries(playerRows.map(r => [r.id, 0]));
+    const runOf = Object.fromEntries(playerRows.map(r => [r.id, []]));
     const champRun = ids.map(id => {
-      playerRows.forEach(r => { cum[r.id] += r.byRace[id] || 0; });
+      playerRows.forEach(r => { cum[r.id] += r.byRace[id] || 0; runOf[r.id].push(cum[r.id]); });
       const mine = cum[champ.id];
       return { round: roundOf[id], place: 1 + playerRows.filter(r => cum[r.id] > mine).length, lead: mine - Math.max(...playerRows.filter(r => r !== champ).map(r => cum[r.id])) };
     });
-    return { roundOf, season: buildTeamTable(db), playerRows, titleRace, champRun,
+    const topRace = { rounds: ids.map(id => roundOf[id]), players: playerRows.map(r => ({ id: r.id, name: r.name, short: r.name, photo: r.photo, run: runOf[r.id] })) };
+    return { roundOf, season: buildTeamTable(db), playerRows, titleRace, champRun, topRace,
       divisions: { championship: table.filter(r => r.division === "championship"), second: table.filter(r => r.division === "second") } };
   }, [state.db]);
 
