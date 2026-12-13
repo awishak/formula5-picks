@@ -282,9 +282,25 @@ const framesOf = (rounds, list, { placeOf = null, top = 5, pin = [], from = 0 } 
   return { round, rows: rows.filter(r => r.idx < top || pin.includes(r.id)), pts: Object.fromEntries(list.map(t => [t.id, t.run[i]])) };
 }).slice(from);
 // The three kinds of step: a line in regular letters, the big number, a graphic.
-const say = t => ({ el: <div style={{ ...body("body", { fontSize: 19, color: V.text, lineHeight: 1.3 }) }}>{t}</div> });
+// A line is set like a line on a season summary, not like a sentence in a
+// paragraph (Andrew, 2026-12-12: "i don't like the way the text sits on the
+// page. it should have a more visual feel", "it's not the kind of text you'd
+// see on a cool summary"). A sentence is a headline: the condensed display
+// face, capitals, tight, balanced over its lines. A short line with no full
+// stop sits against the big number as spaced small capitals. Every number and
+// place inside either is lit in the glowing number face.
+const HOT = /(\bP?\d[\d,.]*(?:st|nd|rd|th)?(?![\w]))/;
+const hot = (t, c) => (typeof t !== "string" ? t : t.split(HOT).map((part, i) => (i % 2
+  ? <span key={i} style={{ fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: "1.14em", letterSpacing: "0", ...textGlow(c, 0.6) }}>{part}</span> : part)));
+const say = (t, c = V.gold) => {
+  const short = typeof t === "string" && t.length <= 26 && !/[.!?]$/.test(t);
+  return { el: short
+    ? <div style={{ ...display("chip", { fontSize: 15, color: V.text, letterSpacing: "0.18em" }), textTransform: "uppercase", lineHeight: 1.25 }}>{hot(t, c)}</div>
+    : <div style={{ ...display("h1", { fontSize: 22, color: V.text, letterSpacing: "0.015em", fontWeight: 700 }), textTransform: "uppercase", lineHeight: 1.12, textWrap: "balance", maxWidth: 340 }}>{hot(t, c)}</div> };
+};
 const big = (v, c = V.green, fs = 84) => {
-  const draw = kids => <div style={{ ...numeric("hero", { fontSize: fs, color: c }), ...textGlow(c, 0.8), lineHeight: 1 }}>{kids}</div>;
+  // The number stands in its own light.
+  const draw = kids => <div style={{ ...numeric("hero", { fontSize: fs, color: c }), ...textGlow(c, 0.8), lineHeight: 1, padding: "4px 44px", backgroundImage: `radial-gradient(closest-side, ${c}30, ${c}00)` }}>{kids}</div>;
   return { big: true, v, draw, el: draw(v) };
 };
 const sign = (t, c = V.gold) => ({ big: true, el: <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(c, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{t}</div> });
@@ -1329,6 +1345,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 12", "The words on a card are set like a season summary: a sentence is a headline in capitals in the display face, a short line sits against the big number in spaced small capitals, every number and place inside a line is lit, and the big number stands in its own light."],
   ["Dec 12", "The race cards replay the standings race by race in the same sliding rows as the before and after cards, in place of the line charts: the race for the Championship Division, the biggest climb, how the champion got to first, the race to the top and your team's champ points."],
   ["Dec 10", "The World Driver Champion card tells the last race: the lead going in, the top of the standings sliding to the finish with the points rolling, and the winning margin. The teammate card shows the two of you the same way, and says how many races you outscored your teammate in."],
   ["Dec 10", "On the cards that tell the last week, Andrew's line now comes last, after the result. The standings slide is labelled Going in, then At the finish. Play has a progress bar across the top. Season highlights is only given to a player who has one."],
