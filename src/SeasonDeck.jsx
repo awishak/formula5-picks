@@ -546,15 +546,35 @@ function buildCards(ctx, me) {
   const h1Div = Object.keys(ctx.h1).find(d => ctx.h1[d].some(r => r.id === me.teamId));
   const wonH1 = h1Div ? ctx.h1[h1Div][0].id === me.teamId : false;
   const promotedMid = h1Div === "second" && myDiv === "championship";
+  // What a place meant to this player (Andrew, 2026-12-12: "take all that text
+  // and actually make it interesting and relevant"): the top 12 line when they
+  // were near it, otherwise the player either side of them. Every number is
+  // off the table.
+  const pts = v => `${v} ${plural(v, "point", "points")}`;
+  const by = v => (v === 0 ? "on the tiebreak" : `by ${pts(v)}`);
+  const above = k > 0 ? playerRows[k - 1] : null, below = k < n - 1 ? playerRows[k + 1] : null;
+  const beside = () => [above && (above.pts === me.pts ? `level on points with ${firstOf(above.name)}` : `${pts(above.pts - me.pts)} behind ${firstOf(above.name)}`),
+    below && (below.pts === me.pts ? `level on points with ${firstOf(below.name)}` : `${pts(me.pts - below.pts)} ahead of ${firstOf(below.name)}`)].filter(Boolean).join(" and ");
+  const stake = pre => (place === 1 ? `You won the league ${by(me.pts - second.pts)}.`
+    : pre != null && pre <= 12 && place > 12 ? `That cost you the top 12. You missed it ${by(p12.pts - me.pts)}.`
+    : pre != null && pre > 12 && place <= 12 ? `That put you in the top 12 ${by(me.pts - p13.pts)}.`
+    : place >= 9 && place <= 12 ? `You ${pre != null ? "kept your place in" : "made"} the top 12 ${by(me.pts - p13.pts)}.`
+    : place >= 13 && place <= 16 ? `You finished ${pts(p12.pts - me.pts)} short of the top 12.`
+    : `You finished ${beside()}.`);
+  const beatChamp = Object.keys(me.byRace).filter(id => champ.byRace[id] != null && me.byRace[id] > champ.byRace[id]).length;
+  const bothRaced = Object.keys(me.byRace).filter(id => champ.byRace[id] != null).length;
+  let tookAt = champRun.length - 1; while (tookAt > 0 && champRun[tookAt - 1].place === 1) tookAt--;
+  const ledFrom = champRun.length && champRun[tookAt].place === 1 ? champRun[tookAt].round : null;
   if (wk != null) {
     const moved = prePlace - place;
     add({ id: "week-result", sayLast: true, say: moved > 0 ? "The last race was good to you." : moved < 0 ? "The last race cost you. I'm sorry about that one." : "You held your place in the last race.",
       group: "You", name: "Your last race, and what it did to your place", who: "Every player who played the last race", gets: true, rec: "all", steps: [
-      say(`Going into the last race you were P${prePlace}.`),
+      say(moved !== 0 ? `${RACE_LABEL[ctx.lastRound] || "The last race"} moved you from P${prePlace} to P${place}.` : `You went into ${RACE_LABEL[ctx.lastRound] || "the last race"} P${prePlace} and you stayed there.`),
       wide(<Shift pre={preOrder} fin={playerRows} id={me.id} label={k => `P${k + 1}`} at={1} ptsOf={r => [preOf(r), r.pts]}
         rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.green : V.blue} /> })} />),
-      say(`You scored ${wk} in ${RACE_LABEL[ctx.lastRound] || "the last race"}, ${ordinal(me.placeByRace[lastId])} of ${n} that week, and you finished`),
+      say(`Your ${wk} was the ${ordinal(me.placeByRace[lastId])} best score of the week. You finished the season`),
       big(`P${place}`, moved >= 0 ? V.green : V.pink, 64),
+      say(stake(prePlace)),
     ] });
   }
   const aboveAvg = myWeeks.filter(w => w.score > w.avg).length;
@@ -586,6 +606,7 @@ function buildCards(ctx, me) {
     big(`P${place}`),
     say(`out of ${n} players`),
     place === 1 ? show(<FoilTag size={14}>World Driver Champion</FoilTag>) : place <= 12 ? show(<FoilTag size={14}>Top 12</FoilTag>) : null,
+    say(stake(null)),
     wide(tiles(<><Tile k="Points" v={me.pts} /><Tile k="Points a race" v={me.avg.toFixed(1)} /></>)),
   ] });
   if (duel) {
@@ -601,7 +622,7 @@ function buildCards(ctx, me) {
         rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.green : V.blue} /> })} />),
       say(`You scored ${me.byRace[lastId] ?? 0} and ${mateFirst} scored ${mate.byRace[lastId] ?? 0}, ${gap > 0 ? "and you finished ahead by" : gap < 0 ? "and you finished behind by" : "and you finished"}`),
       gap === 0 ? sign("Level", V.blue) : { ...big(Math.abs(gap), gap > 0 ? V.green : V.pink, 64), roll: [preGap === gap ? 0 : Math.abs(preGap), Math.abs(gap)] },
-      say(`You outscored ${mateFirst} in ${duel.rounds.filter(r => (duel.a === me ? r.a > r.b : r.b > r.a)).length} of ${duel.rounds.length} races.`),
+      say(`You outscored ${mateFirst} in ${duel.rounds.filter(r => (duel.a === me ? r.a > r.b : r.b > r.a)).length} of ${duel.rounds.length} races and scored ${Math.round((me.pts / (me.pts + mate.pts || 1)) * 100)}% of your team's points.`),
     ] });
   }
   const podW = myWeeks.filter(w => w.place <= 3);
@@ -614,6 +635,9 @@ function buildCards(ctx, me) {
       {[
         ...podW.slice().sort((x, y) => x.place - y.place || y.score - x.score).slice(0, 3).map(w => [`P${w.place}`, w.place === 1 ? V.gold : V.pink, `${w.place === 1 ? "You won" : `You finished ${ordinal(w.place)}`} in ${RACE_LABEL[w.round] || `round ${w.round}`} with ${w.score} points.`]),
         podW.length > 3 ? [`${podW.length}`, V.pink, `You finished on the podium ${podW.length} times in all.`] : null,
+        bestW && podW.length === 0 && bestW.place <= 10 ? [`${bestW.score}`, V.blue, `Your best week was ${RACE_LABEL[bestW.round] || `round ${bestW.round}`}, ${ordinal(bestW.place)} of ${n} that week.`] : null,
+        aboveAvg * 2 > myWeeks.length ? [`${aboveAvg}`, V.green, `You beat the league's average score in ${aboveAvg} of ${myWeeks.length} races.`] : null,
+        lastYear && lastYear.place > place ? [`+${lastYear.place - place}`, V.green, `You finished ${lastYear.place - place} ${plural(lastYear.place - place, "place", "places")} higher than last year.`] : null,
         bestSt && bestSt.place < place ? [`P${bestSt.place}`, V.blue, `You were as high as ${ordinal(bestSt.place)} in the season standings.`] : null,
         promotedMid ? ["UP", V.green, "Your team was promoted at the halfway point."] : null,
         wonH1 ? ["1st", V.gold, `Your team won the first half of the ${DIV[h1Div]}.`] : null,
@@ -764,7 +788,8 @@ function buildCards(ctx, me) {
     say(`Going into the last race ${place === 1 ? "you were" : `${firstOf(champ.name)} was`} ${preOrder[0] === champ ? `first by ${preOf(champ) - preOf(preOrder[1])}` : `P${preOrder.indexOf(champ) + 1}, ${preOf(preOrder[0]) - preOf(champ)} behind ${firstOf(preOrder[0].name)}`}.`),
     wide(<Shift pre={preOrder} fin={playerRows} id={champ.id} label={k => `P${k + 1}`} at={4} ptsOf={r => [preOf(r), r.pts]}
       rowOf={(r, mine) => ({ name: r.name, pic: <Face src={r.photo} name={r.name} size={24} ring={mine ? V.gold : V.blue} /> })} />),
-    say(`${place === 1 ? "You" : firstOf(champ.name)} scored ${champ.byRace[lastId] ?? 0} in ${RACE_LABEL[ctx.lastRound] || "the last race"} and won the league by ${champ.pts - second.pts}.`),
+    say(place === 1 ? `You${ledFrom ? ` have been first since race ${ledFrom} and` : ""} won the league by ${champ.pts - second.pts}.`
+      : `${firstOf(champ.name)}${ledFrom ? ` has been first since race ${ledFrom} and` : ""} won the league by ${champ.pts - second.pts}. You outscored ${firstOf(champ.name)} in ${beatChamp} of ${bothRaced} races.`),
     wide(
       <button onClick={e => { e.stopPropagation(); openChampion(); }} className="v-follow" data-ring={V.gold} style={{ "--fc": V.gold, width: "100%", cursor: "pointer", padding: "14px", borderRadius: 14,
         background: `${V.gold}12`, font: "inherit", ...edgeGlow(V.gold, 0.8) }}>
@@ -1345,6 +1370,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 12", "The lines on the deck cards say what a result meant to that player: the last race card says where it moved them and how close the top 12 or the player either side was, the champion card says how often they outscored the champion, the teammate card gives their share of the team's points, and the highlights add a top 10 week, weeks above the league's average and places gained on last year."],
   ["Dec 12", "The words on a card are set like a season summary: a sentence is a headline in capitals in the display face, a short line sits against the big number in spaced small capitals, every number and place inside a line is lit, and the big number stands in its own light."],
   ["Dec 12", "The race cards replay the standings race by race in the same sliding rows as the before and after cards, in place of the line charts: the race for the Championship Division, the biggest climb, how the champion got to first, the race to the top and your team's champ points."],
   ["Dec 10", "The World Driver Champion card tells the last race: the lead going in, the top of the standings sliding to the finish with the points rolling, and the winning margin. The teammate card shows the two of you the same way, and says how many races you outscored your teammate in."],
