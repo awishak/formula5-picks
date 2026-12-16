@@ -21,6 +21,8 @@ import SchedulePage from "./SchedulePage.jsx";
 import LeaguePage from "./LeaguePage.jsx";
 import FinishPage from "./FinishPage.jsx";
 import { LAST_ROUND } from "./finishRange.js";
+// The season deck stops opening on load at midnight Pacific, 1 January 2027.
+const SEASON_DECK_UNTIL = Date.parse("2027-01-01T08:00:00Z");
 import DeckChecker from "./SeasonDeck.jsx";
 import FinalPreview from "./FinalPreview.jsx";
 import ViewingAs from "./ViewingAs.jsx";
@@ -1208,14 +1210,21 @@ export default function App() {
   // Once the last race is scored the season deck opens in place of the weekly
   // one (Andrew, 2026-12-16: "i'm still getting the standard deck for a week.
   // remove that deck! i want this deck instead"). Its own key, so a player who
-  // already watched the last weekly deck still gets it, once.
+  // already watched the last weekly deck still gets it.
+  //
+  // It opens on every load until the end of 2026, for everybody, and Skip
+  // leaves it (Andrew, 2026-12-16: "anyone should get the same deck to load
+  // anytime through the end of 2026. and they can skip if they want to").
+  // So leaving is remembered for this load only, not in localStorage; the old
+  // once-a-person key f5_season_deck_2026_<name> is no longer read. The end is
+  // midnight Pacific going into 1 January 2027. f5_season_deck_off is for the
+  // dev harnesses, the way f5_notes_off is.
   const seasonOn = weekRound != null && weekRound >= LAST_ROUND;
-  const seasonKey = seasonOn && currentUser ? `f5_season_deck_2026_${currentUser}` : null;
-  const showSeasonGate = seasonKey && !seasonSeen && !["weekly", "deckcheck", "admin"].includes(activePage) &&
-    (() => { try { return localStorage.getItem(seasonKey) !== "1"; } catch (e) { return true; } })();
+  const showSeasonGate = seasonOn && currentUser && !seasonSeen && Date.now() < SEASON_DECK_UNTIL &&
+    !["weekly", "deckcheck", "admin"].includes(activePage) &&
+    (() => { try { return localStorage.getItem("f5_season_deck_off") !== "1"; } catch (e) { return true; } })();
   if (showSeasonGate) return (
-    <DeckChecker plain currentUser={currentUser}
-      onExit={() => { try { localStorage.setItem(seasonKey, "1"); } catch (e) {} setSeasonSeen(true); }} />
+    <DeckChecker plain currentUser={currentUser} onExit={() => setSeasonSeen(true)} />
   );
   const showWeekGate =
     !seasonOn && activePage !== "weekly" && weekKey && !weekSeen &&

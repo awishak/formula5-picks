@@ -43,7 +43,7 @@ const WALKS = [
   // on both, so the walk still has to cross the gate to pass.
   // The odds deck (2026-11-24) runs to fifteen cards for a reader with every
   // odd, so the walk carries enough optional NEXTs to reach its last card.
-  { gate: true, taps: ["REVIEW THE AZERBAIJAN?", "NEXT?", "CONTINUE WITHOUT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "CONTINUE WITHOUT THE SONG|MAKE YOUR PICKS|DONE"] },
+  { gate: true, taps: ["REVIEW THE AZERBAIJAN?", "NEXT?", "CONTINUE WITHOUT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "NEXT?", "CONTINUE WITHOUT THE SONG|MAKE YOUR PICKS|DONE|SKIP"] },
   { taps: ["PLAYERS", "TEAMS", "MORE", "HOME"] },
   { taps: ["TEAMS", "SCHEDULE", "HOME", "PLAYERS"] },
   // Into the Power Rankings from More and back out by the nav.
@@ -55,7 +55,9 @@ const page = walk => `<meta charset="utf-8"><body style="margin:0">
 <script>
 try{localStorage.setItem("f5_notes_off","1");localStorage.setItem("f1_user",${JSON.stringify(PLAYER)});
 for(let r=1;r<40;r++){for(const k of ["f5_week_seen_r"+r+"_"+${JSON.stringify(PLAYER)},"f5_week_seen_r"+r+"v2_"+${JSON.stringify(PLAYER)},"f5_week_seen_r"+r+"v3_"+${JSON.stringify(PLAYER)}]){
-${walk.gate ? "localStorage.removeItem(k)" : 'localStorage.setItem(k,"1")'};}}}catch(e){}
+${walk.gate ? "localStorage.removeItem(k)" : 'localStorage.setItem(k,"1")'};}}
+// The season deck opens on every load through 2026; only the gate walk meets it, and leaves by Skip.
+${walk.gate ? 'localStorage.removeItem("f5_season_deck_off")' : 'localStorage.setItem("f5_season_deck_off","1")'};}catch(e){}
 const steps=${JSON.stringify(walk.taps)};
 const f=document.getElementById("f"); f.src="/";
 let i=0;

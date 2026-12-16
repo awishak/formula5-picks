@@ -2086,7 +2086,9 @@ function Play({ deck: all, me, team, marks, mark, pill, slot, plain = false, onE
           style={{ ...BTN, ...body("body", { fontSize: 16, color: V.text }), opacity: 0.6, justifySelf: "end", minHeight: 44, padding: "10px 12px" }}>Back</button> : <span />}
         {kind ? <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={pre => go(kind, pre)} onDrag={setDrag} onHold={setLift} />
           : plain && idx >= 0 ? <button onClick={onExit} style={{ ...BTN, ...display("chip", { fontSize: 16, color: V.bg }), background: V.text, borderRadius: 999, padding: "12px 30px" }}>Done</button> : <span />}
-        {plain ? <button onClick={onExit} aria-label="Close the deck" style={{ ...BTN, ...body("body", { fontSize: 16, color: V.text }), opacity: 0.6, justifySelf: "start", minHeight: 44, padding: "10px 12px" }}>Close</button> : <span />}
+        {/* Skip is on every page, the video page included; the last card has
+            Done in the middle and needs no second way out. */}
+        {plain && (kind || idx < 0) ? <button onClick={onExit} aria-label="Skip the deck" style={{ ...BTN, ...body("body", { fontSize: 16, color: V.text }), opacity: 0.6, justifySelf: "start", minHeight: 44, padding: "10px 12px" }}>Skip</button> : <span />}
       </div>
       {wide && slot ? createPortal(panel, slot) : panel}
     </div>
@@ -2113,6 +2115,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 16", "The deck opens every time anybody opens the app, through the end of 2026, not once a person. Close is now Skip, on every page including the video page; the last card has Done."],
   ["Dec 16", "Fewer lines beside Andrew's face. They came off the champion card (unless the reader is the champion), your last race, the Championship Division race (unless the reader's team was in it), the what-if chart, who goes up and down, and the top 12. They stay on the division card, the teammate card and the highlights."],
   ["Dec 16", "This deck is now what a player gets when they open the app, in place of the weekly deck for the last race. It opens once a person, with Close beside Next and Done on the last card."],
   ["Dec 16", "Next sits in one place on every card: a bar pinned to the bottom of the screen, with Back beside it, and each card opens from its top. Where two helmets overlap, the front photo's black ground no longer covers the helmet behind."],
