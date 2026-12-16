@@ -1656,7 +1656,7 @@ function SeasonComment({ me }) {
     <div onClick={e => e.stopPropagation()} style={{ display: "grid", gap: 10, textAlign: "center" }}>
       <div style={{ ...body("body", { fontSize: 20, color: V.text, fontWeight: 500 }), lineHeight: 1.35 }}>How did this season of F5 go for you? Tell Andrew here, or text him if you prefer.</div>
       {state === "sent"
-        ? <div style={{ ...display("h1", { fontSize: 20, color: V.green, fontWeight: 700 }), ...textGlow(V.green, 0.6), textTransform: "uppercase" }}>Sent. Andrew will see it.</div>
+        ? <div style={{ ...display("h1", { fontSize: 20, color: V.green, fontWeight: 700 }), ...textGlow(V.green, 0.6), textTransform: "uppercase" }}>Sent. Thanks! I appreciate it.</div>
         : <>
           <textarea value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.stopPropagation()} rows={4} disabled={state === "sending"} aria-label="Your comment to Andrew"
             style={{ display: "block", width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 14, resize: "vertical", background: V.bg3, border: `1.5px solid ${V.border2}`, color: V.text,
