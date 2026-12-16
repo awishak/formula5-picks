@@ -877,8 +877,10 @@ function buildCards(ctx, me) {
       <span style={{ ...body("body", { fontSize: 16, color: V.text, lineHeight: 1.35 }) }}>{t}</span>
     </div>
   ) });
+  const QUIET = new Set(["week-result", "champ-late-if", "champ-updown", "champ-top12"]);
   const add = c => {
     const steps = c.steps.filter(Boolean), at = steps.findIndex(st => st.wide);
+    if (QUIET.has(c.id)) c = { ...c, say: null };
     if (c.say) steps.splice(c.sayLast === -1 ? steps.length - 1 : c.sayLast || at < 0 ? steps.length : at, 0, note(c.say));
     cards.push({ ...c, body: <Plot steps={steps} anim={ANIMS[cards.length % ANIMS.length]} /> });
   };
@@ -1233,7 +1235,7 @@ function buildCards(ctx, me) {
   }
 
   // Champs
-  add({ id: "champ-driver", sayLast: -1, say: place === 1 ? "You're the World Driver Champion. Go watch your video again." : `Give ${firstOf(champ.name)} a hand. ${firstOf(champ.name)} was the best in the league this year.`, group: "Champs", name: "World Driver Champion, with the celebration video and the song", who: "Every player", gets: true, rec: "all", steps: [
+  add({ id: "champ-driver", sayLast: -1, say: place === 1 ? "You're the World Driver Champion. Go watch your video again." : null, group: "Champs", name: "World Driver Champion, with the celebration video and the song", who: "Every player", gets: true, rec: "all", steps: [
     say(place === 1 ? "You are the World Driver Champion." : "The World Driver Champion is"),
     wide(<Heroes people={[champ]} size={176} glow={V.gold} tags={false} />),
     sign(champ.name),
@@ -1394,7 +1396,7 @@ function buildCards(ctx, me) {
     add({ id: "champ-race", say: mineT && mineT.id === W1.id ? (prev === 1 ? "Your team led going into the last race and finished the job. Well done, both of you." : "Your team won the division on the last race. Well done, both of you.")
         : mineT && before[0] === mineT ? "Your team led going into the last race. You were that close, and that's a great season."
         : mineT && before.includes(mineT) ? "Your team was right there going into the last race. That's a season to be proud of."
-        : `That one went to the last race. Congratulations to ${W1.short}.`,
+        : null,
       group: "Champs", name: "The race for the Championship Division", who: "Every player", gets: true, rec: "all", steps: [
       say("The race for the Championship Division"),
       wide(<RaceLines teams={TR.teams} rounds={TR.rounds} lit={lit} notes={raceNotes} />),
@@ -2111,6 +2113,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 16", "Fewer lines beside Andrew's face. They came off the champion card (unless the reader is the champion), your last race, the Championship Division race (unless the reader's team was in it), the what-if chart, who goes up and down, and the top 12. They stay on the division card, the teammate card and the highlights."],
   ["Dec 16", "This deck is now what a player gets when they open the app, in place of the weekly deck for the last race. It opens once a person, with Close beside Next and Done on the last card."],
   ["Dec 16", "Next sits in one place on every card: a bar pinned to the bottom of the screen, with Back beside it, and each card opens from its top. Where two helmets overlap, the front photo's black ground no longer covers the helmet behind."],
   ["Dec 16", "The last card adds the Second Division champions, El Camino Rapido: their car, Harold and Paul with their names, and a Second Division Champions badge beside them, with Paul's line under it. P2 and P3 stand under the champion as two smaller faces with their places on their name badges."],
