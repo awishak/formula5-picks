@@ -356,6 +356,16 @@ const title = {
   verAhead: count(it => rkAt(it, iVer) < rkAt(it, iRus)),
   // TNT and Cal Aggie differ by one driver.
   linAhead: count(it => rkAt(it, dIdx["Arvid Lindblad"]) < rkAt(it, dIdx["Pierre Gasly"])),
+  // The what-if card: the title given who finishes ahead in each of the two
+  // pairs. R or V, then L or G; a dash is a pair left open.
+  what: (() => {
+    const iL = dIdx["Arvid Lindblad"], iG = dIdx["Pierre Gasly"];
+    const a = { R: it => rkAt(it, iRus) < rkAt(it, iVer), V: it => rkAt(it, iVer) < rkAt(it, iRus), "-": () => true };
+    const b = { L: it => rkAt(it, iL) < rkAt(it, iG), G: it => rkAt(it, iG) < rkAt(it, iL), "-": () => true };
+    const o = {};
+    for (const x of Object.keys(a)) for (const y of Object.keys(b)) o[x + y] = count(it => a[x](it) && b[y](it));
+    return o;
+  })(),
   gasAhead: count(it => rkAt(it, dIdx["Pierre Gasly"]) < rkAt(it, dIdx["Arvid Lindblad"])),
   // Each team's chance given its own matchup.
   ifWin: TITLE.map((t, j) => { const c = count(it => resLog[it * 3 + j] > 0); return { p: c.p, title: c.title[j] }; }),

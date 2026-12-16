@@ -110,55 +110,226 @@ function DFace({ name, size = 46, ring = null, dim = false, grid = true, count =
 // chance. `cut` draws a dashed line under that many rows.
 // Champ points after each race of the second half, one line a team. The
 // reader's team is green; the legend under the chart is in table order and
-// carries the points now, so no label has to sit on a line.
+// carries the points, so no label has to sit on a line. Interactive (Andrew,
+// 2026-12-06): the lines draw themselves in, a finger dragged across the
+// chart reads any race into the legend, and a tap on a team lights its line.
 const LINE_COLORS = [V.blue, V.pink, V.gold, V.purple, V.bronze, V.silver];
+const RACE_NAME_OF = Object.fromEntries(((DATA.harold.season || {}).weeks || []).map(w => [w.round, w.name]));
+const NUM = { fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: 15 };
+// Where along a chart a touch is, 0 to 1, whatever the card's fit scale.
+const along = (e, lo = 0, hi = 1) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const f = (e.clientX - r.left) / Math.max(1, r.width);
+  return Math.min(1, Math.max(0, (f - lo) / (hi - lo)));
+};
+// The line a chart reads its touched race into. A fixed height, so a card
+// never changes size under the finger.
+function Readout({ children, color = V.text }) {
+  return <div style={{ ...display("chip", { fontSize: 17, color, letterSpacing: "0" }), minHeight: 22, lineHeight: 1.25, marginBottom: 6 }}>{children}</div>;
+}
+function Hint({ children }) {
+  return <div style={{ ...body("body", { fontSize: 15, color: V.text }), marginTop: 8 }}>{children}</div>;
+}
 function Lines({ teams, mine }) {
   const rounds = DATA.rounds || [];
-  if (!rounds.length || !teams.length || !teams[0].run) return null;
+  const n = rounds.length;
+  const [at, setAt] = useState(n);
+  const [hot, setHot] = useState(null);
+  if (!n || !teams.length || !teams[0].run) return null;
   const W = 320, H = 200, L = 36, R = 10, T = 10, B = 28;
   const top = Math.max(25, Math.ceil(Math.max(...teams.map(t => t.pts)) / 25) * 25);
   const step = top > 120 ? 50 : 25;
-  const n = rounds.length;
   const px = i => L + (i / n) * (W - L - R), py = v => T + (1 - v / top) * (H - T - B);
   let k = 0;
   const drawn = teams.map(t => ({ t, c: t.code === mine ? V.green : LINE_COLORS[k++ % LINE_COLORS.length] }));
-  const num = { fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: 15 };
   const ticks = [];
   for (let v = 0; v <= top; v += step) ticks.push(v);
+  const val = t => t.run[at - 1];
+  const touch = e => setAt(Math.max(1, Math.round(along(e, L / W, (W - R) / W) * n)));
+  const front = t => (hot ? t.code === hot : t.code === mine);
   return (
     <Panel pad="12px 10px 10px">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
+      <Readout color={at === n ? V.text : V.gold}>After race {rounds[at - 1]}{RACE_NAME_OF[rounds[at - 1]] ? `, ${RACE_NAME_OF[rounds[at - 1]]}` : ""}</Readout>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", touchAction: "pan-y", cursor: "pointer" }}
+        onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); touch(e); }}
+        onPointerMove={e => { if (e.buttons || e.pointerType === "touch") touch(e); }}>
         {ticks.map(v => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke={V.bg4} strokeWidth="1" />
-            <text x={L - 6} y={py(v) + 5} textAnchor="end" fill={V.text} style={num}>{v}</text>
+            <text x={L - 6} y={py(v) + 5} textAnchor="end" fill={V.text} style={NUM}>{v}</text>
           </g>
         ))}
-        {/* The reader's own line is drawn last, so it sits on top. */}
-        {drawn.slice().sort((a, b) => (a.t.code === mine) - (b.t.code === mine)).map(({ t, c }) => (
-          <g key={t.code}>
-            <polyline fill="none" stroke={c} strokeWidth={t.code === mine ? 3.5 : 2.5} strokeLinejoin="round" strokeLinecap="round"
-              points={[`${px(0)},${py(0)}`, ...t.run.map((v, i) => `${px(i + 1)},${py(v)}`)].join(" ")}
-              style={{ filter: `drop-shadow(0 0 4px ${c})` }} />
-            <circle cx={px(n)} cy={py(t.pts)} r="4.5" fill={c} />
+        <line x1={px(at)} x2={px(at)} y1={T} y2={H - B} stroke={V.text} strokeWidth="1.5" strokeDasharray="3 4"
+          style={{ transition: "all .15s ease-out" }} />
+        {/* The lit line is drawn last, so it sits on top. */}
+        {drawn.slice().sort((x, y) => front(x.t) - front(y.t)).map(({ t, c }, i) => (
+          <g key={t.code} style={{ opacity: hot && hot !== t.code ? 0.22 : 1, transition: "opacity .25s" }}>
+            <polyline className="fp-draw" pathLength="1" fill="none" stroke={c} strokeWidth={front(t) ? 3.5 : 2.5} strokeLinejoin="round" strokeLinecap="round"
+              points={[`${px(0)},${py(0)}`, ...t.run.map((v, j) => `${px(j + 1)},${py(v)}`)].join(" ")}
+              style={{ "--len": 1, animationDelay: `${0.15 + i * 0.18}s`, filter: `drop-shadow(0 0 4px ${c})` }} />
+            <circle cx={px(at)} cy={py(val(t))} r="4.5" fill={c} style={{ transition: "all .15s ease-out" }} />
           </g>
         ))}
-        <text x={px(1)} y={H - 6} textAnchor="middle" fill={V.text} style={num}>Race {rounds[0]}</text>
-        <text x={W - R} y={H - 6} textAnchor="end" fill={V.text} style={num}>Race {rounds[n - 1]}</text>
+        <text x={px(1)} y={H - 6} textAnchor="middle" fill={V.text} style={NUM}>Race {rounds[0]}</text>
+        <text x={W - R} y={H - 6} textAnchor="end" fill={V.text} style={NUM}>Race {rounds[n - 1]}</text>
       </svg>
-      <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
-        {drawn.map(({ t, c }) => (
-          <TeamTap key={t.code} id={t.id} style={{ display: "grid", gridTemplateColumns: "22px 26px minmax(0, 1fr) auto", alignItems: "center", gap: 8 }}>
+      <div style={{ display: "grid", gap: 4, marginTop: 8 }}>
+        {drawn.slice().sort((x, y) => val(y.t) - val(x.t) || x.t.place - y.t.place).map(({ t, c }) => (
+          <button key={t.code} onClick={() => setHot(hot === t.code ? null : t.code)} aria-pressed={hot === t.code} style={{
+            display: "grid", gridTemplateColumns: "22px 26px minmax(0, 1fr) auto", alignItems: "center", gap: 8, width: "100%",
+            padding: "4px 6px", borderRadius: 9, cursor: "pointer", textAlign: "left", font: "inherit",
+            background: hot === t.code ? `${c}22` : "transparent", border: `1.5px solid ${hot === t.code ? c : "transparent"}`,
+            opacity: hot && hot !== t.code ? 0.55 : 1, transition: "all .25s" }}>
             <span style={{ height: 5, borderRadius: 3, background: c, boxShadow: `0 0 8px ${c}` }} />
             <Logo t={t} size={26} />
             <span style={{ ...display("chip", { fontSize: 17, color: t.code === mine ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.1 }}>{t.short}</span>
-            <span style={{ ...numeric("stat", { fontSize: 20, color: V.text }) }}>{t.pts} pts</span>
-          </TeamTap>
+            <span style={{ ...numeric("stat", { fontSize: 20, color: V.text }) }}>{val(t)} pts</span>
+          </button>
         ))}
       </div>
+      <Hint>Drag across the chart to see any race. Tap a team to light its line.</Hint>
     </Panel>
   );
 }
+
+// The what-if card: choose who finishes ahead in each pair and the three
+// chances move. Every number is counted out of the same runs as the rest.
+function WhatIf({ mine }) {
+  const [a, setA] = useState("-");
+  const [b, setB] = useState("-");
+  const three = DATA.title.teams.map(team);
+  const got = (DATA.title.what || {})[a + b] || { p: 0, title: [0, 0, 0] };
+  const pair = (value, set, options) => (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+      {options.map(([key, name]) => {
+        const on = value === key, c = on ? V.gold : V.border2;
+        return (
+          <button key={key} onClick={() => set(on ? "-" : key)} aria-pressed={on} className="v-follow" data-ring={V.gold} style={{
+            "--fc": V.gold, display: "grid", justifyItems: "center", gap: 2, padding: "8px 4px", borderRadius: 12, cursor: "pointer", font: "inherit",
+            background: on ? `${V.gold}1f` : V.bg3, border: `2px solid ${c}`, boxShadow: on ? `0 0 14px ${V.gold}66` : "none",
+            opacity: value !== "-" && !on ? 0.5 : 1, transition: "all .25s" }}>
+            <DFace name={name} size={48} grid={false} ring={on ? V.gold : null} />
+            <span style={{ ...body("body", { fontSize: 15, color: V.text }) }}>ahead</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+  return (
+    <>
+      <div style={{ display: "grid", gap: 8, width: "100%" }}>
+        {pair(a, setA, [["R", "George Russell"], ["V", "Max Verstappen"]])}
+        {pair(b, setB, [["L", "Arvid Lindblad"], ["G", "Pierre Gasly"]])}
+      </div>
+      <Panel pad="12px 12px">
+        <Readout color={a + b === "--" ? V.text : V.gold}>
+          {a + b === "--" ? "Chance of the title, nothing chosen" : `This happens in ${pct(got.p)} of the runs`}
+        </Readout>
+        <div style={{ display: "grid", gap: 10 }}>
+          {three.map((t, i) => {
+            const c = t.code === mine ? V.green : V.gold, v = got.title[i] || 0;
+            return (
+              <div key={t.code} style={{ display: "grid", gridTemplateColumns: "34px minmax(0, 1fr) 76px", alignItems: "center", gap: 10 }}>
+                <Logo t={t} size={34} />
+                <div style={{ display: "grid", gap: 4 }}>
+                  <span style={{ ...display("chip", { fontSize: 17, color: t.code === mine ? V.green : V.text, letterSpacing: "0" }), lineHeight: 1.1 }}>{t.short}</span>
+                  <span style={{ display: "block", height: 12, borderRadius: 6, background: V.bg4, overflow: "hidden" }}>
+                    <span style={{ display: "block", height: "100%", width: `${Math.max(2, v * 100)}%`, borderRadius: 6, background: c,
+                      boxShadow: `0 0 10px ${c}`, transition: "width .6s cubic-bezier(.2, .9, .3, 1)" }} />
+                  </span>
+                </div>
+                <span style={{ ...numeric("stat", { fontSize: 28, color: V.text }), textAlign: "right" }}>{got.p > 0 ? pct(v) : ""}</span>
+              </div>
+            );
+          })}
+        </div>
+      </Panel>
+    </>
+  );
+}
+
+// Harold's place after each race, read off under a finger.
+function Climb({ wk, W, H, px, py, path, labels }) {
+  const [at, setAt] = useState(wk.length - 1);
+  const w = wk[at];
+  const touch = e => setAt(Math.round(along(e, 14 / W, (W - 14) / W) * (wk.length - 1)));
+  return (
+    <Panel pad="10px 8px 6px">
+      <Readout color={V.gold}>Race {w.round}, {w.name}: {ordinal(w.tablePlace)}</Readout>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible", touchAction: "pan-y", cursor: "pointer" }}
+        role="img" aria-label="Place in the standings after each race"
+        onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); touch(e); }}
+        onPointerMove={e => { if (e.buttons || e.pointerType === "touch") touch(e); }}>
+        <line x1="14" x2={W - 14} y1={py(1)} y2={py(1)} stroke={V.border2} strokeDasharray="3 5" />
+        <path className="fp-draw" d={path} fill="none" stroke={V.gold} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" pathLength="1"
+          style={{ "--len": 1, filter: `drop-shadow(0 0 6px ${V.gold})` }} />
+        {wk.map((x, i) => <circle key={x.round} cx={px(i)} cy={py(x.tablePlace)} r={x.tablePlace === 1 ? 4 : 3} fill={x.tablePlace === 1 ? V.gold : V.bg} stroke={V.gold} strokeWidth="2" />)}
+        <circle cx={px(at)} cy={py(w.tablePlace)} r="8" fill="none" stroke={V.text} strokeWidth="2.5" style={{ transition: "all .15s ease-out" }} />
+        {labels}
+        <text x="14" y={H - 2} fill={V.text} style={NUM}>Race 1</text>
+        <text x={W - 14} y={H - 2} textAnchor="end" fill={V.text} style={NUM}>Race {wk[wk.length - 1].round}</text>
+      </svg>
+      <Hint>Drag across the chart to see any race.</Hint>
+    </Panel>
+  );
+}
+
+// Harold's score against the league average, a bar a week; a tap reads one.
+function WeekBars({ wk, maxD }) {
+  const [at, setAt] = useState(wk.length - 1);
+  const w = wk[at];
+  return (
+    <Panel pad="12px 10px 8px">
+      <Readout color={V.gold}>Race {w.round}, {w.name}: {w.score}, league average {Math.round(w.avg)}</Readout>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${wk.length}, minmax(0, 1fr))`, gap: 3, height: 150, touchAction: "pan-y", cursor: "pointer" }}
+        onPointerDown={e => setAt(Math.min(wk.length - 1, Math.floor(along(e) * wk.length)))}
+        onPointerMove={e => { if (e.buttons || e.pointerType === "touch") setAt(Math.min(wk.length - 1, Math.floor(along(e) * wk.length))); }}>
+        {wk.map((x, i) => {
+          const d = x.score - x.avg, c = x.place === 1 ? V.gold : d >= 0 ? V.green : V.pink, hgt = `${(Math.abs(d) / maxD) * 100}%`;
+          const bar = { width: "100%", height: hgt, minHeight: 3, background: c, boxShadow: `0 0 8px ${c}`, outline: i === at ? `2px solid ${V.text}` : "none", outlineOffset: 1 };
+          return (
+            <div key={x.round} style={{ display: "grid", gridTemplateRows: "1fr 1fr", opacity: i === at ? 1 : 0.78, transition: "opacity .2s" }}>
+              <div style={{ display: "flex", alignItems: "flex-end" }}>{d >= 0 && <span className="fp-up" style={{ "--d": `${i * 0.03}s`, ...bar, borderRadius: "3px 3px 0 0" }} />}</div>
+              <div style={{ display: "flex", alignItems: "flex-start", borderTop: `1px solid ${V.border2}` }}>{d < 0 && <span className="fp-up" style={{ "--d": `${i * 0.03}s`, transformOrigin: "top", ...bar, borderRadius: "0 0 3px 3px" }} />}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display: "flex", gap: "4px 14px", flexWrap: "wrap", marginTop: 10, ...body("body", { fontSize: 16, color: V.text }) }}>
+        {[[V.gold, "Won the week"], [V.green, "Above average"], [V.pink, "Below average"]].map(([c, t]) => (
+          <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 14, height: 14, borderRadius: 3, background: c, boxShadow: `0 0 8px ${c}` }} />{t}</span>))}
+      </div>
+      <Hint>Tap a bar to see that race.</Hint>
+    </Panel>
+  );
+}
+
+// Harold's lead after each race since taking first; a tap reads one.
+function LeadBars({ since, maxGap }) {
+  const [at, setAt] = useState(since.length - 1);
+  const w = since[at];
+  return (
+    <Panel pad="12px 10px 8px">
+      <Readout color={V.gold}>Race {w.round}, {w.name}: {w.gap} ahead{w.rival ? ` of ${w.rival}` : ""}</Readout>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${since.length}, minmax(0, 1fr))`, gap: 5, alignItems: "end", height: 150 }}>
+        {since.map((x, i) => (
+          <button key={x.round} onClick={() => setAt(i)} aria-pressed={i === at} style={{ display: "grid", gap: 3, justifyItems: "center", alignContent: "end", height: "100%",
+            padding: 0, background: "none", border: "none", cursor: "pointer", font: "inherit" }}>
+            <span style={{ ...numeric("chip", { fontSize: 15, color: V.text }) }}>{x.gap}</span>
+            <span className="fp-up" style={{ "--d": `${i * 0.06}s`, width: "100%", height: `${Math.max(3, (x.gap / maxGap) * 100)}px`, borderRadius: "4px 4px 0 0", background: V.gold,
+              boxShadow: `0 0 10px ${V.gold}`, outline: i === at ? `2px solid ${V.text}` : "none", outlineOffset: 1, opacity: i === at ? 1 : 0.7, transition: "opacity .2s" }} />
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${since.length}, minmax(0, 1fr))`, gap: 5, marginTop: 4 }}>
+        {since.map(x => <span key={x.round} style={{ ...numeric("chip", { fontSize: 15, color: V.text }), textAlign: "center" }}>{x.round}</span>)}
+      </div>
+      <div style={{ ...body("body", { fontSize: 16, color: V.text }), marginTop: 6, textAlign: "center" }}>Race</div>
+      <Hint>Tap a bar to see that race.</Hint>
+    </Panel>
+  );
+}
+
 // The sentence under a chart: how far the team on the line is ahead of the
 // one behind, or that the two are level.
 const gapSay = (a, b) => (a.pts === b.pts ? `${a.short} and ${b.short} are level on ${a.pts} points.`
@@ -392,6 +563,11 @@ function titleCards(mine) {
       <Split a={lin} b={gas} pa={DATA.title.linAhead} pb={DATA.title.gasAhead} codes={codes} mine={mine} />
       <Say>{listed(holds(lin))} {holds(lin).length > 1 ? "have" : "has"} Lindblad, who starts {ordinal(driver(lin).grid)}. {listed(holds(gas))} {holds(gas).length > 1 ? "have" : "has"} Gasly, who starts {ordinal(driver(gas).grid)}.</Say>
     </> },
+    { key: "whatif", body: <>
+      <Sign>What if?</Sign>
+      <Say>Tap the driver who finishes ahead in each pair.</Say>
+      <WhatIf mine={mine} />
+    </>, scrolls: true },
     { key: "matchups", body: <>
       <Sign>The matchups</Sign>
       {mineFirst(three, mine).map((t, i) => { const j = codes.indexOf(t.code); return (
@@ -695,60 +871,20 @@ function haroldCards(currentUser) {
     { key: "climb", body: <>
       <Sign color={V.gold}>{ordinal(worst.tablePlace)} to 1st</Sign>
       <What>{first}'s place in the standings after each race</What>
-      <Panel pad="10px 8px 6px">
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }} role="img" aria-label="Place in the standings after each race">
-          <line x1="14" x2={W - 14} y1={py(1)} y2={py(1)} stroke={V.border2} strokeDasharray="3 5" />
-          <path className="fp-draw" d={path} fill="none" stroke={V.gold} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" pathLength="1"
-            style={{ "--len": 1, filter: `drop-shadow(0 0 6px ${V.gold})` }} />
-          {wk.map((w, i) => <circle key={w.round} cx={px(i)} cy={py(w.tablePlace)} r={w.tablePlace === 1 ? 4 : 3} fill={w.tablePlace === 1 ? V.gold : V.bg} stroke={V.gold} strokeWidth="2" />)}
-          {mark(Math.max(60, px(wk.indexOf(worst))), py(worst.tablePlace) + 22, `${ordinal(worst.tablePlace)} after ${place(worst.name)}`)}
-          {tookWk && mark(W - 10, py(1) + 26, `1st after ${place(tookWk.name)}`, "end")}
-          <text x="14" y={H - 2} fill={V.text} style={{ fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: 15 }}>Race 1</text>
-          <text x={W - 14} y={H - 2} textAnchor="end" fill={V.text} style={{ fontFamily: "'Chakra Petch', sans-serif", fontWeight: 700, fontSize: 15 }}>Race {wk[wk.length - 1].round}</text>
-        </svg>
-      </Panel>
+      <Climb wk={wk} W={W} H={H} px={px} py={py} path={path} labels={<>{mark(Math.max(60, px(wk.indexOf(worst))), py(worst.tablePlace) + 22, `${ordinal(worst.tablePlace)} after ${place(worst.name)}`)}{tookWk && mark(W - 10, py(1) + 26, `1st after ${place(tookWk.name)}`, "end")}</>} />
       <Say>{first} was {ordinal(worst.tablePlace)} after {place(worst.name)}, race {worst.round}.{tookWk ? ` ${first} took first place after ${place(tookWk.name)}, race ${tookWk.round}, and has been first ever since.` : ""}</Say>
     </> },
     { key: "weeks", body: <>
       <Sign color={V.gold}>Week by week</Sign>
       <What>{first}'s score against the league average</What>
-      <Panel pad="12px 10px 8px">
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${wk.length}, minmax(0, 1fr))`, gap: 3, height: 150 }}>
-          {wk.map((w, i) => {
-            const d = w.score - w.avg, c = w.place === 1 ? V.gold : d >= 0 ? V.green : V.pink, hgt = `${(Math.abs(d) / maxD) * 100}%`;
-            return (
-              <div key={w.round} style={{ display: "grid", gridTemplateRows: "1fr 1fr" }}>
-                <div style={{ display: "flex", alignItems: "flex-end" }}>{d >= 0 && <span className="fp-up" style={{ "--d": `${i * 0.03}s`, width: "100%", height: hgt, minHeight: 3, borderRadius: "3px 3px 0 0", background: c, boxShadow: `0 0 8px ${c}` }} />}</div>
-                <div style={{ display: "flex", alignItems: "flex-start", borderTop: `1px solid ${V.border2}` }}>{d < 0 && <span className="fp-up" style={{ "--d": `${i * 0.03}s`, transformOrigin: "top", width: "100%", height: hgt, minHeight: 3, borderRadius: "0 0 3px 3px", background: c, boxShadow: `0 0 8px ${c}` }} />}</div>
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ display: "flex", gap: "4px 14px", flexWrap: "wrap", marginTop: 10, ...body("body", { fontSize: 16, color: V.text }) }}>
-          {[[V.gold, "Won the week"], [V.green, "Above average"], [V.pink, "Below average"]].map(([c, t]) => (
-            <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 14, height: 14, borderRadius: 3, background: c, boxShadow: `0 0 8px ${c}` }} />{t}</span>))}
-        </div>
-      </Panel>
+      <WeekBars wk={wk} maxD={maxD} />
       <Say>{first} beat the league average in {above} of {wk.length} weeks.</Say>
       <Say>{first} finished in the week's top ten {topTen} times{won.length > 0 ? ` and won ${won.length === 1 ? "once" : won.length === 2 ? "twice" : `${won.length} times`}: ${listed(won.map(w => place(w.name)))}` : ""}.</Say>
     </> },
     { key: "lead", body: <>
       <Sign color={V.gold}>The lead</Sign>
       <What>Points ahead of second place after each race</What>
-      <Panel pad="12px 10px 8px">
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${since.length}, minmax(0, 1fr))`, gap: 5, alignItems: "end", height: 150 }}>
-          {since.map((w, i) => (
-            <div key={w.round} style={{ display: "grid", gap: 3, justifyItems: "center", alignContent: "end", height: "100%" }}>
-              <span style={{ ...numeric("chip", { fontSize: 15, color: V.text }) }}>{w.gap}</span>
-              <span className="fp-up" style={{ "--d": `${i * 0.06}s`, width: "100%", height: `${Math.max(3, (w.gap / maxGap) * 100)}px`, borderRadius: "4px 4px 0 0", background: V.gold, boxShadow: `0 0 10px ${V.gold}` }} />
-            </div>
-          ))}
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${since.length}, minmax(0, 1fr))`, gap: 5, marginTop: 4 }}>
-          {since.map(w => <span key={w.round} style={{ ...numeric("chip", { fontSize: 15, color: V.text }), textAlign: "center" }}>{w.round}</span>)}
-        </div>
-        <div style={{ ...body("body", { fontSize: 16, color: V.text }), marginTop: 6, textAlign: "center" }}>Race</div>
-      </Panel>
+      <LeadBars since={since} maxGap={maxGap} />
       {since.length > 1 && <Say>The lead was {since[0].gap} {since[0].gap === 1 ? "point" : "points"} after {place(since[0].name)}. After {place(since[since.length - 1].name)}, the lead is {since[since.length - 1].gap}.</Say>}
     </> },
     { key: "points", body: <>
