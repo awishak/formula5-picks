@@ -138,7 +138,7 @@ function YouAre({ row, place, total, above, below }) {
   if (!row) return null;
   return (
     <div style={{ ...card({ padding: 16, marginBottom: 20 }), ...edgeGlow(V.blue, 0.8) }}>
-      <div style={label({ color: V.blue, fontSize: 15, marginBottom: 12 })}>Your season so far</div>
+      <div style={label({ color: V.blue, fontSize: 15, marginBottom: 12 })}>Your season</div>
       {/* No face. The avatar is already on your row in the table below and in
           the header, and this box has four lines and a trophy case to fit. */}
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>

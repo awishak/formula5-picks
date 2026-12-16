@@ -109,7 +109,7 @@ function YourTeam({ row, season, place, avgRank, drivers }) {
   return (
     <div onClick={() => openTeam(row.id)} role="button" style={{ ...card({ padding: 16, marginBottom: 20 }),
       ...edgeGlow(V.blue, 0.8), cursor: "pointer" }}>
-      <div style={label({ color: V.blue, fontSize: 15, marginBottom: 12 })}>Your team&rsquo;s season so far</div>
+      <div style={label({ color: V.blue, fontSize: 15, marginBottom: 12 })}>Your team&rsquo;s season</div>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

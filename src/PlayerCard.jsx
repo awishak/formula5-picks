@@ -423,7 +423,7 @@ export function PlayerCardBody({ data, onClose, openPodiums = false, self = fals
           <tbody>
             {career.seasons.map(s => (
               <tr key={s.year} style={{ borderBottom: `1px solid ${V.border}` }}>
-                <td title={s.live ? "This season so far" : undefined}
+                <td title={s.live ? "This season" : undefined}
                     style={cell({ textAlign: "left", color: s.live ? V.blue : V.text })}>
                   {s.year}{s.shared ? "*" : ""}
                 </td>
