@@ -20,6 +20,7 @@ import VegasHome from "./VegasHome.jsx";
 import SchedulePage from "./SchedulePage.jsx";
 import LeaguePage from "./LeaguePage.jsx";
 import FinishPage from "./FinishPage.jsx";
+import { LAST_ROUND } from "./finishRange.js";
 import DeckChecker from "./SeasonDeck.jsx";
 import FinalPreview from "./FinalPreview.jsx";
 import ViewingAs from "./ViewingAs.jsx";
@@ -994,6 +995,7 @@ export default function App() {
   // what the gate keys off.
   const [weekRound, setWeekRound] = useState(null);
   const [weekSeen, setWeekSeen] = useState(false);
+  const [seasonSeen, setSeasonSeen] = useState(false);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [adminCode, setAdminCode] = useState("");
   const handleSelectName = (name) => { localStorage.setItem("f1_user", name); setCurrentUser(name); };
@@ -1203,8 +1205,20 @@ export default function App() {
   // new device shows it again.
   const weekKey = weekRound && currentUser
     ? `f5_week_seen_r${weekRound}${WEEK_SEEN_V[weekRound] || ""}_${currentUser}` : null;
+  // Once the last race is scored the season deck opens in place of the weekly
+  // one (Andrew, 2026-12-16: "i'm still getting the standard deck for a week.
+  // remove that deck! i want this deck instead"). Its own key, so a player who
+  // already watched the last weekly deck still gets it, once.
+  const seasonOn = weekRound != null && weekRound >= LAST_ROUND;
+  const seasonKey = seasonOn && currentUser ? `f5_season_deck_2026_${currentUser}` : null;
+  const showSeasonGate = seasonKey && !seasonSeen && !["weekly", "deckcheck", "admin"].includes(activePage) &&
+    (() => { try { return localStorage.getItem(seasonKey) !== "1"; } catch (e) { return true; } })();
+  if (showSeasonGate) return (
+    <DeckChecker plain currentUser={currentUser}
+      onExit={() => { try { localStorage.setItem(seasonKey, "1"); } catch (e) {} setSeasonSeen(true); }} />
+  );
   const showWeekGate =
-    activePage !== "weekly" && weekKey && !weekSeen &&
+    !seasonOn && activePage !== "weekly" && weekKey && !weekSeen &&
     (() => { try { return localStorage.getItem(weekKey) !== "1"; } catch (e) { return true; } })();
 
   // The gate returns the deck rather than laying it over the app. A fixed

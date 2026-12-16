@@ -1529,7 +1529,7 @@ function buildCards(ctx, me) {
     // luck to everyone else next year! and thanks for playing"). The words are
     // in body type, not the heavy display face.
     const tc = C[0], sd = S[0], tcP = tc ? facesOf(tc).filter(q => q.id !== champ.id) : [], other = sd ? facesOf(sd).filter(q => q.id !== champ.id) : [];
-    const cf2 = firstOf(champ.name), yr = new Date().getFullYear();
+    const cf2 = firstOf(champ.name), yr = 2026;
     const soft = (t, fs = 20) => ({ el: <div style={{ ...body("body", { fontSize: fs, color: V.text, fontWeight: 500 }), lineHeight: 1.35, textAlign: "center" }}>{t}</div> });
     // Each face has its name on it and its badge beside it, on two lines
     // ("put their badges next to them, not below. two line badge"), and the
@@ -1640,7 +1640,7 @@ function SeasonComment({ me }) {
     const message = text.trim(); if (!message) return;
     setState("sending"); setErr(null);
     try {
-      const { data, error } = await supabase.from("season_comments").insert({ player_id: me.id || null, player_name: me.name, season: new Date().getFullYear(), message }).select();
+      const { data, error } = await supabase.from("season_comments").insert({ player_id: me.id || null, player_name: me.name, season: 2026, message }).select();
       if (error) throw error;
       if (!data || !data.length) throw new Error("nothing was written");
       setState("sent"); setText("");
@@ -2021,7 +2021,7 @@ function MoveMarks({ kind, into, marks, mark, pill }) {
   );
 }
 // The player's deck one card at a time, each handed to the next by its move.
-function Play({ deck: all, me, team, marks, mark, pill, slot }) {
+function Play({ deck: all, me, team, marks, mark, pill, slot, plain = false, onExit }) {
   // Andrew's video is the first page, over the lights, and the race starts
   // from there (2026-12-16: "my video should be on the first page ahead of
   // starting the race"). The cards that follow are the deck without it.
@@ -2053,7 +2053,7 @@ function Play({ deck: all, me, team, marks, mark, pill, slot }) {
   const kinds = kindsFor(deck);
   const c = deck[idx], next = deck[idx + 1], kind = next ? kinds[idx + 1] : null;
   const pin = idx >= 0;
-  const panel = (
+  const panel = plain ? null : (
     <>
       {idx >= 0 && <div><span style={chip(V.pink)}>{`Card ${idx + 1} of ${deck.length}: ${c.name}`}</span></div>}
       {kind && <MoveMarks kind={kind} into={next.name} marks={marks} mark={mark} pill={pill} />}
@@ -2065,9 +2065,9 @@ function Play({ deck: all, me, team, marks, mark, pill, slot }) {
       {idx >= 0 && <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>
         {deck.map((x, i) => <span key={x.id} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= idx ? V.gold : V.border2, boxShadow: i === idx ? `0 0 8px ${V.gold}` : "none" }} />)}
       </div>}
-      <div style={pin ? { minHeight: "calc(100dvh - 202px - env(safe-area-inset-bottom))" } : undefined}>
+      <div style={pin ? { minHeight: plain ? "calc(100dvh - 140px - env(safe-area-inset-bottom))" : "calc(100dvh - 202px - env(safe-area-inset-bottom))" } : undefined}>
       <Stage ph={ph} k={idx} drag={drag} lift={lift} handlers={kind === "left" && !ph ? dragFns(onCard, "left", () => go("left"), setDrag, false, false) : null}>
-        {c ? c.body : opener ? <div style={{ "--clip-tall": "max(260px, calc(100dvh - 250px))" }}>{opener.body}</div> : (
+        {c ? c.body : opener ? <div style={{ "--clip-tall": plain ? "max(260px, calc(100dvh - 170px))" : "max(260px, calc(100dvh - 250px))" }}>{opener.body}</div> : (
           <div style={{ ...card({ padding: "30px 14px" }), display: "grid", justifyItems: "center", gap: 14, textAlign: "center" }}>
             <Face src={me.photo} name={me.name} size={148} ring={V.green} glow />
             <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(V.gold, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{me.name}</div>
@@ -2079,11 +2079,12 @@ function Play({ deck: all, me, team, marks, mark, pill, slot }) {
           (Andrew, 2026-12-16: "make it muted, no border, on the left side next
           to next"). One card back, and from the first card to the video page. */}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(64px, 1fr) auto minmax(64px, 1fr)", alignItems: "center", gap: 6,
-        ...(pin ? { position: "sticky", bottom: "calc(61px + max(9px, env(safe-area-inset-bottom)))", zIndex: 20, alignSelf: "end", minHeight: 84, margin: "0 -8px", padding: "0 8px", background: `${V.bg}f2`, backdropFilter: "blur(8px)", borderTop: `1px solid ${V.border}` } : {}) }}>
+        ...(pin ? { position: "sticky", bottom: plain ? 0 : "calc(61px + max(9px, env(safe-area-inset-bottom)))", zIndex: 20, alignSelf: "end", minHeight: 84, margin: "0 -8px", padding: plain ? "0 8px env(safe-area-inset-bottom)" : "0 8px", background: `${V.bg}f2`, backdropFilter: "blur(8px)", borderTop: `1px solid ${V.border}` } : {}) }}>
         {idx >= 0 ? <button onClick={() => { if (!ph) { setIdx(i => i - 1); setDrag(null); setLift(false); } }} disabled={!!ph} aria-label="Back to the card before this one"
           style={{ ...BTN, ...body("body", { fontSize: 16, color: V.text }), opacity: 0.6, justifySelf: "end", minHeight: 44, padding: "10px 12px" }}>Back</button> : <span />}
-        {kind ? <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={pre => go(kind, pre)} onDrag={setDrag} onHold={setLift} /> : <span />}
-        <span />
+        {kind ? <Go key={idx} kind={kind} me={me} team={team} busy={!!ph} onGo={pre => go(kind, pre)} onDrag={setDrag} onHold={setLift} />
+          : plain && idx >= 0 ? <button onClick={onExit} style={{ ...BTN, ...display("chip", { fontSize: 16, color: V.bg }), background: V.text, borderRadius: 999, padding: "12px 30px" }}>Done</button> : <span />}
+        {plain ? <button onClick={onExit} aria-label="Close the deck" style={{ ...BTN, ...body("body", { fontSize: 16, color: V.text }), opacity: 0.6, justifySelf: "start", minHeight: 44, padding: "10px 12px" }}>Close</button> : <span />}
       </div>
       {wide && slot ? createPortal(panel, slot) : panel}
     </div>
@@ -2110,6 +2111,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 16", "This deck is now what a player gets when they open the app, in place of the weekly deck for the last race. It opens once a person, with Close beside Next and Done on the last card."],
   ["Dec 16", "Next sits in one place on every card: a bar pinned to the bottom of the screen, with Back beside it, and each card opens from its top. Where two helmets overlap, the front photo's black ground no longer covers the helmet behind."],
   ["Dec 16", "The last card adds the Second Division champions, El Camino Rapido: their car, Harold and Paul with their names, and a Second Division Champions badge beside them, with Paul's line under it. P2 and P3 stand under the champion as two smaller faces with their places on their name badges."],
   ["Dec 16", "Every hero face carries its name in a badge joined to the face: the last card, the teammate card, the rival card, and the top 12, where the badge is the place and the name and the #1 moved to the top corner. On the last card the champion badges sit beside the faces on two lines, the sentence is two plain lines (Let's celebrate Harold! And East Bay Racing, the 2026 champs!), and the line about Harold's song beside Andrew's face is off."],
@@ -2185,7 +2187,8 @@ const UPDATES = [
 const MARKS = [["all", "All", V.green], ["relevant", "Relevant to player", V.blue], ["no", "No", V.pink]];
 const readMarks = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } };
 
-export default function DeckChecker({ currentUser }) {
+function Leave({ onExit }) { useEffect(() => { if (onExit) onExit(); }, []); return null; }
+export default function DeckChecker({ currentUser, plain = false, onExit }) {
   const [state, setState] = useState({ loading: true });
   const [who, setWho] = useState(() => new URLSearchParams(window.location.search).get("player") || currentUser || "");
   const [marks, setMarks] = useState(readMarks);
@@ -2279,6 +2282,20 @@ export default function DeckChecker({ currentUser }) {
   if (state.loading) return wrap(<Loading rows={6} />);
   if (state.error || !ctx) return wrap(<p style={body("body", { color: V.text })}>This page did not load.</p>);
 
+  if (plain) {
+    // Somebody who is not in the table has no deck to read.
+    const mine = ctx.playerRows.find(r => r.name === currentUser);
+    if (!mine) return <Leave onExit={onExit} />;
+    const mineDeck = buildCards(ctx, mine).filter(c => c.rec === "all" || (c.rec === "relevant" && c.gets)).sort((a, b) => storyAt(a) - storyAt(b));
+    return (
+      <div style={{ background: V.bg, minHeight: "100vh", color: V.text }}>
+        <style>{`@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Encode+Sans+Semi+Condensed:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap');${VEGAS_CSS}${FINISH_CSS}${PLOT_CSS}${GO_CSS}${SHELL_CSS}`}</style>
+        <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 16px" }}>
+          <Play key={mine.id} plain onExit={onExit} deck={mineDeck} me={mine} team={ctx.season.find(r => r.id === mine.teamId) || null} marks={{}} mark={() => {}} pill={() => ({})} slot={null} />
+        </div>
+      </div>
+    );
+  }
   const me = ctx.playerRows.find(r => r.name === who) || ctx.playerRows[0];
   const cards = buildCards(ctx, me);
   const pickOf = c => (marks[c.id] && marks[c.id].pick) || "";
