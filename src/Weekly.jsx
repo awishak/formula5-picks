@@ -17,6 +17,7 @@
 // really good, pink is bad. Green and pink are 1.6 apart under deuteranopia, so
 // they never encode the two halves of the same comparison. Wins and losses are
 // blue against pink, and amber marks you.
+import { SecondsLeft, secondsLeft, PlayVideo } from "./ChampionCard.jsx";
 import { useState, useEffect, useMemo, useRef, Fragment } from "react";
 import { supabase, selectAll } from "./supabaseClient";
 import { buildWeekly, PIT_FLOOR, PIT_CEIL } from "./weekly.js";
@@ -2597,6 +2598,7 @@ function SoundButton({ on, onToggle }) {
 function CardVideo({ d, video }) {
   const { clip, ref, soundOn, pauseTheme } = video;
   const [playing, setPlaying] = useState(false);
+  const [left, setLeft] = useState(null);
   // The element comes back on a return visit, so it takes the pill's setting
   // rather than the markup's.
   useEffect(() => { if (ref.current) ref.current.muted = !soundOn; }, [ref, soundOn]);
@@ -2631,20 +2633,15 @@ function CardVideo({ d, video }) {
           onClick={toggle}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onEnded={() => { setPlaying(false); if (ref.current) ref.current.currentTime = 0; }}
+          onTimeUpdate={e => setLeft(secondsLeft(e.currentTarget))} onPlaying={e => setLeft(secondsLeft(e.currentTarget))} onDurationChange={e => { if (!e.currentTarget.paused) setLeft(secondsLeft(e.currentTarget)); }}
+          onEnded={() => { setPlaying(false); setLeft(null); if (ref.current) ref.current.currentTime = 0; }}
           style={{ display: "block", width: "100%", height: "100%", objectFit: "cover",
             cursor: "pointer" }} />
+        <SecondsLeft left={left} />
         {!playing && (
           <button onClick={play} aria-label="Play the video" style={{
-            position: "absolute", inset: 0, margin: "auto", width: 92, height: 92,
-            borderRadius: 999, border: "none", cursor: "pointer",
-            background: V.blue, boxShadow: `0 0 28px ${V.blue}aa`,
-            display: "grid", placeItems: "center",
-          }}>
-            <svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5.2v13.6L19 12z" fill={V.bg} />
-            </svg>
-          </button>
+            position: "absolute", inset: 0, background: "none", border: "none", padding: 0, cursor: "pointer", font: "inherit",
+          }}><PlayVideo color={V.blue} /></button>
         )}
       </div>
     </>
