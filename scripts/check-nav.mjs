@@ -30,6 +30,8 @@ const WALKS = [
   { gate: true, taps: ["SKIP", "CONTINUE WITHOUT THE SONG?"] },
   { gate: true, taps: ["SKIP", "CONTINUE WITHOUT THE SONG?", "PLAYERS"] },
   { gate: true, taps: ["SKIP", "CONTINUE WITHOUT THE SONG?", "PLAYERS", "TEAMS", "HOME"] },
+  // Into the season deck by the lights, so a card (and its star) renders, then out by Skip.
+  { gate: true, taps: ["LIGHTS", "SKIP", "PLAYERS"] },
   // Out of the deck by its own button, which lands on the new home.
   // Round 14 opens on a video with a NEXT, so that tap is optional: a trailing
   // ? taps the button only if it is there. Then card 1 offers the music instead
@@ -66,7 +68,9 @@ const tap=()=>{
   const d=f.contentDocument;
   const optional=steps[i].endsWith("?");
   const want=optional?steps[i].slice(0,-1):steps[i];
-  const b=[...d.querySelectorAll("button")].find(x=>new RegExp(want,"i").test(x.textContent));
+  const bs=[...d.querySelectorAll("button")], re=new RegExp(want,"i");
+  // By its words first; a button drawn as a picture (the lights) is found by its aria-label.
+  const b=bs.find(x=>re.test(x.textContent))||bs.find(x=>re.test(x.getAttribute("aria-label")||""));
   if(b) b.click(); else if(!optional) console.log("NOTFOUND "+want);
   i++; setTimeout(tap,b||!optional?2200:0);
 };

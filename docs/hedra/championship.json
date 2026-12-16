@@ -1,0 +1,1484 @@
+{
+  "division": "championship",
+  "weeks": 12,
+  "cars": [
+    {
+      "team": "East Bay Racing",
+      "short": "East Bay",
+      "code": "EBR",
+      "color": "#33994d",
+      "finalPlace": 1,
+      "finalPoints": 154
+    },
+    {
+      "team": "TNT Roku F5 Team",
+      "short": "TNT Roku",
+      "code": "TNT",
+      "color": "#855cff",
+      "finalPlace": 2,
+      "finalPoints": 141
+    },
+    {
+      "team": "Cal Aggie Racing",
+      "short": "Cal Aggie",
+      "code": "CAR",
+      "color": "#66cccc",
+      "finalPlace": 3,
+      "finalPoints": 141
+    },
+    {
+      "team": "Meatballs",
+      "short": "Meatballs",
+      "code": "MEA",
+      "color": "#e6734c",
+      "finalPlace": 4,
+      "finalPoints": 117
+    },
+    {
+      "team": "Cougar Autosport",
+      "short": "Cougar",
+      "code": "COU",
+      "color": "#cc6600",
+      "finalPlace": 5,
+      "finalPoints": 108
+    },
+    {
+      "team": "XLIX Racing Team",
+      "short": "XLIX Racing",
+      "code": "XRT",
+      "color": "#ffcc33",
+      "finalPlace": 6,
+      "finalPoints": 94
+    },
+    {
+      "team": "Drivetex",
+      "short": "Drivetex",
+      "code": "TEX",
+      "color": "#99e6ff",
+      "finalPlace": 7,
+      "finalPoints": 93
+    },
+    {
+      "team": "Juicero Silicon Valley",
+      "short": "Juicero SV",
+      "code": "JSV",
+      "color": "#0075eb",
+      "finalPlace": 8,
+      "finalPoints": 86
+    },
+    {
+      "team": "Peloton Aubergine",
+      "short": "Peloton",
+      "code": "PEL",
+      "color": "#b399ff",
+      "finalPlace": 9,
+      "finalPoints": 85
+    },
+    {
+      "team": "HomeworkTubes.Com",
+      "short": "HomeworkTubes",
+      "code": "HWT",
+      "color": "#1e7ad7",
+      "finalPlace": 10,
+      "finalPoints": 72
+    },
+    {
+      "team": "Cascadia Motorsport",
+      "short": "Cascadia",
+      "code": "CSC",
+      "color": "#19b2b3",
+      "finalPlace": 11,
+      "finalPoints": 64
+    },
+    {
+      "team": "Van City Corsa",
+      "short": "Van City",
+      "code": "VAN",
+      "color": "#3f7fc1",
+      "finalPlace": 12,
+      "finalPoints": 57
+    }
+  ],
+  "race": [
+    {
+      "week": 1,
+      "round": 12,
+      "race": "Round 12",
+      "order": [
+        {
+          "place": 1,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 25,
+          "behindLeader": 0,
+          "gained": 25,
+          "placeBefore": null
+        },
+        {
+          "place": 2,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 18,
+          "behindLeader": 7,
+          "gained": 18,
+          "placeBefore": null
+        },
+        {
+          "place": 3,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 15,
+          "behindLeader": 10,
+          "gained": 15,
+          "placeBefore": null
+        },
+        {
+          "place": 4,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 12,
+          "behindLeader": 13,
+          "gained": 12,
+          "placeBefore": null
+        },
+        {
+          "place": 5,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 10,
+          "behindLeader": 15,
+          "gained": 10,
+          "placeBefore": null
+        },
+        {
+          "place": 6,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 8,
+          "behindLeader": 17,
+          "gained": 8,
+          "placeBefore": null
+        },
+        {
+          "place": 7,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 6,
+          "behindLeader": 19,
+          "gained": 6,
+          "placeBefore": null
+        },
+        {
+          "place": 8,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 4,
+          "behindLeader": 21,
+          "gained": 4,
+          "placeBefore": null
+        },
+        {
+          "place": 9,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 2,
+          "behindLeader": 23,
+          "gained": 2,
+          "placeBefore": null
+        },
+        {
+          "place": 10,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 1,
+          "behindLeader": 24,
+          "gained": 1,
+          "placeBefore": null
+        },
+        {
+          "place": 11,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 0,
+          "behindLeader": 25,
+          "gained": 0,
+          "placeBefore": null
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 0,
+          "behindLeader": 25,
+          "gained": 0,
+          "placeBefore": null
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "round": 13,
+      "race": "Round 13",
+      "order": [
+        {
+          "place": 1,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 40,
+          "behindLeader": 0,
+          "gained": 15,
+          "placeBefore": 1
+        },
+        {
+          "place": 2,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 37,
+          "behindLeader": 3,
+          "gained": 25,
+          "placeBefore": 4
+        },
+        {
+          "place": 3,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 27,
+          "behindLeader": 13,
+          "gained": 12,
+          "placeBefore": 3
+        },
+        {
+          "place": 4,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 22,
+          "behindLeader": 18,
+          "gained": 4,
+          "placeBefore": 2
+        },
+        {
+          "place": 5,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 20,
+          "behindLeader": 20,
+          "gained": 10,
+          "placeBefore": 5
+        },
+        {
+          "place": 6,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 18,
+          "behindLeader": 22,
+          "gained": 18,
+          "placeBefore": 11
+        },
+        {
+          "place": 7,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 12,
+          "behindLeader": 28,
+          "gained": 6,
+          "placeBefore": 7
+        },
+        {
+          "place": 8,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 12,
+          "behindLeader": 28,
+          "gained": 8,
+          "placeBefore": 8
+        },
+        {
+          "place": 9,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 10,
+          "behindLeader": 30,
+          "gained": 2,
+          "placeBefore": 6
+        },
+        {
+          "place": 10,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 3,
+          "behindLeader": 37,
+          "gained": 1,
+          "placeBefore": 9
+        },
+        {
+          "place": 11,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 1,
+          "behindLeader": 39,
+          "gained": 0,
+          "placeBefore": 10
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 0,
+          "behindLeader": 40,
+          "gained": 0,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "round": 14,
+      "race": "Round 14",
+      "order": [
+        {
+          "place": 1,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 55,
+          "behindLeader": 0,
+          "gained": 15,
+          "placeBefore": 1
+        },
+        {
+          "place": 2,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 55,
+          "behindLeader": 0,
+          "gained": 18,
+          "placeBefore": 2
+        },
+        {
+          "place": 3,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 37,
+          "behindLeader": 18,
+          "gained": 25,
+          "placeBefore": 8
+        },
+        {
+          "place": 4,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 33,
+          "behindLeader": 22,
+          "gained": 6,
+          "placeBefore": 3
+        },
+        {
+          "place": 5,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 28,
+          "behindLeader": 27,
+          "gained": 8,
+          "placeBefore": 5
+        },
+        {
+          "place": 6,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 28,
+          "behindLeader": 27,
+          "gained": 10,
+          "placeBefore": 6
+        },
+        {
+          "place": 7,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 24,
+          "behindLeader": 31,
+          "gained": 2,
+          "placeBefore": 4
+        },
+        {
+          "place": 8,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 13,
+          "behindLeader": 42,
+          "gained": 12,
+          "placeBefore": 11
+        },
+        {
+          "place": 9,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 12,
+          "behindLeader": 43,
+          "gained": 0,
+          "placeBefore": 7
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 10,
+          "behindLeader": 45,
+          "gained": 0,
+          "placeBefore": 9
+        },
+        {
+          "place": 11,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 7,
+          "behindLeader": 48,
+          "gained": 4,
+          "placeBefore": 10
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 1,
+          "behindLeader": 54,
+          "gained": 1,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "round": 15,
+      "race": "Round 15",
+      "order": [
+        {
+          "place": 1,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 70,
+          "behindLeader": 0,
+          "gained": 15,
+          "placeBefore": 2
+        },
+        {
+          "place": 2,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 63,
+          "behindLeader": 7,
+          "gained": 8,
+          "placeBefore": 1
+        },
+        {
+          "place": 3,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 49,
+          "behindLeader": 21,
+          "gained": 12,
+          "placeBefore": 3
+        },
+        {
+          "place": 4,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 46,
+          "behindLeader": 24,
+          "gained": 18,
+          "placeBefore": 6
+        },
+        {
+          "place": 5,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 37,
+          "behindLeader": 33,
+          "gained": 25,
+          "placeBefore": 9
+        },
+        {
+          "place": 6,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 37,
+          "behindLeader": 33,
+          "gained": 4,
+          "placeBefore": 4
+        },
+        {
+          "place": 7,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 30,
+          "behindLeader": 40,
+          "gained": 2,
+          "placeBefore": 5
+        },
+        {
+          "place": 8,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 25,
+          "behindLeader": 45,
+          "gained": 1,
+          "placeBefore": 7
+        },
+        {
+          "place": 9,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 19,
+          "behindLeader": 51,
+          "gained": 6,
+          "placeBefore": 8
+        },
+        {
+          "place": 10,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 17,
+          "behindLeader": 53,
+          "gained": 10,
+          "placeBefore": 11
+        },
+        {
+          "place": 11,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 10,
+          "behindLeader": 60,
+          "gained": 0,
+          "placeBefore": 10
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 1,
+          "behindLeader": 69,
+          "gained": 0,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "round": 16,
+      "race": "Round 16",
+      "order": [
+        {
+          "place": 1,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 88,
+          "behindLeader": 0,
+          "gained": 18,
+          "placeBefore": 1
+        },
+        {
+          "place": 2,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 75,
+          "behindLeader": 13,
+          "gained": 12,
+          "placeBefore": 2
+        },
+        {
+          "place": 3,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 52,
+          "behindLeader": 36,
+          "gained": 15,
+          "placeBefore": 6
+        },
+        {
+          "place": 4,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 50,
+          "behindLeader": 38,
+          "gained": 1,
+          "placeBefore": 3
+        },
+        {
+          "place": 5,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 47,
+          "behindLeader": 41,
+          "gained": 10,
+          "placeBefore": 5
+        },
+        {
+          "place": 6,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 46,
+          "behindLeader": 42,
+          "gained": 0,
+          "placeBefore": 4
+        },
+        {
+          "place": 7,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 42,
+          "behindLeader": 46,
+          "gained": 25,
+          "placeBefore": 10
+        },
+        {
+          "place": 8,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 34,
+          "behindLeader": 54,
+          "gained": 4,
+          "placeBefore": 7
+        },
+        {
+          "place": 9,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 25,
+          "behindLeader": 63,
+          "gained": 6,
+          "placeBefore": 9
+        },
+        {
+          "place": 10,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 25,
+          "behindLeader": 63,
+          "gained": 0,
+          "placeBefore": 8
+        },
+        {
+          "place": 11,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 18,
+          "behindLeader": 70,
+          "gained": 8,
+          "placeBefore": 11
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 3,
+          "behindLeader": 85,
+          "gained": 2,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "round": 17,
+      "race": "Round 17",
+      "order": [
+        {
+          "place": 1,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 100,
+          "behindLeader": 0,
+          "gained": 25,
+          "placeBefore": 2
+        },
+        {
+          "place": 2,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 90,
+          "behindLeader": 10,
+          "gained": 2,
+          "placeBefore": 1
+        },
+        {
+          "place": 3,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 62,
+          "behindLeader": 38,
+          "gained": 10,
+          "placeBefore": 3
+        },
+        {
+          "place": 4,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 53,
+          "behindLeader": 47,
+          "gained": 6,
+          "placeBefore": 5
+        },
+        {
+          "place": 5,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 51,
+          "behindLeader": 49,
+          "gained": 1,
+          "placeBefore": 4
+        },
+        {
+          "place": 6,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 49,
+          "behindLeader": 51,
+          "gained": 15,
+          "placeBefore": 8
+        },
+        {
+          "place": 7,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 46,
+          "behindLeader": 54,
+          "gained": 0,
+          "placeBefore": 6
+        },
+        {
+          "place": 8,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 42,
+          "behindLeader": 58,
+          "gained": 0,
+          "placeBefore": 7
+        },
+        {
+          "place": 9,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 37,
+          "behindLeader": 63,
+          "gained": 12,
+          "placeBefore": 9
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 36,
+          "behindLeader": 64,
+          "gained": 18,
+          "placeBefore": 11
+        },
+        {
+          "place": 11,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 29,
+          "behindLeader": 71,
+          "gained": 4,
+          "placeBefore": 10
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 11,
+          "behindLeader": 89,
+          "gained": 8,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 7,
+      "round": 18,
+      "race": "Round 18",
+      "order": [
+        {
+          "place": 1,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 106,
+          "behindLeader": 0,
+          "gained": 6,
+          "placeBefore": 1
+        },
+        {
+          "place": 2,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 105,
+          "behindLeader": 1,
+          "gained": 15,
+          "placeBefore": 2
+        },
+        {
+          "place": 3,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 72,
+          "behindLeader": 34,
+          "gained": 10,
+          "placeBefore": 3
+        },
+        {
+          "place": 4,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 67,
+          "behindLeader": 39,
+          "gained": 25,
+          "placeBefore": 8
+        },
+        {
+          "place": 5,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 55,
+          "behindLeader": 51,
+          "gained": 2,
+          "placeBefore": 4
+        },
+        {
+          "place": 6,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 54,
+          "behindLeader": 52,
+          "gained": 18,
+          "placeBefore": 10
+        },
+        {
+          "place": 7,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 51,
+          "behindLeader": 55,
+          "gained": 0,
+          "placeBefore": 5
+        },
+        {
+          "place": 8,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 49,
+          "behindLeader": 57,
+          "gained": 0,
+          "placeBefore": 6
+        },
+        {
+          "place": 9,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 47,
+          "behindLeader": 59,
+          "gained": 1,
+          "placeBefore": 7
+        },
+        {
+          "place": 10,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 45,
+          "behindLeader": 61,
+          "gained": 8,
+          "placeBefore": 9
+        },
+        {
+          "place": 11,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 41,
+          "behindLeader": 65,
+          "gained": 12,
+          "placeBefore": 11
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 15,
+          "behindLeader": 91,
+          "gained": 4,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "round": 19,
+      "race": "Round 19",
+      "order": [
+        {
+          "place": 1,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 113,
+          "behindLeader": 0,
+          "gained": 8,
+          "placeBefore": 2
+        },
+        {
+          "place": 2,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 110,
+          "behindLeader": 3,
+          "gained": 4,
+          "placeBefore": 1
+        },
+        {
+          "place": 3,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 78,
+          "behindLeader": 35,
+          "gained": 6,
+          "placeBefore": 3
+        },
+        {
+          "place": 4,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 69,
+          "behindLeader": 44,
+          "gained": 18,
+          "placeBefore": 7
+        },
+        {
+          "place": 5,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 69,
+          "behindLeader": 44,
+          "gained": 2,
+          "placeBefore": 4
+        },
+        {
+          "place": 6,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 66,
+          "behindLeader": 47,
+          "gained": 25,
+          "placeBefore": 11
+        },
+        {
+          "place": 7,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 62,
+          "behindLeader": 51,
+          "gained": 15,
+          "placeBefore": 9
+        },
+        {
+          "place": 8,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 61,
+          "behindLeader": 52,
+          "gained": 12,
+          "placeBefore": 8
+        },
+        {
+          "place": 9,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 55,
+          "behindLeader": 58,
+          "gained": 0,
+          "placeBefore": 5
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 54,
+          "behindLeader": 59,
+          "gained": 0,
+          "placeBefore": 6
+        },
+        {
+          "place": 11,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 46,
+          "behindLeader": 67,
+          "gained": 1,
+          "placeBefore": 10
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 25,
+          "behindLeader": 88,
+          "gained": 10,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 9,
+      "round": 20,
+      "race": "Round 20",
+      "order": [
+        {
+          "place": 1,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 128,
+          "behindLeader": 0,
+          "gained": 15,
+          "placeBefore": 1
+        },
+        {
+          "place": 2,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 118,
+          "behindLeader": 10,
+          "gained": 8,
+          "placeBefore": 2
+        },
+        {
+          "place": 3,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 91,
+          "behindLeader": 37,
+          "gained": 25,
+          "placeBefore": 6
+        },
+        {
+          "place": 4,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 78,
+          "behindLeader": 50,
+          "gained": 0,
+          "placeBefore": 3
+        },
+        {
+          "place": 5,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 73,
+          "behindLeader": 55,
+          "gained": 18,
+          "placeBefore": 9
+        },
+        {
+          "place": 6,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 73,
+          "behindLeader": 55,
+          "gained": 4,
+          "placeBefore": 4
+        },
+        {
+          "place": 7,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 72,
+          "behindLeader": 56,
+          "gained": 10,
+          "placeBefore": 7
+        },
+        {
+          "place": 8,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 70,
+          "behindLeader": 58,
+          "gained": 1,
+          "placeBefore": 5
+        },
+        {
+          "place": 9,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 67,
+          "behindLeader": 61,
+          "gained": 6,
+          "placeBefore": 8
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 56,
+          "behindLeader": 72,
+          "gained": 2,
+          "placeBefore": 10
+        },
+        {
+          "place": 11,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 46,
+          "behindLeader": 82,
+          "gained": 0,
+          "placeBefore": 11
+        },
+        {
+          "place": 12,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 37,
+          "behindLeader": 91,
+          "gained": 12,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 10,
+      "round": 21,
+      "race": "Round 21",
+      "order": [
+        {
+          "place": 1,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 136,
+          "behindLeader": 0,
+          "gained": 8,
+          "placeBefore": 1
+        },
+        {
+          "place": 2,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 128,
+          "behindLeader": 8,
+          "gained": 10,
+          "placeBefore": 2
+        },
+        {
+          "place": 3,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 116,
+          "behindLeader": 20,
+          "gained": 25,
+          "placeBefore": 3
+        },
+        {
+          "place": 4,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 96,
+          "behindLeader": 40,
+          "gained": 18,
+          "placeBefore": 4
+        },
+        {
+          "place": 5,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 77,
+          "behindLeader": 59,
+          "gained": 4,
+          "placeBefore": 5
+        },
+        {
+          "place": 6,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 74,
+          "behindLeader": 62,
+          "gained": 2,
+          "placeBefore": 7
+        },
+        {
+          "place": 7,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 73,
+          "behindLeader": 63,
+          "gained": 6,
+          "placeBefore": 9
+        },
+        {
+          "place": 8,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 73,
+          "behindLeader": 63,
+          "gained": 0,
+          "placeBefore": 6
+        },
+        {
+          "place": 9,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 71,
+          "behindLeader": 65,
+          "gained": 1,
+          "placeBefore": 8
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 68,
+          "behindLeader": 68,
+          "gained": 12,
+          "placeBefore": 10
+        },
+        {
+          "place": 11,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 52,
+          "behindLeader": 84,
+          "gained": 15,
+          "placeBefore": 12
+        },
+        {
+          "place": 12,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 46,
+          "behindLeader": 90,
+          "gained": 0,
+          "placeBefore": 11
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "round": 22,
+      "race": "Round 22",
+      "order": [
+        {
+          "place": 1,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 141,
+          "behindLeader": 0,
+          "gained": 25,
+          "placeBefore": 3
+        },
+        {
+          "place": 2,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 140,
+          "behindLeader": 1,
+          "gained": 4,
+          "placeBefore": 1
+        },
+        {
+          "place": 3,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 136,
+          "behindLeader": 5,
+          "gained": 8,
+          "placeBefore": 2
+        },
+        {
+          "place": 4,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 102,
+          "behindLeader": 39,
+          "gained": 6,
+          "placeBefore": 4
+        },
+        {
+          "place": 5,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 91,
+          "behindLeader": 50,
+          "gained": 18,
+          "placeBefore": 7
+        },
+        {
+          "place": 6,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 86,
+          "behindLeader": 55,
+          "gained": 15,
+          "placeBefore": 9
+        },
+        {
+          "place": 7,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 86,
+          "behindLeader": 55,
+          "gained": 12,
+          "placeBefore": 6
+        },
+        {
+          "place": 8,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 83,
+          "behindLeader": 58,
+          "gained": 10,
+          "placeBefore": 8
+        },
+        {
+          "place": 9,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 79,
+          "behindLeader": 62,
+          "gained": 2,
+          "placeBefore": 5
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 68,
+          "behindLeader": 73,
+          "gained": 0,
+          "placeBefore": 10
+        },
+        {
+          "place": 11,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 52,
+          "behindLeader": 89,
+          "gained": 0,
+          "placeBefore": 11
+        },
+        {
+          "place": 12,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 47,
+          "behindLeader": 94,
+          "gained": 1,
+          "placeBefore": 12
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "round": 23,
+      "race": "Round 23",
+      "order": [
+        {
+          "place": 1,
+          "team": "East Bay Racing",
+          "code": "EBR",
+          "points": 154,
+          "behindLeader": 0,
+          "gained": 18,
+          "placeBefore": 3
+        },
+        {
+          "place": 2,
+          "team": "TNT Roku F5 Team",
+          "code": "TNT",
+          "points": 141,
+          "behindLeader": 13,
+          "gained": 0,
+          "placeBefore": 1
+        },
+        {
+          "place": 3,
+          "team": "Cal Aggie Racing",
+          "code": "CAR",
+          "points": 141,
+          "behindLeader": 13,
+          "gained": 1,
+          "placeBefore": 2
+        },
+        {
+          "place": 4,
+          "team": "Meatballs",
+          "code": "MEA",
+          "points": 117,
+          "behindLeader": 37,
+          "gained": 15,
+          "placeBefore": 4
+        },
+        {
+          "place": 5,
+          "team": "Cougar Autosport",
+          "code": "COU",
+          "points": 108,
+          "behindLeader": 46,
+          "gained": 25,
+          "placeBefore": 8
+        },
+        {
+          "place": 6,
+          "team": "XLIX Racing Team",
+          "code": "XRT",
+          "points": 94,
+          "behindLeader": 60,
+          "gained": 8,
+          "placeBefore": 7
+        },
+        {
+          "place": 7,
+          "team": "Drivetex",
+          "code": "TEX",
+          "points": 93,
+          "behindLeader": 61,
+          "gained": 2,
+          "placeBefore": 5
+        },
+        {
+          "place": 8,
+          "team": "Juicero Silicon Valley",
+          "code": "JSV",
+          "points": 86,
+          "behindLeader": 68,
+          "gained": 0,
+          "placeBefore": 6
+        },
+        {
+          "place": 9,
+          "team": "Peloton Aubergine",
+          "code": "PEL",
+          "points": 85,
+          "behindLeader": 69,
+          "gained": 6,
+          "placeBefore": 9
+        },
+        {
+          "place": 10,
+          "team": "HomeworkTubes.Com",
+          "code": "HWT",
+          "points": 72,
+          "behindLeader": 82,
+          "gained": 4,
+          "placeBefore": 10
+        },
+        {
+          "place": 11,
+          "team": "Cascadia Motorsport",
+          "code": "CSC",
+          "points": 64,
+          "behindLeader": 90,
+          "gained": 12,
+          "placeBefore": 11
+        },
+        {
+          "place": 12,
+          "team": "Van City Corsa",
+          "code": "VAN",
+          "points": 57,
+          "behindLeader": 97,
+          "gained": 10,
+          "placeBefore": 12
+        }
+      ]
+    }
+  ]
+}

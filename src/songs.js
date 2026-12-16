@@ -29,11 +29,14 @@ export const SONGS = [
     // Themed Racing Helmet.png" in the project root. No line and no review:
     // the words are his to write.
     key: "harold",
-    src: "/harold-at-the-hut.mp3",
+    // Turned down "by a notch" on 2026-12-16 (Andrew), in the file itself
+    // because an iPhone ignores audio.volume: the mp3 at three quarters, as
+    // AAC, made with afconvert and scripts/quieter.py. The mp3 is the original.
+    src: "/harold-at-the-hut.m4a",
     name: "Harold at the Hut",
     date: "2026-12-06",
     line: "",
-    file: "harold-at-the-hut.mp3",
+    file: "harold-at-the-hut.m4a",
     cover: "/harold-at-the-hut.jpg",
   },
   {

@@ -19,7 +19,7 @@ export const CHAMPION = {
   src: "/harold-champion.mp4",
   // Two seconds in, his face in the helmet, 960px wide.
   poster: "/harold-champion.jpg",
-  song: "/harold-at-the-hut.mp3",
+  song: "/harold-at-the-hut.m4a",
   songFrom: 45,
 };
 

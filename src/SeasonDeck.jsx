@@ -1548,14 +1548,21 @@ function buildCards(ctx, me) {
       playerRows.length > 2 ? wide(<Heroes people={[1, 2].map(k => ({ ...playerRows[k], tag: `P${k + 1} ${firstOf(playerRows[k].name)}` }))} size={88} even />) : null,
       tc ? soft(`And ${tc.name}, the ${yr} champs!`, 22) : null,
       tc ? show(<Car t={tc} w={236} drive />) : null,
-      tc && tcP.length ? beside(<Heroes people={tcP} size={108} even />, "World Team", "Champions") : null,
-      soft("You all get a free meal at the Hut with the commissioner."),
+      // Their video stands where their two faces were, the badge under it.
+      tc && tcP.length ? wide(<TeamChampsClip />) : null,
+      tc && tcP.length ? { el: <FoilTag size={15}>World Team Champions</FoilTag> } : null,
+      // The team champions eat at Nations, not the Hut (Andrew, 2026-12-16:
+      // "change the hut reference on the deck for zack adn joe. they are going
+      // to nations"). The split into two sentences is Claude's wording of his
+      // one; the champion's meal is still the Hut.
+      soft(`${cf2} gets a free meal at the Hut with the commissioner.${tcP.length ? ` ${tcP.map(q => firstOf(q.name)).join(" and ")} get one at Nations.` : ""}`),
       // The Second Division champions with their car and both players ("put
       // second division champions with the car and harold and paul"). Paul's
       // helmet is here, so his line sits right under it.
       sd ? soft(`And ${sd.name}!`, 22) : null,
       sd ? show(<Car t={sd} w={220} drive />) : null,
       sd ? beside(<Heroes people={facesOf(sd)} size={96} even />, "Second Division", "Champions") : null,
+      sd && other.length ? wide(<TeamChampsClip clip={PAUL_CLIP} />) : null,
       sd && other.length ? soft(`(Okay ${firstOf(other[0].name)}, you're invited to the Hut too, but only because of your helmet.)`, 18) : null,
       show(<SongBox />),
       wide(<SeasonComment me={me} />),
@@ -1580,6 +1587,24 @@ function buildCards(ctx, me) {
 // 1080 by 1920); the mp4 is `avconvert -p Preset960x540` of it and the still
 // is its first frame.
 const INTRO = { src: "/andrew-thanks.mp4", poster: "/andrew-thanks.jpg" };
+// The team champions' video, in place of their two faces on the last card
+// (Andrew, 2026-12-16: "i added a video of joe and zack. use it to replace the
+// avatars of them on the winning page"). His file, "Racing Champions Victory
+// Message.mp4" at the top of the repo (10 seconds, 1280 by 720), taken to
+// 960 by 540 with avconvert; the still is its first frame. The song that was
+// playing stops for the video and comes back when it ends.
+const TEAM_CHAMPS = { src: "/team-champions.mp4", poster: "/team-champions.jpg" };
+// Paul's video, with the Second Division champions on the same card (Andrew,
+// 2026-12-16: "there also one of paul in there now. cut it off at 6 seconds.
+// include that on the second dviv champs page"). His file, "Paul Kohli Helmet
+// Headshot.mp4" (10 seconds), cut to its first 6 with avconvert --duration 6.
+const PAUL_CLIP = { src: "/paul-helmet.mp4", poster: "/paul-helmet.jpg" };
+function TeamChampsClip({ clip = TEAM_CHAMPS }) {
+  const song = useRef(null);
+  return <Clip src={clip.src} poster={clip.poster} ratio="16 / 9"
+    onStart={s => { song.current = s || song.current; }}
+    onEnd={() => { if (song.current) { playSong(song.current); song.current = null; } }} />;
+}
 function Clip({ src, poster, ratio, onStart, onEnd, tall = "68vh" }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -1595,9 +1620,12 @@ function Clip({ src, poster, ratio, onStart, onEnd, tall = "68vh" }) {
     e.stopPropagation();
     const el = ref.current;
     if (!el) return;
+    // Whether a song was playing is handed to onStart, for a video that
+    // gives the song back when it ends.
+    const song = songSrc();
     pauseSong();
     open.current = true;
-    if (onStart) onStart();
+    if (onStart) onStart(song);
     el.muted = false;
     el.play().catch(() => {});
   };
@@ -2023,7 +2051,48 @@ function MoveMarks({ kind, into, marks, mark, pill }) {
   );
 }
 // The player's deck one card at a time, each handed to the next by its move.
+// A star on a card, for the deck players see (Andrew, 2026-12-16: "i'm
+// wondering if i can know if people liked it. like, can they star each card if
+// they want?"). One row a player a card in deck_stars
+// (scripts/deck_stars.sql); a second tap takes it back. The stars are also
+// kept in this browser, so the star stays lit on the next load, and anything
+// starred before the table existed is sent the next time the deck opens.
+// Read them with scripts/read-deck-stars.mjs.
+const STAR_LS = "f5_deck_stars_2026";
+const readStars = who => { try { return (JSON.parse(localStorage.getItem(STAR_LS) || "{}")[who]) || {}; } catch (e) { return {}; } };
+const keepStars = (who, mine) => { try { const allOf = JSON.parse(localStorage.getItem(STAR_LS) || "{}"); allOf[who] = mine; localStorage.setItem(STAR_LS, JSON.stringify(allOf)); } catch (e) { /* this visit only */ } };
+const starRow = (me, id) => ({ player_id: me.id || null, player_name: me.name, season: 2026, card: id });
+// A write that fails (no table yet, no network) is left for the next open.
+const sendStars = (me, ids) => ids.length
+  ? supabase.from("deck_stars").upsert(ids.map(id => starRow(me, id)), { onConflict: "player_name,season,card", ignoreDuplicates: true }).select().then(() => {}, () => {})
+  : Promise.resolve();
+function useStars(me, on) {
+  const [mine, setMine] = useState(() => (on ? readStars(me.name) : {}));
+  useEffect(() => { if (on) sendStars(me, Object.keys(readStars(me.name))); }, [on, me.name]);
+  const flip = id => setMine(was => {
+    const next = { ...was };
+    if (next[id]) { delete next[id]; supabase.from("deck_stars").delete().eq("player_name", me.name).eq("season", 2026).eq("card", id).select().then(() => {}, () => {}); }
+    else { next[id] = 1; sendStars(me, [id]); }
+    keepStars(me.name, next);
+    return next;
+  });
+  return [mine, flip];
+}
+function Star({ lit, onFlip }) {
+  return (
+    <button onClick={onFlip} aria-pressed={lit} aria-label={lit ? "Take your star off this card" : "Star this card"} data-ring={V.gold}
+      style={{ ...BTN, display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "8px 14px", borderRadius: 999,
+        border: `1.5px solid ${lit ? V.gold : V.border2}`, background: lit ? `${V.gold}22` : "transparent",
+        ...body("body", { fontSize: 16, color: lit ? V.gold : V.text }) }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill={lit ? V.gold : "none"} stroke={lit ? V.gold : V.text} strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+      {lit ? "Starred" : "Star this card"}
+    </button>
+  );
+}
 function Play({ deck: all, me, team, marks, mark, pill, slot, plain = false, onExit }) {
+  const [stars, flipStar] = useStars(me, plain);
   // Andrew's video is the first page, over the lights, and the race starts
   // from there (2026-12-16: "my video should be on the first page ahead of
   // starting the race"). The cards that follow are the deck without it.
@@ -2076,6 +2145,9 @@ function Play({ deck: all, me, team, marks, mark, pill, slot, plain = false, onE
           </div>
         )}
       </Stage>
+      {plain && c && !ph && <div style={{ display: "flex", justifyContent: "center", padding: "14px 0 6px" }}>
+        <Star key={c.id} lit={!!stars[c.id]} onFlip={() => flipStar(c.id)} />
+      </div>}
       </div>
       {/* Back sits to the left of Next, in plain muted words with no box
           (Andrew, 2026-12-16: "make it muted, no border, on the left side next
@@ -2115,6 +2187,10 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 16", "Paul's video, its first six seconds, is on the last card with the Second Division champions, above his line."],
+  ["Dec 16", "On the last card Zack and Joe's video stands where their two faces were, with the World Team Champions badge under it. The song stops for the video and comes back when it ends."],
+  ["Dec 16", "On the last card the free meal is split: Harold's is at the Hut, Zack and Joe's is at Nations."],
+  ["Dec 16", "Every card in the players' deck has a Star this card button under it. Stars are saved one a player a card; scripts/read-deck-stars.mjs lists them. Harold at the Hut plays at three quarters of its old volume."],
   ["Dec 16", "The deck opens every time anybody opens the app, through the end of 2026, not once a person. Close is now Skip, on every page including the video page; the last card has Done."],
   ["Dec 16", "Fewer lines beside Andrew's face. They came off the champion card (unless the reader is the champion), your last race, the Championship Division race (unless the reader's team was in it), the what-if chart, who goes up and down, and the top 12. They stay on the division card, the teammate card and the highlights."],
   ["Dec 16", "This deck is now what a player gets when they open the app, in place of the weekly deck for the last race. It opens once a person, with Close beside Next and Done on the last card."],
