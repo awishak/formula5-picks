@@ -118,6 +118,9 @@ const PLOT_CSS = `
 @keyframes sdNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 .sd-nudge { display: inline-block; animation: sdNudge 1.1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sd-nudge { animation: none; } }
+@keyframes sdChev { 0%, 100% { opacity: .2; } 30% { opacity: 1; } 60% { opacity: .2; } }
+.sd-chev { opacity: .2; animation: sdChev 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * .2s); }
+@media (prefers-reduced-motion: reduce) { .sd-chev { animation: none; opacity: 1; } }
 .sd-go .sd-surge { animation: sdSurge .9s cubic-bezier(.5, 0, .2, 1) calc(var(--d, 0s) + 1.6s) both; }
 @media (prefers-reduced-motion: reduce) { .sd-go .sd-drive { opacity: 1; animation: none !important; } .sd-idle, .sd-go .sd-surge { animation: none !important; } }
 @keyframes sdTick { 0% { opacity: 0; transform: scaleY(.15); } 70% { opacity: 1; transform: scaleY(1.25); } 100% { opacity: 1; transform: none; } }
@@ -1542,7 +1545,7 @@ function buildCards(ctx, me) {
         <FoilTag size={15} tight><span style={{ whiteSpace: "nowrap" }}>{a2}</span><br /><span style={{ whiteSpace: "nowrap" }}>{b2}</span></FoilTag>
       </div>);
     return [
-      { el: <div style={{ ...display("chip", { fontSize: 16, color: V.gold, letterSpacing: "0.1em" }), textTransform: "uppercase" }}>Scroll down <span className="sd-nudge" aria-hidden="true">{"\u2193"}</span></div> },
+      { el: <ScrollHint /> },
       soft(`Let's celebrate ${cf2}!`, 22),
       beside(<Heroes people={[champ]} size={150} />, "World Driver", "Champion"),
       playerRows.length > 2 ? wide(<Heroes people={[1, 2].map(k => ({ ...playerRows[k], tag: `P${k + 1} ${firstOf(playerRows[k].name)}` }))} size={88} even />) : null,
@@ -1650,6 +1653,37 @@ function Clip({ src, poster, ratio, onStart, onEnd, tall = "68vh" }) {
       {!playing && <button onClick={play} aria-label="Play the video" data-ring={V.gold} style={{ ...BTN, position: "absolute", inset: 0 }}><PlayDot /></button>}
     </div>
   );
+}
+// "Scroll down" on a long card, where nobody could miss it (Andrew,
+// 2026-12-16: "its not clear on the last card to scroll down. can you make it
+// clearer with an animated arrow"). A gold pill with three chevrons running
+// downward, pinned in the bottom right corner above the Next bar (in the
+// middle it sat on the Play Video button), in a
+// portal so a moving card cannot carry it off. It goes once the foot of the
+// page is near, and a press scrolls most of a screen down.
+const InPlay = createContext(false);
+function ScrollHint() {
+  const play = useContext(InPlay);
+  const [more, setMore] = useState(true);
+  useEffect(() => {
+    const check = () => { const d = document.documentElement; setMore(window.innerHeight + window.scrollY < d.scrollHeight - 180); };
+    check();
+    const t = setInterval(check, 700);   // the card grows as its steps arrive
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => { clearInterval(t); window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
+  }, []);
+  if (!play || !more || typeof document === "undefined") return null;
+  return createPortal(
+    <button onClick={e => { e.stopPropagation(); window.scrollBy({ top: window.innerHeight * 0.7, behavior: "smooth" }); }} aria-label="Scroll down" data-ring={V.gold}
+      style={{ ...BTN, position: "fixed", right: "max(12px, calc(50vw - 228px))", bottom: "calc(96px + env(safe-area-inset-bottom))", zIndex: 30,
+        display: "grid", justifyItems: "center", gap: 0, padding: "8px 14px 4px", borderRadius: 18, background: V.gold, boxShadow: `0 0 22px ${V.gold}aa, 0 6px 18px #000a`,
+        ...display("chip", { fontSize: 17, color: V.bg, letterSpacing: "0.1em" }), textTransform: "uppercase", whiteSpace: "nowrap" }}>
+      Scroll down
+      <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true" fill="none" stroke={V.bg} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+        {[0, 1, 2].map(i => <path key={i} className="sd-chev" style={{ "--i": i }} d={`M6 ${5 + i * 12}l11 9 11-9`} />)}
+      </svg>
+    </button>, document.body);
 }
 const PlayDot = () => <PlayVideo />;
 function IntroVideo({ boss }) {
@@ -2121,7 +2155,16 @@ function Play({ deck: all, me, team, marks, mark, pill, slot, plain = false, onE
   }, []);
   const seen = useRef(false);
   const wide = useWide();
-  const [idx, setIdx] = useState(-1);
+  // ?card=champ-song, or ?card=7, opens on that card, so any card can be
+  // photographed at phone size without walking the deck.
+  const [idx, setIdx] = useState(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("card");
+      if (!q) return -1;
+      const k = /^\d+$/.test(q) ? Number(q) - 1 : deck.findIndex(x => x.id === q);
+      return k >= 0 && k < deck.length ? k : -1;
+    } catch (e) { return -1; }
+  });
   const [drag, setDrag] = useState(null);
   const [lift, setLift] = useState(false);
   const onCard = useRef(null);
@@ -2147,7 +2190,7 @@ function Play({ deck: all, me, team, marks, mark, pill, slot, plain = false, onE
       </div>}
       <div style={pin ? { minHeight: plain ? "calc(100dvh - 140px - env(safe-area-inset-bottom))" : "calc(100dvh - 202px - env(safe-area-inset-bottom))" } : undefined}>
       <Stage ph={ph} k={idx} drag={drag} lift={lift} handlers={kind === "left" && !ph ? dragFns(onCard, "left", () => go("left"), setDrag, false, false) : null}>
-        {c ? c.body : opener ? <div style={{ "--clip-tall": plain ? "max(260px, calc(100dvh - 170px))" : "max(260px, calc(100dvh - 250px))" }}>{opener.body}</div> : (
+        {c ? <InPlay.Provider value={true}>{c.body}</InPlay.Provider> : opener ? <div style={{ "--clip-tall": plain ? "max(260px, calc(100dvh - 170px))" : "max(260px, calc(100dvh - 250px))" }}>{opener.body}</div> : (
           <div style={{ ...card({ padding: "30px 14px" }), display: "grid", justifyItems: "center", gap: 14, textAlign: "center" }}>
             <Face src={me.photo} name={me.name} size={148} ring={V.green} glow />
             <div style={{ ...display("h1", { fontSize: 30 }), ...textGlow(V.gold, 0.8), textTransform: "uppercase", lineHeight: 1.1 }}>{me.name}</div>
@@ -2196,6 +2239,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 16", "The last card says Scroll down in a gold pill pinned over the bottom of the screen, with three arrows running downward. It goes when the foot of the card is near, and a press scrolls down."],
   ["Dec 16", "A new card, his video of the cars at the finish, comes right before the Championship Division race card."],
   ["Dec 16", "Paul's video, its first six seconds, is on the last card with the Second Division champions, above his line."],
   ["Dec 16", "On the last card Zack and Joe's video stands where their two faces were, with the World Team Champions badge under it. The song stops for the video and comes back when it ends."],

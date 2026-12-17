@@ -1,0 +1,17 @@
+<!-- Dev harness. The players' season deck at a true phone size, open on one
+     card: /deckshot.html?card=champ-song&player=Andrew%20Ishak&w=393&h=852
+     &y=600 scrolls the deck down first. Unlinked, like fit.html. -->
+<!DOCTYPE html>
+<meta charset="utf-8">
+<body style="margin:0;background:#333">
+<iframe id="f" style="border:0;display:block"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const player = q.get("player") || "Andrew Ishak";
+  try { localStorage.setItem("f1_user", player); localStorage.setItem("f5_notes_off", "1"); localStorage.setItem("f5_champion_seen", "1"); localStorage.removeItem("f5_season_deck_off"); } catch (e) {}
+  const f = document.getElementById("f");
+  f.style.width = (q.get("w") || 393) + "px"; f.style.height = (q.get("h") || 852) + "px";
+  f.src = "/?card=" + encodeURIComponent(q.get("card") || "1");
+  const y = Number(q.get("y") || 0);
+  if (y) setTimeout(() => { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }, 3500);
+</script>
