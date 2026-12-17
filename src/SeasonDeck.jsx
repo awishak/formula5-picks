@@ -1572,6 +1572,11 @@ function buildCards(ctx, me) {
   // His video opens the deck. Put on the front after every other card is
   // built, so no card's reveal changes with the count.
   cards.unshift({ id: "intro-video", group: "Opening", name: "Andrew's video, thanks for playing", who: "Every player", gets: true, rec: "all", body: <IntroVideo boss={boss} /> });
+  // The finish as a film, a card of its own ahead of the Championship
+  // Division race (Andrew, 2026-12-16: "i added a new video that should
+  // probably go right before the stuff about how East Bay Racing won").
+  cards.push({ id: "champ-film", group: "Champs", name: "The finish, his video of the cars", who: "Every player", gets: true, rec: "all",
+    body: <div style={{ ...card({ padding: 0, borderColor: `${V.blue}66` }), ...edgeGlow(V.blue, 0.7), overflow: "hidden" }}><TeamChampsClip clip={RACE_FILM} /></div> });
   cards.forEach(c => { if (!STORY.includes(c.id)) c.rec = "no"; });
   return cards;
 }
@@ -1599,6 +1604,10 @@ const TEAM_CHAMPS = { src: "/team-champions.mp4", poster: "/team-champions.jpg" 
 // include that on the second dviv champs page"). His file, "Paul Kohli Helmet
 // Headshot.mp4" (10 seconds), cut to its first 6 with avconvert --duration 6.
 const PAUL_CLIP = { src: "/paul-helmet.mp4", poster: "/paul-helmet.jpg" };
+// His film of the finish, the card before champ-race. "Tron Formula Car
+// Victory Finish.mp4" at the top of the repo (15 seconds, 1280 by 720), taken
+// to 960 by 540 with avconvert; the still is its first frame.
+const RACE_FILM = { src: "/champ-race-film.mp4", poster: "/champ-race-film.jpg" };
 function TeamChampsClip({ clip = TEAM_CHAMPS }) {
   const song = useRef(null);
   return <Clip src={clip.src} poster={clip.poster} ratio="16 / 9"
@@ -1845,7 +1854,7 @@ const STORY = ["intro-video", "champ-driver",
   // teams
   // champ-late-turns is out (Andrew, 2026-12-16: "there's still some repetition
   // for me. deck is too long"): its three laps are the columns of champ-late-if.
-  "champ-race", "champ-late", "champ-late-if", "team-why", "champ-updown", "team-line",
+  "champ-film", "champ-race", "champ-late", "champ-late-if", "team-why", "champ-updown", "team-line",
   // players
   "champ-kinds", "champ-top12", "you-teammate", "you-rival", "you-highlights", "team-season", "champ-song"];
 const storyAt = c => { const k = STORY.indexOf(c.id); return k < 0 ? 99 : k; };
@@ -2187,6 +2196,7 @@ function MoveDemo({ kind, me, team }) {
 // What has changed on the checker, newest first, in plain sentences (his
 // standing rule, 2026-12-09: every tool keeps a running list of its changes).
 const UPDATES = [
+  ["Dec 16", "A new card, his video of the cars at the finish, comes right before the Championship Division race card."],
   ["Dec 16", "Paul's video, its first six seconds, is on the last card with the Second Division champions, above his line."],
   ["Dec 16", "On the last card Zack and Joe's video stands where their two faces were, with the World Team Champions badge under it. The song stops for the video and comes back when it ends."],
   ["Dec 16", "On the last card the free meal is split: Harold's is at the Hut, Zack and Joe's is at Nations."],
